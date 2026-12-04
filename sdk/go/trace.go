@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 	"os"
 	"strings"
 	"sync"
@@ -12,7 +13,17 @@ import (
 	"unicode/utf8"
 )
 
+type usage struct {
+	Input    int64   `json:"input"`
+	Output   int64   `json:"output"`
+	USD      float64 `json:"usd"`
+	Unpriced int     `json:"unpriced"`
+}
+
 type row struct {
+	Model    string `json:"model,omitempty"`
+	Usage    *usage `json:"usage,omitempty"`
+	closed   bool
 	Name     string  `json:"name"`
 	Service  string  `json:"service,omitempty"`
 	Parent   *int    `json:"parent"`
@@ -59,6 +70,10 @@ func (t *Trace) Do(ctx context.Context, name string, fn func(context.Context) er
 		r.Parent = &p.index
 	}
 	t.mu.Lock()
+	if r.Parent != nil && t.rows[*r.Parent].closed {
+		t.mu.Unlock()
+		return errors.New("spanpic: parent has finished, use a fresh context")
+	}
 	if len(t.rows) >= 50000 {
 		t.mu.Unlock()
 		return errors.New("spanpic: 50000 steps recorded, start a new trace")
@@ -79,12 +94,42 @@ func (t *Trace) Do(ctx context.Context, name string, fn func(context.Context) er
 		t.mu.Lock()
 		t.rows[index].Duration = float64(elapsed) / float64(time.Millisecond)
 		t.rows[index].Failed = !returned || err != nil
+		t.rows[index].closed = true
 		t.active--
 		t.mu.Unlock()
 	}()
 	err = fn(context.WithValue(ctx, parentKey{}, parent{t, index}))
 	returned = true
 	return err
+}
+
+// Usage records one model call on the active step. Pass nil for an unknown price.
+// The optional amount is the total cost in USD, including any cache discounts.
+func (t *Trace) Usage(ctx context.Context, model string, input, output int64, usd *float64) error {
+	if ctx == nil || !valid(model) || input < 0 || output < 0 || input > 1e12 || output > 1e12 {
+		return errors.New("spanpic: invalid model or token counts")
+	}
+	u := &usage{Input: input, Output: output}
+	if usd == nil {
+		u.Unpriced = 1
+	} else if *usd < 0 || *usd > 1e290 || math.IsNaN(*usd) {
+		return errors.New("spanpic: invalid cost")
+	} else {
+		u.USD = *usd
+	}
+	p, ok := ctx.Value(parentKey{}).(parent)
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if !ok || p.trace != t || t.rows[p.index].closed {
+		return errors.New("spanpic: record usage inside an active step")
+	}
+	r := &t.rows[p.index]
+	if r.Usage != nil {
+		return errors.New("spanpic: use one step per model call")
+	}
+	r.Model = model
+	r.Usage = u
+	return nil
 }
 
 // MarshalJSON returns a SpanPic v1 document after all callbacks finish.

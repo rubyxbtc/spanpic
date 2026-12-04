@@ -69,3 +69,40 @@ func TestFailureAndPanic(t *testing.T) {
 		t.Fatal(tr.rows)
 	}
 }
+
+func TestUsageLifetimeAndPrices(t *testing.T) {
+	tr, _ := New("Request", "api")
+	var old context.Context
+	err := tr.Do(context.Background(), "Answer", func(ctx context.Context) error {
+		old = ctx
+		if tr.Usage(ctx, "sample", -1, 2, nil) == nil {
+			t.Fatal("accepted negative count")
+		}
+		if err := tr.Usage(ctx, "sample", 1, 2, nil); err != nil {
+			return err
+		}
+		if tr.Usage(ctx, "sample", 1, 2, nil) == nil {
+			t.Fatal("overwrote usage")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tr.Usage(old, "sample", 2, 3, nil) == nil {
+		t.Fatal("accepted stale context")
+	}
+	if tr.Do(old, "late", func(context.Context) error { t.Fatal("started child of a finished step"); return nil }) == nil {
+		t.Fatal("accepted closed parent")
+	}
+	free := 0.0
+	err = tr.Do(context.Background(), "Free", func(ctx context.Context) error {
+		return tr.Usage(ctx, "sample", 1, 2, &free)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tr.rows[0].Usage.Unpriced != 1 || tr.rows[1].Usage.Unpriced != 0 {
+		t.Fatal("unknown and zero prices must differ")
+	}
+}

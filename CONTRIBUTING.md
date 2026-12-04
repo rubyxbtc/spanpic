@@ -24,3 +24,11 @@ python example_fastapi.py
 ```
 
 Include a regression test where possible. For a visual change, attach a narrow screenshot and a desktop screenshot. Keep generated traces out of the commit.
+
+The workbench lives in `lab.html` and the separate scripts in `web/`. Rebuild after changing the shell. This also updates `web/workspace.html` for the Python package and desktop app. Test both pages without a network connection. Use local fixtures for model calls and HTTP tests.
+
+```sh
+python check_lab.py
+python check_inspect.py
+python check_models.py
+```

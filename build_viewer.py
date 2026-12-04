@@ -49,6 +49,13 @@ def main():
         else:
             (ROOT / name).write_text(text, encoding="utf-8", newline="\n")
 
+    icon = base64.b64encode(read("logo.svg").encode()).decode()
+    local = (
+        read("lab.html")
+        .replace('"web/', '"')
+        .replace('"logo.svg"', f'"data:image/svg+xml;base64,{icon}"')
+    )
+    emit("web/workspace.html", local)
     page = render()
     marker = "# Generated report template. Edit web/ and run python build_viewer.py."
     source = read("spanpic.py")

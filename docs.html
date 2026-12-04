@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SpanPic · Guide</title>
+    <meta
+      property="og:image"
+      content="https://rubyxbtc.github.io/spanpic/cover.jpg"
+    />
     <link rel="icon" href="logo.svg" />
     <style>
       :root {
@@ -156,6 +160,10 @@
     </header>
     <main>
       <nav>
+        <a href="#tools"
+          ><span lang="en-US">Choose a tool</span
+          ><span lang="id">Pilih alat</span></a
+        >
         <a href="#install"
           >1. <span lang="en-US">Start here</span
           ><span lang="id">Mulai di sini</span></a
@@ -187,9 +195,159 @@
       </nav>
       <article>
         <h1>
-          <span lang="en-US">Working with traces</span
-          ><span lang="id">Membaca dan merekam trace</span>
+          <span lang="en-US">Using SpanPic</span
+          ><span lang="id">Menggunakan SpanPic</span>
         </h1>
+        <section id="tools">
+          <h2>
+            <span lang="en-US">Choose a tool</span
+            ><span lang="id">Pilih alat</span>
+          </h2>
+          <div lang="en-US">
+            <h3>
+              <a href="lab.html?lang=en-US#setup">Scan a project folder</a>
+            </h3>
+            <p>
+              Open a local folder with the desktop app. The scanner reads source
+              files and reports possible issues with locations. Verify each
+              finding.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/DESKTOP.md"
+                >Details</a
+              >
+            </p>
+            <h3>
+              <a href="lab.html?lang=en-US#review">Verify a code change</a>
+            </h3>
+            <p>
+              Record your trusted test command with
+              <code
+                >spanpic test --repeat 5 -o before.json -- python -m
+                unittest</code
+              >. Change the code and repeat with after.json. Open both reports
+              here. Test counts are totals across all runs.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/SCAN.md"
+                >Details</a
+              >
+            </p>
+            <h3>
+              <a href="lab.html?lang=en-US#code">Review code and errors</a>
+            </h3>
+            <p>
+              Paste a snippet, compare two versions or open a scanner report.
+              Check the generated question and remove anything private before
+              copying it to your editor.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/INSPECT.md"
+                >Details</a
+              >
+            </p>
+            <h3>
+              <a href="lab.html?lang=en-US#network">Inspect network traffic</a>
+            </h3>
+            <p>
+              Open a sanitized HAR capture or test one API request. The request
+              goes to the selected endpoint. The browser may block access to the
+              response under CORS.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/INSPECT.md"
+                >Details</a
+              >
+            </p>
+            <h3><a href="lab.html?lang=en-US#usage">Check spending</a></h3>
+            <p>
+              Open supported usage logs. Supply rates for estimates and check
+              which records lack prices. Use the invoice for actual charges.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/MODELS.md"
+                >Details</a
+              >
+            </p>
+            <h3>
+              <a href="lab.html?lang=en-US#models">Compare model answers</a>
+            </h3>
+            <p>
+              Paste answers and define your criteria, or send a prompt to a
+              compatible provider. Live calls require confirmation and may incur
+              charges.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/MODELS.md"
+                >Details</a
+              >
+            </p>
+            <p>
+              To measure older Git revisions, follow the
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/BENCH.md"
+                >benchmark guide</a
+              >. Only execute trusted revisions. After installing the Python
+              wheel, <code>spanpic lab</code> opens the browser tools locally.
+            </p>
+          </div>
+          <div lang="id">
+            <h3><a href="lab.html?lang=id#setup">Pindai folder proyek</a></h3>
+            <p>
+              Buka folder lokal di aplikasi desktop. Pemindai membaca kode dan
+              menunjukkan lokasi yang perlu diperiksa. Periksa ulang tiap
+              temuan.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/DESKTOP.md"
+                >Rincian</a
+              >
+            </p>
+            <h3><a href="lab.html?lang=id#review">Uji perubahan kode</a></h3>
+            <p>
+              Rekam perintah tes yang Anda percaya dengan
+              <code
+                >spanpic test --repeat 5 -o before.json -- python -m
+                unittest</code
+              >. Ubah kode dan ulangi dengan after.json. Buka kedua laporan di
+              sini. Jumlah tes mencakup semua pengulangan.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/SCAN.md"
+                >Rincian</a
+              >
+            </p>
+            <h3><a href="lab.html?lang=id#code">Periksa kode dan error</a></h3>
+            <p>
+              Tempel potongan kode, bandingkan dua versi, atau buka laporan
+              pemindai. Periksa pertanyaan yang disusun dan hapus data pribadi
+              sebelum menyalin ke editor.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/INSPECT.md"
+                >Rincian</a
+              >
+            </p>
+            <h3><a href="lab.html?lang=id#network">Periksa jaringan</a></h3>
+            <p>
+              Buka HAR yang sudah dibersihkan atau uji satu request API. Request
+              dikirim ke tujuan yang dipilih. Browser bisa membatasi pembacaan
+              respons karena CORS.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/INSPECT.md"
+                >Rincian</a
+              >
+            </p>
+            <h3><a href="lab.html?lang=id#usage">Periksa biaya</a></h3>
+            <p>
+              Buka log pemakaian yang didukung. Isi tarif untuk menghitung
+              perkiraan dan periksa data yang belum memiliki harga. Lihat
+              tagihan untuk biaya sebenarnya.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/MODELS.md"
+                >Rincian</a
+              >
+            </p>
+            <h3>
+              <a href="lab.html?lang=id#models">Bandingkan jawaban model</a>
+            </h3>
+            <p>
+              Tempel jawaban dan tentukan kriteria, atau kirim prompt ke
+              penyedia yang kompatibel. Panggilan langsung membutuhkan
+              konfirmasi dan bisa berbayar.
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/MODELS.md"
+                >Rincian</a
+              >
+            </p>
+            <p>
+              Untuk mengukur revisi Git lama, ikuti
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/BENCH.md"
+                >panduan benchmark</a
+              >. Jalankan hanya revisi yang dipercaya. Setelah wheel Python
+              terpasang, <code>spanpic lab</code> membuka alat browser secara
+              lokal.
+            </p>
+          </div>
+        </section>
         <section id="install">
           <h2>
             <span lang="en-US">Start here</span
@@ -212,11 +370,11 @@
             </p>
           </div>
           <h3>Python 3.10+</h3>
-          <pre><code>python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0-py3-none-any.whl
+          <pre><code>python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl
 python -m spanpic doctor
 python -m spanpic demo</code></pre>
           <h3>Node.js 18.17+ · JavaScript / TypeScript</h3>
-          <pre><code>npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0.tgz
+          <pre><code>npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz
 npx spanpic doctor
 npx spanpic demo</code></pre>
           <div lang="en-US">
@@ -341,22 +499,24 @@ npx spanpic run -o calls.json -- node search.mjs</code></pre>
             <span lang="en-US">Other languages</span
             ><span lang="id">Bahasa lainnya</span>
           </h2>
-          <div lang="en-US">
-            <p>
-              Go, PHP and Rust have small recorders that write the same JSON.
-              The PHP folder includes Laravel middleware. Java, Kotlin, C# and
-              Ruby have runnable examples of the file format. They are starting
-              points for your own instrumentation.
-            </p>
-          </div>
-          <div lang="id">
-            <p>
-              Go, PHP, dan Rust punya pustaka perekam yang menghasilkan JSON
-              dengan format yang sama. Folder PHP juga berisi middleware
-              Laravel. Java, Kotlin, C#, dan Ruby tersedia sebagai contoh
-              program pembuat file yang bisa dijalankan dan disesuaikan.
-            </p>
-          </div>
+          <p lang="en-US">
+            Go, PHP, Rust, Java, Kotlin, C#, Ruby, C, C++, Swift and Dart have
+            small source recorders. Add them where you want to measure work and
+            open the resulting JSON in the same viewer. See the
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk"
+              >language guide</a
+            >
+            for examples and limitations.
+          </p>
+          <p lang="id">
+            Go, PHP, Rust, Java, Kotlin, C#, Ruby, C, C++, Swift, dan Dart punya
+            perekam yang bisa disertakan di proyek. Tandai langkah yang ingin
+            diukur lalu buka JSON di dashboard yang sama. Lihat
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk"
+              >panduan bahasa</a
+            >
+            untuk contoh dan batasan.
+          </p>
           <p class="links">
             <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk/go"
               >Go</a
@@ -648,7 +808,7 @@ run.save(&quot;answer.html&quot;)</code></pre>
               commit.
             </p>
           </div>
-          <pre><code>- uses: rubyxbtc/spanpic@v0.3.0
+          <pre><code>- uses: rubyxbtc/spanpic@v0.4.0
   with:
     before: baseline.json
     after: candidate.json

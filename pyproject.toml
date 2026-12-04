@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spanpic"
-version = "0.3.0"
-description = "Compare request traces, model costs and retries from Python, Node.js and OpenTelemetry in an offline report."
+version = "0.4.0"
+description = "Scan a project, compare test runs and inspect API traces and model costs locally."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -20,8 +20,18 @@ Demo = "https://rubyxbtc.github.io/spanpic/"
 Documentation = "https://rubyxbtc.github.io/spanpic/docs.html"
 Issues = "https://github.com/rubyxbtc/spanpic/issues"
 
+[project.optional-dependencies]
+share = ["Pillow>=10.1"]
+
 [project.scripts]
 spanpic = "spanpic:main"
+spanpic-desktop = "spanpic_desktop:main"
 
 [tool.setuptools]
-py-modules = ["spanpic"]
+py-modules = ["spanpic", "spanpic_scan", "spanpic_bench", "spanpic_desktop"]
+packages = ["spanpic_web"]
+package-dir = {spanpic_web = "web"}
+include-package-data = false
+
+[tool.setuptools.package-data]
+spanpic_web = ["workspace.html", "lab.js", "lab.css", "review.js", "code.js", "network.js", "inspect.css", "usage.js", "models.js", "models.css"]

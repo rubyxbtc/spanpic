@@ -1,6 +1,6 @@
 # Memakai SpanPic di proyek Anda
 
-Pilih bagian yang Anda perlukan. Untuk membaca JSON saja, buka [penampil](https://rubyxbtc.github.io/spanpic/) atau berkas `index.html` lokal. Seret hasil rekaman ke sana. Untuk membandingkan dua versi kode, usahakan input, beban, dan kondisi cache sama.
+Mulai dari [alat browser](https://rubyxbtc.github.io/spanpic/lab.html?lang=id), [aplikasi desktop](DESKTOP.md), atau [panduan pemindai dan tes](SCAN.md). Untuk membaca JSON saja, buka [penampil](https://rubyxbtc.github.io/spanpic/) atau berkas `index.html` lokal. Seret hasil rekaman ke sana. Untuk membandingkan dua versi kode, usahakan input, beban, dan kondisi cache sama.
 
 - [Mencoba satu request](#mencoba-satu-request)
 - [Memilih SDK](#memilih-sdk)
@@ -36,7 +36,8 @@ Di PowerShell, buat lingkungan dengan `py -m venv .venv`, lalu aktifkan dengan `
 | [Go](sdk/go/README.md) | Hubungkan modul lokal dengan `go mod edit -replace`. Teruskan context ke goroutine dan tunggu semuanya selesai sebelum menyimpan. |
 | [PHP dan Laravel](sdk/php/README.md) | Salin `Trace.php`. Untuk Laravel, pasang contoh middleware pada rute yang ingin diukur saat pengembangan. |
 | [Rust](sdk/rust/README.md) | Tambahkan crate lokal lewat `path` di Cargo.toml. Perekam ini mengukur closure sinkron. |
-| [Java, Kotlin, C#, Ruby](sdk/examples/README.md) | Gunakan contoh format JSON untuk panggilan yang berhasil. Tambahkan penanganan error jika dipakai di aplikasi. |
+| [Java, Kotlin, C#, Ruby](sdk/examples/README.md) | Tambahkan perekam dari folder contoh. Kotlin memakai kelas Java yang sama. |
+| [C, C++, Swift, Dart](sdk/native/README.md) | Ikuti contoh kompilasi dan tandai langkah yang ingin diukur. |
 
 Jika CLI Python dan Node sama-sama terpasang, gunakan `python -m spanpic` untuk Python atau `npx spanpic` di proyek yang sudah memasang paket Node.
 

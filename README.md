@@ -1,62 +1,65 @@
+[![SpanPic](https://rubyxbtc.github.io/spanpic/cover.jpg)](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US)
+
+English (US) · [Bahasa Indonesia](README.id.md)
+
 # SpanPic
 
-**English (US)** · [Bahasa Indonesia](README.id.md)
+A patch cuts the median test time from 820 ms to 310 ms. Would you merge it? In the sample below, memory also goes up and two tests fail on every run.
 
-A request takes three seconds. Did the model spend that time generating an answer, or did the first call time out? SpanPic puts the attempts on a timeline. Open a second run to see what changed.
+SpanPic helps you check what changed after a patch. Scan a folder, run the same tests twice, then take the measurements back to your editor. The browser tools include examples you can try without signing in.
 
-**[Try the demo](https://rubyxbtc.github.io/spanpic/?lang=en-US)** · [Compare model calls](https://rubyxbtc.github.io/spanpic/?lang=en-US&example=ai) · [Guide](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US) · [Downloads](https://github.com/rubyxbtc/spanpic/releases/latest)
+**[Try the comparison](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#review)** · [Open workbench](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US) · [Downloads](https://github.com/rubyxbtc/spanpic/releases/latest) · [Guide](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US)
 
-[![SpanPic · API / AI](https://rubyxbtc.github.io/spanpic/preview.gif)](https://rubyxbtc.github.io/spanpic/?lang=en-US)
+## What do you want to check?
 
-The demo uses simulated data. Try moving the stock lookup earlier. Both calls take exactly as long as before, but the response arrives 360 ms sooner.
+| Task | Start here | What you can do |
+| --- | --- | --- |
+| Check a folder | [Desktop scanner](DESKTOP.md) · [CLI](SCAN.md) | Find large files, duplicate blocks and complex functions. Open the flagged lines and check the context. |
+| Review a patch | [Compare tests](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#review) · [Git](BENCH.md) | Check failures, timing and available CPU and memory counters. Benchmark trusted revisions and export a trend or badge. |
+| Ask a coding assistant | [Code and logs](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#code) · [MCP](integrations/agent) · [VS Code](integrations/vscode) | Compare snippets, inspect SQL or prepare a focused question using selected evidence. Review the text before sharing. |
+| Follow a slow request | [Timeline](https://rubyxbtc.github.io/spanpic/?lang=en-US&example=ai) · [OpenTelemetry](CLI.md) | Look for retries, overlap and gaps across services. Save an offline HTML report or a chart. |
+| Inspect a website or API | [HAR / HTTP](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#network) · [Guide](INSPECT.md) | Compare browser network captures or send an individual request and check its JSON response. |
+| Review AI spending | [Usage](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#usage) · [Formats](MODELS.md) | Import supported usage logs, supply prices and check a budget. Estimates can differ from your bill. |
+| Choose a model | [Compare answers](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#models) | Score two answers against your criteria. Paste them or explicitly send a prompt to a compatible endpoint. |
 
-## Open your first report
+## Run it locally
 
-Pick one package from GitHub. Run the commands in an empty directory and open `spanpic-demo.html` in your browser. Both packages include the offline viewer.
-
-**Python 3.10+**
+For a folder scan, download the [desktop app](DESKTOP.md). For the browser tools, unpack the workbench ZIP and open `lab.html`. For the full CLI, use Python 3.10 or newer in a virtual environment.
 
 ```sh
-python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0-py3-none-any.whl
-python -m spanpic demo
+python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl
+python -m spanpic scan . -o scan.html
+python -m spanpic lab
 ```
 
-**Node.js 18.17+ · JavaScript / TypeScript**
+In a Python project with unittest, try this around your next change. Substitute your own trusted test command after `--`. Use fresh output paths.
 
 ```sh
-npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0.tgz
+python -m spanpic test --repeat 5 -o before.json -- python -m unittest
+# Edit the code, then run the same tests again.
+python -m spanpic test --repeat 5 -o after.json -- python -m unittest
+python -m spanpic verify before.json after.json
+```
+
+Open both files under **Verify changes**. For the separate request timeline, record spans with an SDK or import OTLP trace JSON. The animation uses simulated data.
+
+[![SpanPic workbench](https://rubyxbtc.github.io/spanpic/preview.gif)](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US)
+
+## Record a request
+
+[Python](CLI.md) · [Node.js / TypeScript](sdk/js) · [Go](sdk/go) · [PHP](sdk/php) · [Rust](sdk/rust) · [Java, Kotlin, C#, Ruby](sdk/examples) · [C, C++, Swift, Dart](sdk/native)
+
+```sh
+npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz
 npx spanpic demo
 ```
 
-## Check a change from a coding assistant
+The [language guide](sdk/README.md) explains what each recorder captures. Python and Node include a report viewer. The smaller recorders write compatible JSON.
 
-1. Record the same input before and after the edit. Use stable step names. Repeat the run if network latency varies.
-2. Open both JSON files in the viewer. Check failed attempts and overlapping calls. For model work, record usage and prices to compare estimated costs.
-3. Review the export preview. Mask labels if needed, then copy the summary into your editor. Ask for one change you can measure. Run the same input again.
+## Before sharing
 
-For a quick measurement of a Python script, replace `job.py` with your file. The profiler adds overhead. Use explicit spans for async code.
+Scans and file analysis run locally. Findings are leads to investigate. A test command runs with your permissions, including when benchmarking older commits. Only run trusted code. Review reports for paths, prompts and secrets. Masking can miss sensitive text. API tests and live model requests send data to the endpoint you select, may cost money and depend on browser CORS rules. Your coding assistant may send MCP results to its provider.
 
-```sh
-python -m spanpic run --python-functions -o before.json -- python job.py
-# Edit job.py, then repeat the measurement.
-python -m spanpic run --python-functions -o after.json -- python job.py
-python -m spanpic compare before.json after.json -o comparison.html
-```
-
-## Connect your stack
-
-| Environment | Entry point |
-| --- | --- |
-| Python | [CLI](CLI.md), [asyncio](example_async.py), [FastAPI](example_fastapi.py) |
-| Node.js | [JavaScript, TypeScript, Express, Next.js](sdk/js) |
-| Small JSON recorders | [Go](sdk/go), [PHP / Laravel](sdk/php), [Rust](sdk/rust) |
-| Runnable format examples | [Java, Kotlin, C#, Ruby](sdk/examples) |
-| OpenTelemetry | [OTLP JSON · import and local receiver](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US#live) |
-| Editors and coding assistants | [MCP / Agent Skill](integrations/agent), [VS Code](integrations/vscode), [Panduan Indonesia](INTEGRASI.md) |
-| GitHub Actions | [Median, p95, USD](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US#ci) |
-
-The viewer reads files in your browser. An original HTML report includes its data. Check names, paths and costs before sharing a file or pasting text into a model. The local receiver accepts JSON on loopback. Keep it on a trusted machine.
-
-[MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [GitHub Discussions](https://github.com/rubyxbtc/spanpic/discussions)
+[MIT](LICENSE) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Panduan Indonesia](INTEGRASI.md) · [Discussions](https://github.com/rubyxbtc/spanpic/discussions)
 
 [Langit Tahta Widodo](https://github.com/rubyxbtc) · Work and collaboration · [elangblogwp@gmail.com](mailto:elangblogwp@gmail.com)

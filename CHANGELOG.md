@@ -1,5 +1,15 @@
 # Changes
 
+## 0.4.0
+
+- Open the workbench online, from the offline ZIP, or with `spanpic lab`. Review code, errors, SQL snippets, HAR files, test results and model usage in English or Indonesian.
+- Scan a folder from the desktop app, CLI or VS Code. Review findings and prepare a bug report or a question for a coding assistant.
+- Compare repeated test commands and benchmark trusted Git revisions. Export measurements for a pull request, including optional animated charts.
+- Compare pasted model answers against the same criteria. Live API and model calls are optional and subject to browser restrictions.
+- Read project reports from the local MCP server. The server exposes measurements without running commands.
+- Add source recorders for JVM languages, C#, Ruby, Swift, Dart, C and C++. Existing v1 traces still open.
+- Keep trace comparisons, project verification and model evaluations separate so their inputs and limitations are explicit.
+
 ## 0.3.0
 
 - Record in Python or Node.js and compare the files in one report. Go, PHP and Rust can write traces too. Java, Kotlin, C# and Ruby have runnable examples.

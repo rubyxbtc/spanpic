@@ -1,5 +1,7 @@
 # SpanPic from the terminal
 
+For folder checks, test comparisons and history see [project commands](SCAN.md). For commit timings see [benchmarks](BENCH.md). Run `spanpic lab` for the local browser tools or `spanpic desktop` for a folder picker. These commands need the complete distribution. The standalone `spanpic.py` still supports the trace commands below.
+
 Use Python 3.10 or newer. From the repository root, run `python -m spanpic` in place of `spanpic`, or install the checkout with `python -m pip install .` for the shorter command. The recorder and viewer use the standard library.
 
 ```sh

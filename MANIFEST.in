@@ -16,3 +16,8 @@ include integrations/agent/*.py integrations/agent/*.md
 include integrations/vscode/extension.js integrations/vscode/test.cjs
 include integrations/vscode/package.json integrations/vscode/README.md integrations/vscode/LICENSE
 include sdk/README.md
+
+include cover.jpg lab.html web/__init__.py sdk/check_recorders.py
+recursive-include sdk/examples *.md *.java *.kt *.cs *.csproj *.rb
+recursive-include sdk/native *.md *.swift *.dart *.h *.hpp *.c *.cpp
+include integrations/vscode/*.json

@@ -24,7 +24,7 @@ from threading import Lock
 from time import perf_counter_ns
 from urllib.parse import parse_qs, urlsplit
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 MAX_SPANS = 50_000
 
 
@@ -1163,6 +1163,55 @@ def _limit(value):
         raise argparse.ArgumentTypeError("Use a finite, nonnegative limit") from exc
 
 
+# Load optional tools only when requested. A copied spanpic.py can still
+# record and display traces without the rest of the distribution.
+_TOOLS = {
+    "scan": ("Inspect a local project folder", "Periksa folder proyek"),
+    "test": ("Measure a trusted test command", "Ukur perintah tes yang dipercaya"),
+    "verify": ("Compare project reports", "Bandingkan laporan proyek"),
+    "git-diff": ("Inspect changed files", "Periksa perubahan file"),
+    "report": ("Export a project report", "Ekspor laporan proyek"),
+    "history": ("Read saved summaries", "Buka riwayat ringkasan"),
+    "bench": ("Measure a command across Git revisions", "Ukur perintah di beberapa revisi Git"),
+    "bench-report": ("Export benchmark results", "Ekspor hasil benchmark"),
+    "desktop": ("Open the project scanner window", "Buka aplikasi pemindai proyek"),
+    "lab": ("Open the local browser tools", "Buka alat lokal di browser"),
+    "monitor": ("Alias for serve", "Nama lain untuk serve"),
+}
+
+
+def _open_lab(argv, lang):
+    import webbrowser
+    parser = argparse.ArgumentParser(prog="spanpic lab")
+    parser.add_argument("--print", action="store_true", help="Print the local URL without launching a browser")
+    args = parser.parse_args(argv)
+    base = Path(__file__).resolve().parent
+    page = base / "spanpic_web" / "workspace.html"
+    if not page.is_file() and (base / "build_viewer.py").is_file():
+        page = base / "web" / "workspace.html"
+    if not page.is_file():
+        raise ValueError("Missing workbench files. Reinstall the full SpanPic package.")
+    url = page.as_uri() + "?lang=" + ("id" if lang == "id" else "en-US")
+    print(url)
+    if not args.print:
+        webbrowser.open(url)
+    return 0
+
+
+def _extra(argv, lang, explicit):
+    name = argv[0]
+    if name == "lab":
+        return _open_lab(argv[1:], lang)
+    if name == "desktop":
+        import spanpic_desktop
+        return spanpic_desktop.main((["--lang", lang] if explicit else []) + argv[1:])
+    if name in ("bench", "bench-report"):
+        import spanpic_bench
+        return spanpic_bench.main(argv, lang=lang)
+    import spanpic_scan
+    return spanpic_scan.main(argv, lang=lang)
+
+
 def _parser(lang):
     def tr(en, id_text):
         return id_text if lang == "id" else en
@@ -1170,8 +1219,8 @@ def _parser(lang):
     parser = argparse.ArgumentParser(
         prog="spanpic",
         description=tr(
-            "Read local timelines, measure a process or compare repeated runs.",
-            "Buka linimasa lokal, ukur durasi proses, atau bandingkan beberapa pengujian.",
+            "Start with spanpic lab for browser tools, desktop for a folder scan, or demo for a sample trace.",
+            "Mulai dengan spanpic lab untuk alat browser, desktop untuk memindai folder, atau demo untuk contoh trace.",
         ),
     )
     parser.add_argument(
@@ -1353,6 +1402,8 @@ def _parser(lang):
         action="store_true",
         help=tr("Print JSON instead of Markdown.", "Tampilkan hasil sebagai JSON."),
     )
+    for name, labels in _TOOLS.items():
+        commands.add_parser(name, help=tr(*labels))
     return parser
 
 
@@ -1421,9 +1472,23 @@ def main():
     elif argv and argv[0].startswith("--lang="):
         lang = argv[0][7:]
     parser = _parser(lang)
-    args = parser.parse_args(argv)
+    offset = 2 if argv[:1] == ["--lang"] else int(bool(argv and argv[0].startswith("--lang=")))
+    rest = argv[offset:]
+    if lang not in ("id", "en"):
+        parser.error("--lang must be en or id")
+    if not rest and len(argv) >= offset:
+        parser.print_help()
+        return
+    if rest[:1] == ["monitor"]:
+        argv[offset] = "serve"
+        rest = argv[offset:]
     try:
-        result = _dispatch(args)
+        if rest and rest[0] in _TOOLS:
+            result = _extra(rest, lang, bool(offset))
+        else:
+            result = _dispatch(parser.parse_args(argv))
+    except ModuleNotFoundError as exc:
+        parser.error(f"{exc}. Install the full SpanPic wheel for project tools.")
     except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))
     if result:
@@ -1437,7 +1502,11 @@ _PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
-<title>SpanPic · Compare request traces</title>
+<title>SpanPic · Review a code change</title>
+<meta property="og:title" content="SpanPic">
+<meta property="og:description" content="Compare test runs, follow a slow request and see what a model call costs.">
+<meta property="og:image" content="https://rubyxbtc.github.io/spanpic/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Explore traces from Python, Node.js and OpenTelemetry. Compare latency and model costs, inspect overlap, and share an offline report.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNwYW5QaWMiPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjEzIiBmaWxsPSIjMTYyYjMyIi8+PHBhdGggZD0iTTEzIDEzaDIyTTEzIDI0aDEwTTI1IDM1aDEwIiBzdHJva2U9IiM3YWU2YmQiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTM0IDI0aDFNMTMgMzVoMSIgc3Ryb2tlPSIjZmZiNjgxIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==">
 <style>:root {
@@ -1861,6 +1930,38 @@ code {
   #start,
   .foot {
     display: none !important;
+  }
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 28px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.shortcuts a {
+  font-weight: 570;
+  font-size: 14px;
+  text-decoration: none;
+}
+.shortcuts a:hover {
+  text-decoration: underline;
+}
+.mast nav {
+  flex-wrap: wrap;
+}
+@media (max-width: 420px) {
+  .mast nav a {
+    font-size: 13px;
+  }
+  .mast nav select {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .mast nav {
+    gap: 7px;
   }
 }
 
@@ -2598,6 +2699,7 @@ code {
 <header class="mast">
 <a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="SpanPic"><rect width="48" height="48" rx="13" fill="#162b32"/><path d="M13 13h22M13 24h10M25 35h10" stroke="#7ae6bd" stroke-width="6" stroke-linecap="round"/><path d="M34 24h1M13 35h1" stroke="#ffb681" stroke-width="6" stroke-linecap="round"/></svg> SpanPic</a>
 <nav aria-label="Main">
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Alat">Workbench</a>
 <a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Panduan">Guide</a>
 <a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
 <select id="language" aria-label="Language / Bahasa"><option value="en-US">English (US)</option><option value="id">Indonesia</option></select>
@@ -2607,10 +2709,10 @@ code {
 <div id="landing" hidden>
 <section class="hero">
 <div class="intro">
-<a class="tag" href="https://github.com/rubyxbtc/spanpic/releases/tag/v0.3.0">SpanPic 0.3.0 ↗</a>
-<h1 data-id="Kenapa request ini lebih cepat?">What made this request faster?</h1>
-<p data-id="Buka dua rekaman untuk melihat proses yang berjalan bersamaan, panggilan model yang mahal, dan bagian yang masih ditunggu pengguna. Semua data diproses di browser.">Compare two traces to see which calls ran together, what the model cost, and where the user still had to wait. Your files stay in the browser.</p>
-<div class="cta"><a class="primary" href="#report" data-id="Coba dashboard">Explore the traces</a><a href="#start" data-id="Cara memasang">Install SpanPic</a></div>
+<a class="tag" href="https://github.com/rubyxbtc/spanpic/releases/tag/v0.4.0">SpanPic 0.4.0 ↗</a>
+<h1 data-id="Kodenya berubah. Apa hasilnya?">What changed after the patch?</h1>
+<p data-id="Coba geser waktu mulai cek stok. Dua panggilan yang sama bisa selesai 360 ms lebih awal. Lalu buka rekaman sendiri untuk membandingkan waktu tunggu, tes, atau biaya model.">Move the stock lookup in this example. The same two calls can finish 360 ms sooner. Then try your own code and compare request times, test results or model costs.</p>
+<div class="cta"><a class="primary labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Buka alat">Open workbench</a><a href="#report" data-id="Lihat trace">View traces</a><a href="https://github.com/rubyxbtc/spanpic/releases/latest" data-id="Unduh">Download</a></div>
 </div>
 <figure class="experiment">
 <figcaption><span data-id="Simulasi pencarian">Simulated search</span><small data-id="Durasi total">Elapsed time</small></figcaption>
@@ -2626,6 +2728,14 @@ code {
 <input type="range" id="delay" min="80" max="590" value="80" step="10">
 <p id="reason"></p>
 </figure></section>
+<nav class="shortcuts" aria-label="Tools">
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#setup" data-id="Pindai proyek">Scan a project</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#review" data-id="Bandingkan tes">Compare tests</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#code" data-id="Periksa kode">Inspect code</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#network" data-id="Uji API">Test an API</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#usage" data-id="Hitung biaya">Check costs</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#models" data-id="Bandingkan model">Compare models</a>
+</nav>
 <div class="samples"><span data-id="Buka contoh">Load an example</span><button id="searchDemo" data-id="API paralel">Parallel API calls</button><button id="aiDemo" data-id="Biaya dan retry AI">AI cost and retries</button><button id="customDemo" data-id="Atur durasi sendiri">Edit the timings</button></div>
 </div>
 <section id="report" aria-label="Trace viewer" data-id-aria-label="Penampil rekaman">
@@ -3039,8 +3149,8 @@ code {
     document.documentElement.lang = window.lang;
     $("language").value = window.lang;
     document.title = tr(
-      "SpanPic · Compare request traces",
-      "SpanPic · Bandingkan waktu request",
+      "SpanPic · Review a code change",
+      "SpanPic · Periksa perubahan kode",
     );
     for (const attr of ["", "title", "placeholder", "aria-label"]) {
       const key = attr ? "data-id-" + attr : "data-id";
@@ -3059,6 +3169,11 @@ code {
         if (attr) el.setAttribute(attr, value);
         else node.textContent = value;
       });
+    }
+    for (const link of document.querySelectorAll(".labLink")) {
+      const target = new URL(link.href);
+      target.searchParams.set("lang", window.lang);
+      link.href = target.href;
     }
     document
       .querySelectorAll(".guide")
@@ -3124,8 +3239,8 @@ code {
   }
   $("delay").oninput = draw;
   const commands = {
-    py: "python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0-py3-none-any.whl\npython -m spanpic demo",
-    js: "npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0.tgz\nnpx spanpic demo",
+    py: "python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl\npython -m spanpic demo",
+    js: "npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz\nnpx spanpic demo",
   };
   function select(key) {
     for (const k in commands)

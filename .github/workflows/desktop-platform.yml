@@ -1,0 +1,128 @@
+name: Build one desktop package
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      platform:
+        required: true
+        type: string
+      release_tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 25
+    env:
+      PLATFORM: ${{ inputs.platform }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install virtual display for the Linux window test
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth python3-tk
+      - run: python -m pip install "pyinstaller>=6.16,<7"
+      - name: Check the bundled workbench and desktop entry point
+        run: |
+          python build_viewer.py --check
+          python -m unittest test_desktop
+      - name: Build and open the packaged application
+        shell: python {0}
+        run: |
+          import hashlib, os, shutil, subprocess, sys, tarfile, zipfile
+          from pathlib import Path
+
+          sys.path.insert(0, str(Path.cwd()))
+          import spanpic
+
+          tag = "v" + spanpic.__version__
+          if os.getenv("RELEASE_TAG") and os.environ["RELEASE_TAG"] != tag:
+              raise SystemExit("The release tag must match the module version.")
+          platform = os.environ["PLATFORM"]
+          base = "SpanPic-" + tag + "-" + platform
+          mac = sys.platform == "darwin"
+          win = sys.platform == "win32"
+          subprocess.run([
+              sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
+              "--name", "SpanPic", "--windowed", "--onedir" if mac else "--onefile",
+              "--add-data", "web:web", "spanpic_desktop.py",
+          ], check=True)
+          binary = Path("dist") / ("SpanPic.exe" if win else "SpanPic")
+          if mac:
+              binary = Path("dist/SpanPic.app/Contents/MacOS/SpanPic")
+          command = [str(binary.resolve()), "--smoke-test"]
+          if sys.platform == "linux":
+              command = ["xvfb-run", "-a"] + command
+          subprocess.run(command, timeout=120, check=True)
+
+          output = Path("desktop-bundles")
+          output.mkdir()
+          folder = Path(base)
+          folder.mkdir()
+          for name in ("LICENSE", "DESKTOP.md"):
+              shutil.copy(name, folder)
+          if mac:
+              shutil.copytree("dist/SpanPic.app", folder / "SpanPic.app", symlinks=True)
+              archive = output / (base + ".zip")
+              subprocess.run(["ditto", "-c", "-k", "--keepParent", str(folder), str(archive)], check=True)
+          elif win:
+              shutil.copy2(binary, folder)
+              archive = output / (base + ".zip")
+              with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+                  for path in sorted(folder.iterdir()):
+                      bundle.write(path)
+          else:
+              shutil.copy2(binary, folder)
+              archive = output / (base + ".tar.gz")
+              with tarfile.open(archive, "w:gz") as bundle:
+                  bundle.add(folder)
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          with (output / (archive.name + ".sha256")).open("w", encoding="ascii", newline="\n") as f:
+              f.write(f"{digest}  {archive.name}\n")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ inputs.platform }}
+          path: desktop-bundles/*
+          if-no-files-found: error
+
+  attach:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    needs: bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop-${{ inputs.platform }}
+          path: desktop-bundles
+      - name: Attach verified bundles to the matching GitHub release
+        working-directory: desktop-bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          sha256sum --check ./*.sha256
+          gh release upload "$TAG" ./* --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,18 @@
+[package]
+name = "spanpic"
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+description = "Record nested elapsed times for the SpanPic viewer"
+repository = "https://github.com/rubyxbtc/spanpic"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[[example]]
+name = "search"
+path = "example.rs"
+
+[dependencies]
+serde_json = "1"

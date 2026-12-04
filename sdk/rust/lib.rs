@@ -66,6 +66,35 @@ impl Trace {
         }
     }
 
+    /// Record a single call on the active step. Supply the total USD price or None.
+    pub fn usage(
+        &mut self,
+        model: &str,
+        input: u64,
+        output: u64,
+        usd: Option<f64>,
+    ) -> io::Result<()> {
+        let invalid = |message| io::Error::new(io::ErrorKind::InvalidInput, message);
+        let index = self
+            .parent
+            .ok_or_else(|| invalid("Record usage inside a step"))?;
+        if self.rows[index].get("usage").is_some() {
+            return Err(invalid("Use one step per model call"));
+        }
+        if input > 1_000_000_000_000
+            || output > 1_000_000_000_000
+            || !(0.0..=1e290).contains(&usd.unwrap_or(0.0))
+        {
+            return Err(invalid("Invalid token count or price"));
+        }
+        self.rows[index]["model"] = json!(label(model)?);
+        self.rows[index]["usage"] = json!({
+            "input": input, "output": output,
+            "usd": usd.unwrap_or(0.0), "unpriced": if usd.is_none() { 1 } else { 0 },
+        });
+        Ok(())
+    }
+
     pub fn snapshot(&self) -> io::Result<Value> {
         if self.rows.is_empty() || self.parent.is_some() {
             return Err(io::Error::new(
@@ -109,6 +138,22 @@ mod tests {
         assert_eq!(rows[1]["failed"], true);
         assert_eq!(rows[2]["parent"], 0);
         assert!(t.span(" ", |_| Ok(())).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn missing_price_is_not_free() -> io::Result<()> {
+        let mut t = Trace::new("Answer", "web")?;
+        assert!(t.usage("sample", 2, 1, None).is_err());
+        t.span("Model", |t| {
+            assert!(t.usage("sample", 2, 1, Some(f64::NAN)).is_err());
+            t.usage("sample", 2, 1, None)?;
+            assert!(t.usage("sample", 2, 1, Some(0.0)).is_err());
+            Ok(())
+        })?;
+        let row = &t.snapshot()?["spans"][0];
+        assert_eq!(row["model"], "sample");
+        assert_eq!(row["usage"]["unpriced"], 1);
         Ok(())
     }
 

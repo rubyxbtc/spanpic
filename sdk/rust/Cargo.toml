@@ -1,6 +1,6 @@
 [package]
 name = "spanpic"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 license = "MIT"
 description = "Record nested elapsed times for the SpanPic viewer"

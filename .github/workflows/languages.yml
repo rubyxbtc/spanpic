@@ -1,0 +1,61 @@
+name: Cross-language traces
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  interoperability:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Go recorder and concurrent callbacks
+        working-directory: sdk/go
+        run: |
+          go test -race ./...
+          go run example.go
+      - name: PHP recorder and middleware syntax
+        working-directory: sdk/php
+        run: |
+          php test.php
+          php -l TraceRequest.php
+          php example.php
+      - name: Rust recorder
+        working-directory: sdk/rust
+        run: |
+          cargo test --locked
+          cargo run --locked --example search
+      - name: Java, Kotlin, Ruby and C# examples
+        working-directory: sdk/examples
+        run: |
+          java Search.java
+          kotlinc Search.kt -include-runtime -d "$RUNNER_TEMP/search.jar"
+          java -jar "$RUNNER_TEMP/search.jar"
+          ruby search.rb
+          dotnet run --project Search.csproj
+      - name: Check the emitted files with the Python reader
+        shell: python3 {0}
+        run: |
+          import json
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, str(Path.cwd()))
+          from spanpic import load_traces
+
+          paths = {
+              "Go": "go/go", "PHP": "php/php", "Rust": "rust/rust",
+              "Java": "examples/java", "Kotlin": "examples/kotlin",
+              "Ruby": "examples/ruby", "C#": "examples/csharp",
+          }
+          for language, path in paths.items():
+              data = json.loads(Path(f"sdk/{path}.json").read_text())
+              run, = load_traces(data)
+              assert run["language"] == language
+              root, child = run["spans"]
+              assert root["parent"] is None and root["start"] == 0
+              assert child["service"] == "catalog" and child["parent"] == 0
+              assert root["duration"] >= child["start"] + child["duration"] - 1e-6
+              print(language, "OK")

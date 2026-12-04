@@ -2,6 +2,7 @@ name: Tests
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+
 jobs:
   python:
     runs-on: ubuntu-latest
@@ -14,6 +15,62 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest
+      - name: Test the agent server on this interpreter
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -m unittest discover -s integrations/agent
+
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 22, 24]
+    defaults:
+      run:
+        working-directory: sdk/js
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm test
+      - name: Check TypeScript declarations
+        run: npx --yes --package=typescript@5.9.3 tsc --noEmit --strict --module nodenext --target es2022 test_types.mts
+      - name: Install the tarball and run its CLI outside the checkout
+        run: |
+          tmp=$(mktemp -d)
+          npm pack --pack-destination "$tmp"
+          cd "$tmp"
+          npm install --offline --no-audit --no-fund ./spanpic-*.tgz
+          ./node_modules/.bin/spanpic demo
+          node node_modules/spanpic/example.mjs
+          test -s spanpic-demo.html
+          test -s comparison.html
+          python3 "$GITHUB_WORKSPACE/spanpic.py" check --before before.json --after after.json
+
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: python -m pip install build twine
+      - run: python -m build && twine check dist/*
+      - name: Verify the source distribution contains the viewer sources
+        run: |
+          tar -xzf dist/spanpic-*.tar.gz -C "$RUNNER_TEMP"
+          python "$RUNNER_TEMP"/spanpic-*/build_viewer.py --check
+      - name: Exercise VS Code commands with the installed wheel
+        run: |
+          python -m pip install dist/*.whl
+          SPANPIC_TEST_PYTHON="$(command -v python)" npm --prefix integrations/vscode test
+
   viewer:
     runs-on: ubuntu-latest
     steps:
@@ -21,8 +78,37 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install playwright pillow fastapi httpx build twine
+      - run: python build_viewer.py --check
+      - run: python -m pip install playwright pillow fastapi httpx
       - run: python -m playwright install --with-deps chromium
       - run: python check_viewer.py
+      - run: python check_exports.py
+      - if: hashFiles('check_dashboard.py') != ''
+        run: python check_dashboard.py
       - run: python example_fastapi.py
-      - run: python -m build && twine check dist/*
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Write two runs with fixed timings and token prices
+        shell: python {0}
+        run: |
+          import json
+          from pathlib import Path
+
+          for name, duration in [("before", 120), ("after", 90)]:
+              step = dict(name="Answer", parent=None, start=0, duration=duration, failed=False,
+                          usage=dict(input=100, output=20, usd=0.002, unpriced=0))
+              trace = dict(version=1, title=name, spans=[step])
+              Path(name + ".json").write_text(json.dumps(trace))
+      - uses: ./
+        with:
+          before: before.json
+          after: after.json
+          max-regression: '0'
+          max-p95: '100'
+          max-usd: '0.003'

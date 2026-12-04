@@ -107,7 +107,7 @@ class StdioTests(unittest.TestCase):
         self.assertEqual(ping, {"jsonrpc": "2.0", "id": "ping", "result": {}})
         self.assertEqual(
             {t["name"] for t in tools["result"]["tools"]},
-            {"spanpic_summary", "spanpic_compare"},
+            {"spanpic_summary", "spanpic_compare", "spanpic_review"},
         )
 
     def test_numeric_summary(self):
@@ -148,6 +148,87 @@ class StdioTests(unittest.TestCase):
         result = self.payload(call("spanpic_summary", file="otel.json"))
         self.assertEqual(result["all_runs"]["elapsed_ms"]["median"], 2)
         self.assertIsNone(result["all_runs"]["recorded_usage_totals"])
+
+    def test_scan_rule_names_and_saved_coverage(self):
+        rules = ["coverage-gap", "async-foreach", "higher-peak"]
+        data = {
+            "schema": "spanpic-project/1",
+            "kind": "scan",
+            "coverage": {"covered": 3, "total": 4, "path": "private/coverage.xml"},
+            "findings": [
+                {"rule": rule, "severity": "low", "path": "private"} for rule in rules
+            ],
+        }
+        (self.root / "scan.json").write_text(json.dumps(data), encoding="utf8")
+        result = self.payload(call("spanpic_review", file="scan.json"))
+        self.assertNotIn("private", str(result))
+        self.assertEqual(result["saved_coverage"], {"covered": 3, "total": 4})
+        self.assertEqual([r["rule"] for r in result["findings"]], rules)
+
+    def test_review(self):
+        data = {
+            "schema": "spanpic-project/1",
+            "kind": "verify",
+            "ok": False,
+            "delta_pct": -25,
+            "before": {"median_ms": 80, "passed": 9, "commit": "secret"},
+            "after": {"median_ms": 60, "failed": 1, "peak_bytes": "secret"},
+            "findings": [
+                {
+                    "path": "secret.py",
+                    "line": 10,
+                    "severity": "high",
+                    "rule": "candidate-failed",
+                    "title": "secret title",
+                    "detail": "secret body",
+                }
+            ]
+            * 20
+            + [{"rule": "secret rule", "severity": "secret severity"}],
+        }
+        (self.root / "review.json").write_text(json.dumps(data), encoding="utf8")
+        msg = call("spanpic_review", file="review.json")
+        result = self.payload(msg)
+        self.assertNotIn("secret", str(result))
+        self.assertEqual(result["delta_pct"], -25)
+        self.assertEqual(result["after"], {"median_ms": 60, "failed": 1})
+        self.assertEqual(result["findings"][0]["line"], 10)
+        self.assertEqual(result["next_offset"], 20)
+        extra = self.payload(call("spanpic_review", file="review.json", offset=20))
+        self.assertNotIn("secret", str(extra))
+        self.assertEqual(extra["findings"][0]["rule"], "other")
+        named = self.payload(msg, show=True)
+        self.assertEqual(named["findings"][0]["path"], "secret.py")
+        self.assertNotIn("secret body", str(named))
+
+    def test_benchmark_and_malformed_review(self):
+        data = {
+            "format": "spanpic.bench.v1",
+            "series": [
+                {
+                    "commit": "a" * 40,
+                    "samples": [{"ms": 10, "exit": 0, "timeout": False}],
+                },
+                {
+                    "commit": "b" * 40,
+                    "samples": [{"ms": 20, "exit": 0, "timeout": False}],
+                },
+            ],
+        }
+        path = self.root / "bench.json"
+        path.write_text(json.dumps(data), encoding="utf8")
+        msg = call("spanpic_review", file="bench.json")
+        result = self.payload(msg)
+        self.assertNotIn("a" * 12, str(result))
+        self.assertEqual(result["revisions"][1]["change_percent"], 100)
+        self.assertEqual(
+            self.payload(msg, show=True)["revisions"][0]["commit"], "a" * 12
+        )
+        path.write_text(
+            '{"schema":"spanpic-project/1","kind":"scan","findings":[null]}',
+            encoding="utf8",
+        )
+        self.assertTrue(self.send(INIT, msg)[-1]["result"]["isError"])
 
     def test_bad_inputs_and_recovery(self):
         (self.root / "broken.json").write_text("private data", encoding="utf-8")

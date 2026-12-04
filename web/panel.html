@@ -1,0 +1,236 @@
+<section id="report" aria-label="Trace viewer" data-id-aria-label="Penampil rekaman">
+  <div class="sp-card" id="sp-drop">
+    <div class="sp-bar sp-pad">
+      <label class="sp-field">
+        <span data-id="Proses aktif">Current run</span>
+        <select id="current"></select
+      ></label>
+      <label class="sp-field">
+        <span data-id="Bandingkan dengan">Compare against</span>
+        <select id="before"></select
+      ></label>
+      <input hidden id="file" type="file" multiple accept=".json,.jsonl,application/json" />
+      <button id="open" class="sp-primary" data-id="Buka JSON">Open JSON</button>
+      <button id="play" data-id="Buat simulasi">Build a run</button>
+    </div>
+    <div class="sp-status">
+      <span
+        data-id="Letakkan berkas JSON SpanPic atau OpenTelemetry di sini. Berkas tetap di peramban ini."
+        >Drop SpanPic or OpenTelemetry JSON here. Files stay in this browser.</span
+      >
+      <label
+        ><input type="checkbox" id="hide" /> <span data-id="Sembunyikan nama">Hide names</span>
+      </label>
+    </div>
+    <div id="importNotice" role="status"></div>
+    <div class="sp-status" id="liveBar" hidden>
+      <span id="liveState" role="status"></span><button id="pauseLive">Pause live updates</button>
+    </div>
+    <div
+      id="emptyRuns"
+      class="sp-pad"
+      hidden
+      data-id="Belum ada proses. Buka berkas atau buat simulasi."
+    >
+      No runs yet. Open a file or build an example.
+    </div>
+    <div id="readout" hidden>
+      <div class="sp-run-heading sp-pad">
+        <div>
+          <small id="source"></small>
+          <h2 id="title"></h2>
+        </div>
+      </div>
+      <div id="comparison" hidden></div>
+      <div id="metrics" class="sp-stats"></div>
+      <div id="insight"></div>
+      <div id="traceWarnings"></div>
+      <div class="sp-row sp-controls">
+        <div id="views" role="group" aria-label="Chart view" data-id-aria-label="Tampilan grafik">
+          <button data-mode="waterfall" aria-pressed="true" data-id="Waterfall">Waterfall</button>
+          <button data-mode="flame" aria-pressed="false" data-id="Flame">Flame</button>
+          <button data-mode="services" aria-pressed="false" data-id="Layanan">Services</button>
+        </div>
+        <button id="resetFilters" data-id="Atur ulang tampilan">Reset view</button>
+      </div>
+      <div class="sp-filters">
+        <label class="sp-field">
+          <span data-id="Cari langkah">Find a step</span>
+          <input
+            id="searchSteps"
+            type="search"
+            placeholder="Name, model or source"
+            data-id-placeholder="Nama, model, atau sumber"
+        /></label>
+        <label class="sp-field">
+          <span data-id="Layanan">Service</span>
+          <select id="serviceFilter"></select
+        ></label>
+        <label class="sp-field">
+          <span data-id="Tampilkan">Show</span>
+          <select id="stateFilter">
+            <option value="" data-id="Semua langkah">All steps</option>
+            <option value="failed" data-id="Kegagalan">Failures</option>
+            <option value="retry" data-id="Percobaan ulang">Retries</option>
+            <option value="leaf" data-id="Tanpa anak">Leaves</option>
+            <option value="model" data-id="Panggilan model">Model calls</option>
+            <option value="cache" data-id="Aktivitas cache">Cache events</option>
+          </select></label
+        >
+        <label class="sp-field">
+          <span data-id="Minimum (ms)">At least (ms)</span>
+          <input id="minTime" type="number" min="0" max="1000000000000" step="any" placeholder="0"
+        /></label>
+      </div>
+      <div id="zoomControls" class="sp-row">
+        <button id="zoomOut" aria-label="Zoom out" data-id-aria-label="Perkecil">−</button
+        ><output id="zoomLevel">1×</output
+        ><button id="zoomIn" aria-label="Zoom in" data-id-aria-label="Perbesar">+</button>
+        <button id="fit" data-id="Tampilkan semua">Fit run</button>
+        <label class="sp-pan" id="panLabel" hidden>
+          <span data-id="Geser">Pan</span>
+          <input type="range" id="pan" min="0" max="10000" step="1" value="0"
+        /></label>
+        <small id="windowLabel"></small>
+      </div>
+      <div id="chart">
+        <div class="sp-axis">
+          <span data-id="Langkah">Step</span>
+          <div id="ticks"></div>
+          <span data-id="Durasi">Duration</span>
+        </div>
+        <div id="rows"></div>
+        <div id="legend"></div>
+      </div>
+      <div class="sp-row sp-pages" id="pages">
+        <small id="page" role="status"></small>
+        <button id="prev" data-id="Sebelumnya">Previous</button
+        ><button id="next" data-id="Berikutnya">Next</button>
+        <label id="jumpLabel">
+          <span data-id="Halaman">Page</span>
+          <input id="jumpPage" type="number" min="1" step="1" value="1"
+        /></label>
+      </div>
+      <div id="detail" aria-live="polite">
+        <h3 id="selected"></h3>
+        <p id="info"></p>
+        <p id="usage"></p>
+        <div class="sp-row" id="relatives"></div>
+      </div>
+      <details id="modelPanel" hidden>
+        <summary id="modelSummary">Models and cost</summary>
+        <div class="sp-scroll" id="modelTable"></div>
+        <p
+          data-id="Jumlah token dan biaya hanya mencakup data yang tercatat. Satu langkah bisa berisi beberapa panggilan. Respons awal diukur sampai token atau potongan pertama diterima. Mediannya hanya mencakup langkah yang memiliki data tersebut."
+        >
+          Token and price totals use reported values only. A step may include several calls. First
+          response means the first token or chunk your recorder timed. Its median uses only steps
+          with that measurement.
+        </p>
+        <label class="sp-field">
+          <span data-id="Anggaran per proses (USD)">Budget per run (USD)</span>
+          <input
+            type="number"
+            id="budget"
+            min="0"
+            step="any"
+            placeholder="Optional"
+            data-id-placeholder="Opsional"
+        /></label>
+        <p id="budgetNote" role="status"></p>
+      </details>
+      <details id="resources" hidden>
+        <summary data-id="CPU dan memori">CPU and memory</summary>
+        <div id="resourceInfo"></div>
+      </details>
+    </div>
+  </div>
+  <div id="sp-exports" hidden><!-- EXPORTS --></div>
+  <details class="sp-card" id="builder">
+    <summary data-id="Simulasi">Playground</summary>
+    <p
+      data-id="Coba mulai inventory pada 80 ms. Orders tetap selesai pada 590 ms, jadi respons bisa dimulai saat itu juga. Ubah kedua waktu mulai dan bandingkan hasilnya."
+    >
+      Try starting inventory at 80 ms. Orders will still finish at 590 ms, so you can start the
+      response then. Change both start times and compare the result.
+    </p>
+    <form id="form">
+      <label class="sp-field">
+        <span data-id="Nama proses">Run name</span>
+        <input id="runName" maxlength="160" value="My experiment" required
+      /></label>
+      <div id="editor"></div>
+      <div class="sp-row">
+        <button type="button" id="add" data-id="Tambah langkah">Add step</button
+        ><button type="submit" class="sp-primary" data-id="Bandingkan dengan proses aktif">
+          Compare with current</button
+        ><button type="button" id="reset" data-id="Atur ulang contoh">Reset example</button>
+      </div>
+      <p id="formNote" role="status"></p>
+    </form>
+  </details>
+  <details class="sp-card">
+    <summary id="historyLabel">Run history</summary>
+    <p
+      data-id="Pilih proses yang sebanding untuk melihat median dan p95. Pastikan beban kerja dan kondisi cache serupa. Pada sampel kecil, p95 dengan metode peringkat terdekat biasanya sama dengan nilai paling lambat."
+    >
+      Select comparable runs to see their median and p95. Keep the workload and cache conditions
+      consistent. The nearest-rank p95 is usually the slowest value with small samples.
+    </p>
+    <div class="sp-scroll" id="history"></div>
+    <p id="sampleStats" role="status"></p>
+    <div class="sp-row">
+      <button id="selectSamples" data-id="Pilih semua">Select all</button
+      ><button id="clearSamples" data-id="Batalkan pilihan">Deselect all</button
+      ><button id="clear" data-id="Hapus proses impor dan simulasi sendiri">
+        Remove imported and custom runs
+      </button>
+    </div>
+    <p
+      data-id="Daftar ini hilang saat halaman dimuat ulang. Salinan yang disimpan di peramban mengikuti pengaturan tampilan nama. Orang lain yang memakai peramban ini mungkin bisa membacanya. Gunakan JSON untuk proses besar atau berkas luring."
+    >
+      Open runs last until you refresh. Saving a copy keeps it in this browser and uses the current
+      name visibility. Other people with access to the browser may be able to read it. Use JSON for
+      large runs and offline files.
+    </p>
+    <div class="sp-row">
+      <button id="remember" data-id="Simpan di peramban">Save current locally</button
+      ><button id="restore" data-id="Buka salinan tersimpan">Load saved runs</button
+      ><button id="forget" data-id="Hapus salinan tersimpan">Delete saved copies</button>
+    </div>
+    <p id="storageNote" role="status"></p>
+  </details>
+  <details class="sp-card">
+    <summary data-id="Cara membaca grafik">Reading the charts</summary>
+    <p
+      data-id="Durasi mencakup jeda dan waktu tunggu. Langkah paling ujung tidak punya anak yang tercatat. Angka serentak menunjukkan jumlah terbanyak langkah ujung yang berjalan bersamaan. Jika dua langkah lambat berjalan bersamaan, mempercepat salah satunya belum tentu mempersingkat durasi total."
+    >
+      Elapsed time includes gaps and waits. A leaf has no recorded children. Peak overlap counts
+      concurrent leaves. A long step may run alongside another equally slow step, so speeding it up
+      may leave elapsed time unchanged.
+    </p>
+    <p
+      data-id="Grafik waterfall dan flame memakai sumbu waktu yang sama. Grafik flame mengelompokkan langkah berdasarkan kedalaman, dengan anak di bawah induknya. Langkah sejajar yang bertumpuk mendapat jalur terpisah. Durasi mencakup waktu tunggu. Langkah yang sangat singkat tetap terlihat karena lebarnya dibatasi. Pilih langkah untuk melihat waktu persisnya."
+    >
+      Waterfall and flame views share an elapsed-time axis. The flame view groups steps by nesting
+      depth, with deeper steps below their parents. Overlapping siblings get separate lanes. This
+      chart measures elapsed time, including waits. Tiny steps have a minimum visual width. Select a
+      step for its exact timing.
+    </p>
+    <p
+      data-id="Panah menunjukkan hubungan induk dan anak pada halaman ini, termasuk jika induknya berada di luar filter. Hubungan ini belum tentu melibatkan jaringan. Perhatikan perbedaan jam antarperangkat saat membandingkan waktu."
+    >
+      Service arrows show parent-to-child relationships on the current page, including the incoming
+      edge from a parent outside the filter. An arrow indicates recorded ancestry, which alone
+      cannot prove a network dependency. Compare clocks across machines with care.
+    </p>
+    <p
+      data-id="Filter, pembesaran, dan halaman menentukan langkah yang terlihat. Total, perbandingan, dan ringkasan model tetap mencakup semua langkah. Menyembunyikan nama akan mengubah label di laporan dan hasil ekspor berikutnya. Berkas asli, salinan lama, masukan simulasi, waktu, dan data pemakaian masih bisa mengungkap informasi. Periksa hasil ekspor sebelum membagikannya."
+    >
+      Filters, zoom and pages change the visible steps. Totals, comparisons and model summaries
+      always cover the entire run. Hide names changes labels in the report and new exports. Original
+      files, previously saved data, playground inputs, timings and usage can still reveal details.
+      Review exports before sharing.
+    </p>
+  </details>
+</section>

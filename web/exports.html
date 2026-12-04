@@ -1,0 +1,134 @@
+<section
+  id="exports"
+  class="sp-card"
+  aria-label="Review and share"
+  data-id-aria-label="Tinjau dan bagikan"
+  hidden
+>
+  <div class="sp-review">
+    <div class="sp-export-heading">
+      <h3 data-id="Yang perlu diperiksa">What to check next</h3>
+      <button
+        id="copyAI"
+        type="button"
+        class="sp-primary"
+        data-id="Salin untuk AI"
+      >
+        Copy for AI
+      </button>
+    </div>
+    <div id="sp-ai-notice" role="status" aria-live="polite"></div>
+    <ul id="sp-findings"></ul>
+    <details id="sp-prompt">
+      <summary data-id="Tinjau ringkasan untuk AI">Review the AI brief</summary>
+      <p
+        data-id="Tombol ini hanya menyalin teks. Gunakan pengaturan di bagian Bagikan hasil untuk menyamarkan nama atau menghapus biaya sebelum menyalin."
+      >
+        Copy for AI only copies this text. To mask labels or remove costs first,
+        use the controls under Share this run.
+      </p>
+      <textarea
+        id="sp-brief"
+        aria-label="AI brief"
+        data-id-aria-label="Ringkasan AI"
+        readonly
+        rows="9"
+        spellcheck="false"
+      ></textarea>
+    </details>
+  </div>
+  <div class="sp-share">
+    <div class="sp-export-heading">
+      <h3 data-id="Bagikan hasil">Share this run</h3>
+      <label
+        ><input id="sp-mask" type="checkbox" />
+        <span data-id="Samarkan nama saat ekspor"
+          >Hide names in exports</span
+        ></label
+      >
+      <label
+        ><input id="sp-omit" type="checkbox" />
+        <span data-id="Hilangkan jumlah token dan biaya"
+          >Omit token counts and cost</span
+        ></label
+      >
+    </div>
+    <p id="sp-privacy"></p>
+    <div class="sp-actions">
+      <button id="copy" type="button" data-id="Salin Markdown">
+        Copy Markdown
+      </button>
+      <button id="json" type="button" data-id="Simpan JSON">Save JSON</button>
+      <button id="html" type="button" data-id="Simpan HTML">Save HTML</button>
+      <button id="pdf" type="button" data-id="Cetak / Simpan PDF">
+        Print / Save PDF
+      </button>
+    </div>
+    <details id="sp-data">
+      <summary data-id="Periksa data sebelum dibagikan">
+        Check the data before sharing
+      </summary>
+      <p
+        data-id="JSON menyimpan proses saat ini. HTML menyertakan kedua proses saat dibandingkan. Markdown memuat seluruh langkah proses saat ini. Filter hanya memengaruhi linimasa dan halaman cetak. Berkas asli, proses terbuka, dan salinan sebelumnya tetap utuh."
+      >
+        JSON saves the current run. HTML includes both runs when comparing.
+        Markdown lists every current step. Filters affect the timeline and
+        printed pages. Original files, open runs and earlier copies stay
+        unchanged.
+      </p>
+      <textarea
+        id="sp-preview"
+        aria-label="Data included in the HTML report"
+        data-id-aria-label="Data dalam laporan HTML"
+        readonly
+        rows="9"
+        spellcheck="false"
+      ></textarea>
+    </details>
+    <div class="sp-export-heading">
+      <h4 data-id="Gambar linimasa">Timeline image</h4>
+      <label
+        ><span data-id="Warna">Colors</span>
+        <select id="sp-theme">
+          <option>Midnight</option>
+          <option>GitHub dark</option>
+          <option>Tokyo Night</option>
+          <option>Catppuccin</option>
+          <option>Rosé Pine</option>
+          <option value="Paper" data-id="Terang">Paper</option>
+          <option value="Custom" data-id="Kustom">Custom</option>
+        </select>
+      </label>
+      <span id="sp-custom" hidden>
+        <label
+          ><span data-id="Latar">Background</span>
+          <input type="color" id="sp-bg" value="#14282e"
+        /></label>
+        <label
+          ><span data-id="Batang">Bars</span>
+          <input type="color" id="sp-accent" value="#75e4bb"
+        /></label>
+      </span>
+    </div>
+    <p id="exportHint"></p>
+    <div class="sp-actions">
+      <button id="png" type="button" data-id="Simpan PNG">Save PNG</button>
+      <button id="svg" type="button" data-id="Simpan SVG">Save SVG</button>
+      <button id="gif" type="button" data-id="Simpan GIF">Save GIF</button>
+    </div>
+    <details id="sp-card-panel">
+      <summary data-id="Buat kartu performa">Make a performance card</summary>
+      <p
+        data-id="Buat satu gambar untuk ulasan kode atau media sosial. Angkanya mencakup seluruh proses. Pilih warna di atas."
+      >
+        One image for a review or social post. The numbers cover the full run.
+        Choose colors above.
+      </p>
+      <div id="sp-card-preview"></div>
+      <button id="card" type="button" data-id="Simpan kartu PNG">
+        Save card as PNG
+      </button>
+    </details>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </div>
+</section>

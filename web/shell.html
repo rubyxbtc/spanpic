@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>SpanPic · Compare request traces</title>
+<meta name="description" content="Explore traces from Python, Node.js and OpenTelemetry. Compare latency and model costs, inspect overlap, and share an offline report.">
+<link rel="icon" href="data:image/svg+xml;base64,@@ICON@@">
+<style>@@CSS@@</style>
+</head>
+<body>
+<header class="mast">
+<a class="brand" href="#top">@@LOGO@@ SpanPic</a>
+<nav aria-label="Main">
+<a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Panduan">Guide</a>
+<a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
+<select id="language" aria-label="Language / Bahasa"><option value="en-US">English (US)</option><option value="id">Indonesia</option></select>
+<button id="theme" aria-label="Switch theme" title="Switch theme">◐</button>
+</nav></header>
+<main id="top">
+<div id="landing" hidden>
+<section class="hero">
+<div class="intro">
+<a class="tag" href="https://github.com/rubyxbtc/spanpic/releases/tag/v0.3.0">SpanPic 0.3.0 ↗</a>
+<h1 data-id="Kenapa request ini lebih cepat?">What made this request faster?</h1>
+<p data-id="Buka dua rekaman untuk melihat proses yang berjalan bersamaan, panggilan model yang mahal, dan bagian yang masih ditunggu pengguna. Semua data diproses di browser.">Compare two traces to see which calls ran together, what the model cost, and where the user still had to wait. Your files stay in the browser.</p>
+<div class="cta"><a class="primary" href="#report" data-id="Coba dashboard">Explore the traces</a><a href="#start" data-id="Cara memasang">Install SpanPic</a></div>
+</div>
+<figure class="experiment">
+<figcaption><span data-id="Simulasi pencarian">Simulated search</span><small data-id="Durasi total">Elapsed time</small></figcaption>
+<div class="number"><strong id="elapsed">680 ms</strong><span id="saving"></span></div>
+<div class="ruler"><span>0</span><span>520</span><span>1,040 ms</span></div>
+<div class="lanes" aria-hidden="true">
+<div><b data-id="Preferensi">Preferences</b><i style="left:0;width:7.692%;background:#98acc6"></i></div>
+<div><b data-id="Pesanan">Orders</b><i style="left:7.692%;width:49.038%"></i></div>
+<div><b data-id="Stok">Stock</b><i id="stockBar"></i></div>
+<div><b data-id="Respons">Response</b><i id="responseBar"></i></div>
+</div>
+<label for="delay"><span data-id="Geser waktu mulai cek stok">Move the stock lookup</span><output id="when">80 ms</output></label>
+<input type="range" id="delay" min="80" max="590" value="80" step="10">
+<p id="reason"></p>
+</figure></section>
+<div class="samples"><span data-id="Buka contoh">Load an example</span><button id="searchDemo" data-id="API paralel">Parallel API calls</button><button id="aiDemo" data-id="Biaya dan retry AI">AI cost and retries</button><button id="customDemo" data-id="Atur durasi sendiri">Edit the timings</button></div>
+</div>
+@@PANEL@@
+<section id="start" hidden>
+<div><h2 data-id="Coba dengan kode sendiri">Try it on your code</h2>
+<p data-id="Pilih paket dari rilis GitHub. Kalau sudah punya ekspor OpenTelemetry dalam format OTLP JSON, langsung buka filenya di atas.">Install a package from the GitHub release. Already have an OpenTelemetry export? Open the OTLP JSON file above.</p>
+<p><a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Baca panduan lengkap">Read the full guide</a> &nbsp; · &nbsp; <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk" data-id="Bahasa lain">Other languages</a></p>
+</div>
+<div class="installBox"><div class="installNav"><button id="py" aria-pressed="true">Python</button><button id="js" aria-pressed="false">Node.js</button><button id="install" data-id="Salin perintah">Copy commands</button></div><pre id="command"></pre><small id="installNote" role="status"></small></div>
+</section>
+</main>
+<footer class="foot"><span>SpanPic · <a href="https://github.com/rubyxbtc">Langit Tahta Widodo</a> · MIT</span><a href="https://github.com/rubyxbtc/spanpic/discussions" data-id="Diskusi di GitHub">Discuss on GitHub</a></footer>
+<script type="application/json" id="data">__SPANPIC_DATA__</script>
+<script>@@JS@@</script>
+</body></html>

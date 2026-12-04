@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spanpic"
-version = "0.1.0"
-description = "Turn Python timings into offline interactive timelines and shareable PNGs."
+version = "0.2.0"
+description = "Compare Python and asyncio runs in an offline timeline. Export PNG, GIF and Markdown reports."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -17,6 +17,8 @@ keywords = ["timing", "asyncio", "profiling", "visualization", "tracing"]
 [project.urls]
 Repository = "https://github.com/rubyxbtc/spanpic"
 Demo = "https://rubyxbtc.github.io/spanpic/"
+Documentation = "https://rubyxbtc.github.io/spanpic/docs.html"
+Issues = "https://github.com/rubyxbtc/spanpic/issues"
 
 [project.scripts]
 spanpic = "spanpic:main"

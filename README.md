@@ -1,107 +1,71 @@
-<h1 align="center">SpanPic</h1>
-<p align="center"><strong>Turn a Python run into a timeline you can drop into a pull request.</strong></p>
-<p align="center">
-  <a href="https://rubyxbtc.github.io/spanpic/"><strong>Try the interactive demo</strong></a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="./example_async.py">Async example</a> ·
-  <a href="./LICENSE">MIT</a>
-</p>
+# <img src="https://raw.githubusercontent.com/rubyxbtc/spanpic/main/logo.svg" width="34" alt=""> SpanPic
 
-Was it the model, the database, or two calls waiting on each other? Wrap the steps you care about, open one HTML file, and share a picture of what happened.
+[![Tests](https://github.com/rubyxbtc/spanpic/actions/workflows/ci.yml/badge.svg)](https://github.com/rubyxbtc/spanpic/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/rubyxbtc/spanpic)](https://github.com/rubyxbtc/spanpic/releases/latest)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-346b89)
+[![MIT](https://img.shields.io/badge/license-MIT-307962)](https://github.com/rubyxbtc/spanpic/blob/main/LICENSE)
 
-**Python 3.10+** · One module · No runtime dependencies · Works offline
+Put a Python timing diagram in a pull request. Wrap a few blocks, run your code, and open the resulting HTML file in a browser. The report works offline and the recorder uses only the standard library.
 
-[![Three simulated SpanPic timelines showing an AI request, parallel API calls and a retry](./preview.gif)](https://rubyxbtc.github.io/spanpic/)
+**[Try the playground](https://rubyxbtc.github.io/spanpic/)** · [Read the guide](https://rubyxbtc.github.io/spanpic/docs.html) · [Download a release](https://github.com/rubyxbtc/spanpic/releases/latest)
 
-The examples above use simulated timings. In the first one, search and conversation loading overlap. Adding their durations would overstate how long the user waited.
+[![Animated example of two overlapping calls in a search request](https://raw.githubusercontent.com/rubyxbtc/spanpic/main/preview.gif)](https://rubyxbtc.github.io/spanpic/)
 
-## Quick start
+In this simulated request, inventory takes 360 ms in both runs. The second run finishes 360 ms earlier because inventory starts while orders are still loading. That distinction gets lost in a list of durations.
 
-Copy [spanpic.py](./spanpic.py) into your project, or install from GitHub with Git and pip.
+## Try it on your code
 
-```bash
-python -m pip install git+https://github.com/rubyxbtc/spanpic.git
+Copy [spanpic.py](https://github.com/rubyxbtc/spanpic/blob/main/spanpic.py) into your project, or install the tagged version with Git and pip.
+
+```sh
+python -m pip install git+https://github.com/rubyxbtc/spanpic.git@v0.2.0
 ```
 
 ```python
 from time import sleep
 from spanpic import Trace
 
-trace = Trace("Search request")
+run = Trace("Search")
+with run.span("Handle request"):
+    with run.span("Read preferences"):
+        sleep(0.08)
+    with run.span("Fetch orders"):
+        sleep(0.51)
 
-with trace.span("Handle request"):
-    with trace.span("Load results"):
-        sleep(0.08)  # Replace with your database query.
-    with trace.span("Rank results"):
-        sleep(0.03)
-
-trace.save("trace.html")
+run.save("search.html")
+run.save("before.json")
 ```
 
-Open **trace.html** in a browser. Select a bar to see its start, end, and share of elapsed time. Choose **Save PNG** for a screenshot-ready timeline or **Copy Markdown** for a table you can paste into an issue.
+Open `search.html` directly. After changing the code, save a second run as `after.json`. Load both in the viewer, or make one portable comparison.
 
-Want to try the viewer offline first? Run `python -m spanpic demo` and open `spanpic-demo.html`.
-
-## Trace concurrent work
-
-Use the same `with` block inside an async function, or decorate a coroutine. Each task inherits its parent through Python’s context variables.
-
-```python
-import asyncio
-from spanpic import Trace
-
-trace = Trace("Dashboard")
-
-@trace.track("Fetch widget")
-async def fetch(delay):
-    await asyncio.sleep(delay)
-
-async def main():
-    with trace.span("Load dashboard"):
-        await asyncio.gather(fetch(0.12), fetch(0.08))
-    trace.save("dashboard.html")
-
-asyncio.run(main())
+```sh
+spanpic compare before.json after.json -o review.html
 ```
 
-The two calls should overlap. Expect roughly 120 ms of elapsed time, even though their individual durations add up to about 200 ms. The [runnable example](./example_async.py) also shows a sequential step after the parallel calls.
+Use **Copy Markdown** for exact timings, **Save PNG** for a screenshot, or **Save GIF** to replay the order of calls. Images cover the current page. JSON and Markdown include every step in the current run.
 
-## Pick an output
+## Examples
 
-| Output | How to get it | Useful for |
-| --- | --- | --- |
-| Interactive HTML | `trace.save("run.html")` | Inspect a run offline in one file |
-| JSON | `trace.save("run.json")` or **Save JSON** | Reopen a run in the viewer or process it yourself |
-| PNG | **Save PNG** | Share a timeline in a PR, issue or chat |
-| Markdown | **Copy Markdown** | Paste exact timings alongside a code change |
-| Python dictionary | `trace.snapshot()` | Analyze the recorded steps in your own code |
+- [Time concurrent calls](https://github.com/rubyxbtc/spanpic/blob/main/example_async.py) with a decorator and `asyncio.gather`.
+- [Trace a FastAPI request](https://github.com/rubyxbtc/spanpic/blob/main/example_fastapi.py) with ASGI middleware and a bounded sample of recent requests.
+- [Track model costs](https://rubyxbtc.github.io/spanpic/docs.html#models) using the token counts and rates you already have.
 
-## What the numbers mean
+SpanPic measures elapsed time, including waits. You choose which blocks to record. It cannot infer dependencies between calls or tell you what the CPU was doing. Repeat the same workload several times before treating a change as a speedup.
 
-- **Elapsed** runs from the first recorded start to the last finish, including gaps. The clock is `time.perf_counter_ns()`. Durations include waits.
-- **Peak leaf overlap** counts the most simultaneous steps that have no recorded children. Two overlapping network calls can give you a peak of two on a single CPU.
-- **Longest leaf** highlights a useful place to start looking. A slow call can overlap other work, so speeding it up may have little effect on total time.
-- **Failed** means an exception left the timed block, including cancellation. SpanPic records a flag and lets the exception propagate. Save in a `finally` block if you need a report after failure.
+## What leaves the machine?
 
-## Scope and privacy
+The viewer reads JSON in your browser. Reports contain labels, timings, nesting, failure flags and any usage you add. Keep customer data and prompts out of labels. **Hide names** changes new exports. Your original HTML and previously saved copies still contain the original labels.
 
-Create one `Trace` per request or job. Only explicitly marked blocks are timed. Wait for all tasks to finish before saving. New threads start independent roots unless you propagate the context. For generators, wrap iteration in a span.
+## Recording cost
 
-A trace holds up to 1,000 steps in memory. Starting another step raises `ValueError`. Labels are limited to 160 characters. PNG exports show the first 100 steps, while the other formats retain the full trace. Saving to an existing path replaces that file.
+Run `python benchmark.py` to repeat this measurement. These are medians of seven trials on one Linux x86-64 machine with CPython 3.12.16. Each step wraps an empty block. Snapshot time includes copying the rows. Disk writes and browser rendering are excluded.
 
-The recorder stores the title, labels, parent relationships, timings, and failure flags. It does not collect function arguments, return values, exception messages, or source code. The viewer processes imported JSON locally.
+| Steps | Recording per step | Snapshot |
+| ---: | ---: | ---: |
+| 1,000 | 1.97 µs | 2.06 ms |
+| 10,000 | 1.92 µs | 21.15 ms |
+| 50,000 | 1.96 µs | 122.94 ms |
 
-**Review labels before sharing.** Select **Hide names** before exporting PNG, Markdown, or JSON to replace labels with numbered steps. Timing and structure remain visible. The original HTML and JSON files still contain the original labels.
+Time larger blocks if your functions take only a few microseconds. The timer itself can change the result.
 
-## Development
-
-```bash
-python -m unittest -v
-python example_async.py
-```
-
-The viewer lives in `spanpic.py`. After changing it, regenerate the public demo with `python spanpic.py demo -o index.html --force` and rerun the tests.
-
-Found a timing pattern the viewer makes hard to understand? [Open an issue](https://github.com/rubyxbtc/spanpic/issues) with a small reproducible example and synthetic labels.
-
-Built by [Langit Tahta Widodo](https://github.com/rubyxbtc) · [MIT license](./LICENSE)
+[Contributing](https://github.com/rubyxbtc/spanpic/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/rubyxbtc/spanpic/blob/main/CHANGELOG.md) · [Roadmap](https://github.com/rubyxbtc/spanpic/blob/main/ROADMAP.md) · [MIT license](https://github.com/rubyxbtc/spanpic/blob/main/LICENSE)

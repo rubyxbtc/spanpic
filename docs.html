@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Using SpanPic | Python and ASGI guide</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: #142b31;
+      --paper: #f7faf7;
+      --link: #076a55;
+      --line: #cbd9d4;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #e5f4ee;
+        --paper: #14232a;
+        --link: #83edc7;
+        --line: #41565c;
+      }
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      max-width: 760px;
+      margin: auto;
+      padding: 24px;
+      font: 17px/1.65 system-ui;
+    }
+    a {
+      color: var(--link);
+      text-underline-offset: 3px;
+    }
+    nav,
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+    header strong {
+      font-size: 24px;
+      margin-right: auto;
+    }
+    h1,
+    h2 {
+      line-height: 1.2;
+      margin-top: 1.7em;
+    }
+    pre {
+      background: #10232b;
+      color: #ddffef;
+      overflow: auto;
+      padding: 18px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    section {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+    p {
+      max-width: 68ch;
+    }
+  </style>
+  <header>
+    <img width="38" src="logo.svg" alt="" /><strong>SpanPic</strong
+    ><a href="./">Viewer</a
+    ><a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
+  </header>
+  <h1>From a timer to a pull request</h1>
+  <nav>
+    <a href="#record">Record</a><a href="#compare">Compare</a
+    ><a href="#models">Model costs</a><a href="#http">FastAPI</a
+    ><a href="#share">Share</a><a href="#format">JSON</a>
+  </nav>
+  <section id="record">
+    <h2>Record one run</h2>
+    <p>
+      Use Python 3.10 or newer. Install with Git and pip, or copy spanpic.py.
+      Run <code>spanpic demo</code> for a standalone copy of the playground.
+    </p>
+    <pre>
+python -m pip install git+https://github.com/rubyxbtc/spanpic.git@v0.2.0</pre>
+    <pre>
+from time import sleep
+from spanpic import Trace
+
+run = Trace("Search")
+@run.track("Read index")
+def lookup():
+    sleep(0.02)
+
+with run.span("Request"):
+    lookup()
+
+run.save("before.json")
+run.save("before.html")</pre>
+    <p>
+      Use a fresh Trace per run. A span times everything inside its block,
+      including waits. Exceptions propagate and mark the step as failed. The
+      decorator also works on coroutines. Wrap iteration explicitly for
+      generators. Await child tasks before exporting. See the
+      <a href="https://github.com/rubyxbtc/spanpic/blob/main/example_async.py"
+        >asyncio example</a
+      >.
+    </p>
+    <p>
+      Labels must contain 1 to 160 characters. <code>snapshot()</code> returns a
+      separate dictionary. <code>save()</code> replaces an existing file. Both
+      require at least one completed step and no open steps.
+    </p>
+  </section>
+  <section id="compare">
+    <h2>Check what changed</h2>
+    <p>
+      Repeat the same workload and save it as after.json. Open both files in the
+      viewer and check the order, or run this command.
+    </p>
+    <pre>spanpic compare before.json after.json -o review.html</pre>
+    <p>
+      With two Trace objects, call
+      <code>after.save("review.html", baseline=before)</code>. The CLI requires
+      <code>--force</code> to replace a report.
+    </p>
+    <p>
+      Elapsed time runs from the first start to the last finish. In the search
+      demo the 360 ms inventory call fits entirely inside the orders call.
+      Speeding up inventory alone would save nothing in that example. Select any
+      bar to see its parent and start time. Peak overlap counts simultaneous
+      steps without recorded children. It cannot tell you CPU use or
+      dependencies.
+    </p>
+    <p>
+      Repeat measurements under similar load before drawing conclusions from a
+      single pair.
+    </p>
+  </section>
+  <section id="models">
+    <h2>Record model usage</h2>
+    <pre>
+run = Trace("Answer")
+with run.span("Generate"):
+    run.usage(1200, 180, input_per_million=1,
+              output_per_million=5)
+run.save("answer.html")</pre>
+    <p>
+      These illustrative rates give $0.0021. Pass actual token counts from your
+      provider. Each call adds to the active step. Supply both USD rates per
+      million tokens or omit both. Unpriced calls are counted separately.
+      Discounts, caching and other fees need separate accounting.
+    </p>
+  </section>
+  <section id="http">
+    <h2>Time a FastAPI request</h2>
+    <pre>
+python -m pip install fastapi httpx
+python example_fastapi.py</pre>
+    <p>
+      Download
+      <a href="https://github.com/rubyxbtc/spanpic/blob/main/example_fastapi.py"
+        >example_fastapi.py</a
+      >
+      first. It makes a local test request and writes request.html.
+    </p>
+    <pre>
+app.add_middleware(SpanPicMiddleware, on_trace=recent.append)
+# Inside a request handler
+with current_trace().span("Read inventory"):
+    ...</pre>
+    <p>
+      Import both names from spanpic. The ASGI middleware gives each HTTP
+      request a trace. Exceptions and 5xx responses flag the request. Other
+      protocols pass through. The callback receives the completed Trace and may
+      be async. Queue slow writes and set retention limits. Outside a request,
+      current_trace() raises RuntimeError.
+    </p>
+  </section>
+  <section id="share">
+    <h2>Choose what to share</h2>
+    <p>
+      PNG and animated GIF cover the visible page of up to 40 steps. Markdown
+      includes the entire current timeline. JSON saves one run for reopening.
+      The viewer accepts up to 30 runs including examples, with a 64 MB limit
+      per imported file and 50,000 steps per run.
+    </p>
+    <p>
+      Files are read in the browser. Saving locally is optional and subject to
+      browser quotas. Delete saved copies separately from the open list. Offline
+      file storage varies by browser.
+    </p>
+    <p>
+      Hide names replaces titles and step labels in new exports. Original HTML,
+      existing files, saved copies and playground inputs retain their contents.
+      Timings, structure and usage remain visible. Review every export before
+      sharing.
+    </p>
+  </section>
+  <section id="format">
+    <h2>Read the JSON</h2>
+    <p>
+      Version 1 stores a title and an ordered spans array. Each parent is null
+      or the zero-based index of an earlier step. Start and duration are
+      nonnegative milliseconds. Start at zero. Optional usage contains input,
+      output, usd and unpriced totals.
+    </p>
+    <pre>
+{"version":1,"title":"Job","spans":[
+  {"name":"Read","parent":null,"start":0,
+   "duration":8.2,"failed":false}
+]}</pre>
+  </section>
+  <p><a href="./">Open the playground</a></p>
+</html>

@@ -1,0 +1,53 @@
+{
+  "name": "spanpic",
+  "version": "0.3.0",
+  "description": "Record Node.js timings and compare two runs in a standalone HTML report.",
+  "license": "MIT",
+  "author": "Langit Tahta Widodo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rubyxbtc/spanpic.git",
+    "directory": "sdk/js"
+  },
+  "homepage": "https://rubyxbtc.github.io/spanpic/",
+  "bugs": "https://github.com/rubyxbtc/spanpic/issues",
+  "keywords": [
+    "tracing",
+    "profiling",
+    "timing",
+    "node",
+    "typescript",
+    "llm"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.cjs"
+    }
+  },
+  "bin": {
+    "spanpic": "./cli.cjs"
+  },
+  "files": [
+    "index.cjs",
+    "index.d.ts",
+    "trace.cjs",
+    "report.cjs",
+    "cli.cjs",
+    "record.cjs",
+    "viewer.html",
+    "LICENSE",
+    "example.mjs",
+    "test.cjs",
+    "test_types.mts"
+  ],
+  "scripts": {
+    "test": "node --test test.cjs",
+    "prepack": "node -e \"if (!require('node:fs').readFileSync('viewer.html','utf8').includes('__SPANPIC_DATA__')) throw Error('Rebuild the viewer before packaging')\""
+  }
+}

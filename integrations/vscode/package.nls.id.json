@@ -1,0 +1,9 @@
+{
+  "view": "SpanPic: Buka Trace",
+  "compare": "SpanPic: Bandingkan Dua Trace",
+  "folder": "SpanPic: Tampilkan Folder Laporan",
+  "scan": "SpanPic: Periksa Proyek",
+  "desktop": "SpanPic: Buka Aplikasi Desktop",
+  "interpreter": "Lokasi Python 3.10+ dengan SpanPic 0.4 atau lebih baru. Kosongkan untuk memakai python3 (python di Windows).",
+  "language": "Bahasa laporan dan dialog. Auto mengikuti bahasa VS Code."
+}

@@ -1,21 +1,28 @@
 # SpanPic for VS Code
 
-Right-click a local JSON trace and choose **SpanPic: Open Trace**. The extension runs the Python CLI and opens the resulting HTML in your default browser. You can use the same command from the command palette.
+[English (US)](#open-a-folder-or-trace) · [Bahasa Indonesia](#buka-folder-atau-trace)
 
-For a comparison, right-click the earlier run, choose **SpanPic: Compare Two Traces**, then select the later run. Use one request per file when comparing.
+## Open a folder or trace
 
-## Install
+Install the Python wheel and VSIX from [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases). In desktop VS Code, run **Extensions: Install from VSIX…** and select the downloaded VSIX. Set `spanpic.python` in user settings to the Python 3.10+ interpreter with SpanPic 0.4 or later installed. Check that interpreter with `python -I -m spanpic doctor`. The extension defaults to `python3` on macOS and Linux, and `python` on Windows.
 
-1. Install Python 3.10 or newer and the SpanPic 0.3.0 wheel from [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases).
-2. Download the VSIX from the same release. In VS Code, run **Extensions: Install from VSIX...** and choose that file.
-3. In user settings, set `spanpic.python` to the interpreter with SpanPic installed. By default the extension uses `python3` on macOS and Linux or `python` on Windows. To check the installation, run that interpreter with `-I -m spanpic doctor`.
+| Right-click | Command | What opens |
+| --- | --- | --- |
+| Project folder | **SpanPic: Scan Project** | An offline HTML report with file and line references |
+| Project folder | **SpanPic: Open Desktop** | A native window with the folder selected. Requires Tk. Click Analyze to scan and review a masked summary before copying. |
+| JSON trace | **SpanPic: Open Trace** | An interactive timeline |
+| Earlier JSON trace | **SpanPic: Compare Two Traces** | A file picker for the later run, then a comparison. Use one run per file. |
 
-Use a desktop installation and a trusted workspace. Copy remote traces to your machine before opening them. If your system opens HTML files in an editor, open the generated file in a browser manually.
+All commands also work from the command palette. For a single-folder workspace the project commands use the open folder. Use a trusted local workspace. The extension invokes the installed Python tools and opens generated HTML with the system file handler. Choose a browser if another app handles HTML. No trace is uploaded. Reports stay on disk and can include original labels. Find them with **SpanPic: Show Reports Folder**. Set `spanpic.language` to `en` or `id` to override the editor language in dialogs and reports.
 
-Reports stay on disk and include the labels from the input. **SpanPic: Show Reports Folder** reveals the directory so you can review or remove old copies. The extension does not upload traces or start a server.
+## Buka folder atau trace
 
-## Development
+Pasang wheel Python dan VSIX dari [rilis GitHub](https://github.com/rubyxbtc/spanpic/releases). Di VS Code desktop, jalankan **Extensions: Install from VSIX…**. Pilih file VSIX. Atur `spanpic.python` ke Python 3.10+ yang sudah terpasang SpanPic 0.4 atau lebih baru. Pilih `id` pada `spanpic.language` untuk dialog dan laporan berbahasa Indonesia.
 
-Press F5 with this folder open in VS Code and select the VS Code Extension development environment. Run `node --test test.cjs` for the command checks. Set `SPANPIC_TEST_PYTHON` to an absolute interpreter path to include the real CLI test. The test replaces the VS Code UI with a small in-memory stand-in.
+Klik kanan folder lokal yang Anda percaya. Gunakan **Scan Project** untuk membuka laporan HTML atau **Open Desktop** untuk memeriksa temuan dan meninjau ringkasan sebelum menyalin. Aplikasi desktop memerlukan Tk. Untuk membandingkan trace, klik kanan file JSON awal, pilih **Compare Two Traces**, lalu pilih file kedua. Gunakan satu rekaman per file.
 
-Package from this directory with `npx @vscode/vsce package --no-dependencies`.
+Laporan tersimpan di komputer dan bisa memuat nama asli. Buka **Show Reports Folder** untuk meninjau atau menghapusnya.
+
+### Development
+
+Press F5 with this folder open in VS Code and select the extension development environment. Run `node --test test.cjs` for command checks. Set `SPANPIC_TEST_PYTHON` to an absolute interpreter path for the installed CLI tests. These tests use a stand-in for the editor UI. Package with `npx @vscode/vsce package --no-dependencies`.

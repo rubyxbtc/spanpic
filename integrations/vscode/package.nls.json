@@ -1,0 +1,9 @@
+{
+  "view": "SpanPic: Open Trace",
+  "compare": "SpanPic: Compare Two Traces",
+  "folder": "SpanPic: Show Reports Folder",
+  "scan": "SpanPic: Scan Project",
+  "desktop": "SpanPic: Open Desktop",
+  "interpreter": "Python 3.10+ executable with SpanPic 0.4 or later installed. Leave blank for python3 (python on Windows).",
+  "language": "Report and dialog language. Auto follows VS Code."
+}

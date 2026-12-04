@@ -2,8 +2,8 @@
   "name": "spanpic",
   "displayName": "SpanPic",
   "publisher": "rubyxbtc",
-  "version": "0.3.0",
-  "description": "Open local Python, Node or OpenTelemetry JSON traces as offline timelines and compare two runs.",
+  "version": "0.4.0",
+  "description": "Scan a local project, inspect findings in SpanPic Desktop, and compare Python, Node or OpenTelemetry traces offline.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -11,25 +11,77 @@
     "directory": "integrations/vscode"
   },
   "homepage": "https://github.com/rubyxbtc/spanpic/tree/main/integrations/vscode",
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Visualization", "Testing"],
-  "extensionKind": ["ui"],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Testing"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
   "main": "./extension.js",
-  "files": ["extension.js", "README.md", "LICENSE"],
+  "files": [
+    "extension.js",
+    "README.md",
+    "LICENSE",
+    "package.nls.json",
+    "package.nls.id.json"
+  ],
   "capabilities": {
-    "untrustedWorkspaces": { "supported": false },
-    "virtualWorkspaces": { "supported": false }
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
   },
   "contributes": {
     "commands": [
-      { "command": "spanpic.view", "title": "SpanPic: Open Trace" },
-      { "command": "spanpic.compare", "title": "SpanPic: Compare Two Traces" },
-      { "command": "spanpic.folder", "title": "SpanPic: Show Reports Folder" }
+      {
+        "command": "spanpic.view",
+        "title": "%view%"
+      },
+      {
+        "command": "spanpic.compare",
+        "title": "%compare%"
+      },
+      {
+        "command": "spanpic.folder",
+        "title": "%folder%"
+      },
+      {
+        "command": "spanpic.scan",
+        "title": "%scan%"
+      },
+      {
+        "command": "spanpic.desktop",
+        "title": "%desktop%"
+      }
     ],
     "menus": {
       "explorer/context": [
-        { "command": "spanpic.view", "when": "resourceScheme == file && resourceExtname == .json", "group": "navigation@90" },
-        { "command": "spanpic.compare", "when": "resourceScheme == file && resourceExtname == .json", "group": "navigation@91" }
+        {
+          "command": "spanpic.view",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(json|jsonl|ndjson)$/i",
+          "group": "navigation@90"
+        },
+        {
+          "command": "spanpic.compare",
+          "when": "resourceScheme == file && resourceExtname =~ /\\.(json|jsonl|ndjson)$/i",
+          "group": "navigation@91"
+        },
+        {
+          "command": "spanpic.scan",
+          "when": "resourceScheme == file && explorerResourceIsFolder",
+          "group": "navigation@92"
+        },
+        {
+          "command": "spanpic.desktop",
+          "when": "resourceScheme == file && explorerResourceIsFolder",
+          "group": "navigation@93"
+        }
       ]
     },
     "configuration": {
@@ -39,7 +91,17 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Path to a Python 3.10+ executable with SpanPic installed. Leave blank for python3 (python on Windows)."
+          "description": "%interpreter%"
+        },
+        "spanpic.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "id"
+          ],
+          "default": "auto",
+          "description": "%language%"
         }
       }
     }

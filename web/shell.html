@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
-<title>SpanPic · Compare request traces</title>
+<title>SpanPic · Review a code change</title>
+<meta property="og:title" content="SpanPic">
+<meta property="og:description" content="Compare test runs, follow a slow request and see what a model call costs.">
+<meta property="og:image" content="https://rubyxbtc.github.io/spanpic/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Explore traces from Python, Node.js and OpenTelemetry. Compare latency and model costs, inspect overlap, and share an offline report.">
 <link rel="icon" href="data:image/svg+xml;base64,@@ICON@@">
 <style>@@CSS@@</style>
@@ -13,6 +17,7 @@
 <header class="mast">
 <a class="brand" href="#top">@@LOGO@@ SpanPic</a>
 <nav aria-label="Main">
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Alat">Workbench</a>
 <a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Panduan">Guide</a>
 <a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
 <select id="language" aria-label="Language / Bahasa"><option value="en-US">English (US)</option><option value="id">Indonesia</option></select>
@@ -22,10 +27,10 @@
 <div id="landing" hidden>
 <section class="hero">
 <div class="intro">
-<a class="tag" href="https://github.com/rubyxbtc/spanpic/releases/tag/v0.3.0">SpanPic 0.3.0 ↗</a>
-<h1 data-id="Kenapa request ini lebih cepat?">What made this request faster?</h1>
-<p data-id="Buka dua rekaman untuk melihat proses yang berjalan bersamaan, panggilan model yang mahal, dan bagian yang masih ditunggu pengguna. Semua data diproses di browser.">Compare two traces to see which calls ran together, what the model cost, and where the user still had to wait. Your files stay in the browser.</p>
-<div class="cta"><a class="primary" href="#report" data-id="Coba dashboard">Explore the traces</a><a href="#start" data-id="Cara memasang">Install SpanPic</a></div>
+<a class="tag" href="https://github.com/rubyxbtc/spanpic/releases/tag/v0.4.0">SpanPic 0.4.0 ↗</a>
+<h1 data-id="Kodenya berubah. Apa hasilnya?">What changed after the patch?</h1>
+<p data-id="Coba geser waktu mulai cek stok. Dua panggilan yang sama bisa selesai 360 ms lebih awal. Lalu buka rekaman sendiri untuk membandingkan waktu tunggu, tes, atau biaya model.">Move the stock lookup in this example. The same two calls can finish 360 ms sooner. Then try your own code and compare request times, test results or model costs.</p>
+<div class="cta"><a class="primary labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Buka alat">Open workbench</a><a href="#report" data-id="Lihat trace">View traces</a><a href="https://github.com/rubyxbtc/spanpic/releases/latest" data-id="Unduh">Download</a></div>
 </div>
 <figure class="experiment">
 <figcaption><span data-id="Simulasi pencarian">Simulated search</span><small data-id="Durasi total">Elapsed time</small></figcaption>
@@ -41,6 +46,14 @@
 <input type="range" id="delay" min="80" max="590" value="80" step="10">
 <p id="reason"></p>
 </figure></section>
+<nav class="shortcuts" aria-label="Tools">
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#setup" data-id="Pindai proyek">Scan a project</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#review" data-id="Bandingkan tes">Compare tests</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#code" data-id="Periksa kode">Inspect code</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#network" data-id="Uji API">Test an API</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#usage" data-id="Hitung biaya">Check costs</a>
+<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#models" data-id="Bandingkan model">Compare models</a>
+</nav>
 <div class="samples"><span data-id="Buka contoh">Load an example</span><button id="searchDemo" data-id="API paralel">Parallel API calls</button><button id="aiDemo" data-id="Biaya dan retry AI">AI cost and retries</button><button id="customDemo" data-id="Atur durasi sendiri">Edit the timings</button></div>
 </div>
 @@PANEL@@

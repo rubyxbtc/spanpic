@@ -28,8 +28,8 @@
     document.documentElement.lang = window.lang;
     $("language").value = window.lang;
     document.title = tr(
-      "SpanPic · Compare request traces",
-      "SpanPic · Bandingkan waktu request",
+      "SpanPic · Review a code change",
+      "SpanPic · Periksa perubahan kode",
     );
     for (const attr of ["", "title", "placeholder", "aria-label"]) {
       const key = attr ? "data-id-" + attr : "data-id";
@@ -48,6 +48,11 @@
         if (attr) el.setAttribute(attr, value);
         else node.textContent = value;
       });
+    }
+    for (const link of document.querySelectorAll(".labLink")) {
+      const target = new URL(link.href);
+      target.searchParams.set("lang", window.lang);
+      link.href = target.href;
     }
     document
       .querySelectorAll(".guide")
@@ -113,8 +118,8 @@
   }
   $("delay").oninput = draw;
   const commands = {
-    py: "python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0-py3-none-any.whl\npython -m spanpic demo",
-    js: "npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0.tgz\nnpx spanpic demo",
+    py: "python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl\npython -m spanpic demo",
+    js: "npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz\nnpx spanpic demo",
   };
   function select(key) {
     for (const k in commands)

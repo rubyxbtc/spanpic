@@ -1,0 +1,132 @@
+/* Keep prices and measurements aligned even inside a narrow side-by-side pane. */
+:is(.mx, .mu) .mu-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+  gap: 12px;
+}
+:is(.mx, .mu) .mu-fields > * {
+  min-width: 0;
+}
+:is(.mx, .mu) .row:has(.mu-file) {
+  align-items: end;
+}
+:is(.mx, .mu) .mu-file {
+  flex: 1 1 16rem;
+}
+:is(.mx, .mu) .mu-file input {
+  padding: 6px;
+}
+:is(.mx, .mu) .mu-file input::file-selector-button {
+  border: 0;
+  border-radius: 4px;
+  background: var(--soft);
+  color: var(--ink);
+  padding: 6px 9px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+:is(.mx, .mu) .stack > :is(h2, p) {
+  margin: 0;
+}
+:is(.mx, .mu) details[open] > summary {
+  margin-bottom: 14px;
+}
+:is(.mx, .mu) details > label {
+  margin-top: 10px;
+}
+:is(.mx, .mu) details > .row,
+:is(.mx, .mu) details > .mu-fields,
+.mu details > button {
+  margin-top: 12px;
+}
+:is(.mx, .mu) #mx-exact,
+:is(.mx, .mu) #mx-must,
+:is(.mx, .mu) #mx-avoid {
+  min-height: 60px;
+}
+.mu .mu-stat {
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 8px;
+}
+.mu .mu-stat strong {
+  display: block;
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+}
+.mu .mu-stat small {
+  color: var(--muted);
+}
+.mu #mu-note:empty,
+.mx .mx-checks:empty {
+  display: none;
+}
+:is(.mx, .mu) td {
+  text-align: right;
+  white-space: nowrap;
+}
+.mx #mx-summary td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mu #mu-body th {
+  min-width: 7rem;
+  max-width: 17rem;
+  overflow-wrap: anywhere;
+}
+.mx .mx-side {
+  border-top: 3px solid var(--accent);
+}
+.mx #mx-b {
+  border-top-color: var(--warm);
+}
+.mx .mx-review {
+  align-items: end;
+}
+.mx .mx-review label:last-child {
+  flex: 1 1 9rem;
+}
+.mx .mx-checks {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.mx .mx-pass {
+  color: var(--accent);
+}
+.mx .mx-fail {
+  color: var(--danger);
+}
+.mx small,
+.mu small {
+  font-size: 0.87rem;
+}
+.mu #mu-head th {
+  white-space: nowrap;
+}
+.mu #mu-chart {
+  margin: 0;
+}
+.mu #mu-chart figcaption {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+.mu .mu-bar {
+  display: grid;
+  grid-template-columns: minmax(72px, 19%) minmax(0, 1fr) minmax(64px, auto);
+  align-items: center;
+  gap: 12px;
+  font-size: 0.89rem;
+  margin: 7px 0;
+}
+.mu .mu-bar i {
+  display: block;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.mu .mu-bar b {
+  text-align: right;
+  font-weight: 550;
+}

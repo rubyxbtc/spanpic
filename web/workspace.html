@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https: http:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Check a code change, read a network recording, review token usage or compare two model answers. Try SpanPic with sample data or your own files."
+    />
+    <meta
+      property="og:image"
+      content="https://rubyxbtc.github.io/spanpic/cover.jpg"
+    />
+    <title>SpanPic · Workbench</title>
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNwYW5QaWMiPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjEzIiBmaWxsPSIjMTYyYjMyIi8+PHBhdGggZD0iTTEzIDEzaDIyTTEzIDI0aDEwTTI1IDM1aDEwIiBzdHJva2U9IiM3YWU2YmQiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTM0IDI0aDFNMTMgMzVoMSIgc3Ryb2tlPSIjZmZiNjgxIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=" />
+    <link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="inspect.css" />
+    <link rel="stylesheet" href="models.css" />
+    <script defer src="lab.js"></script>
+    <script defer src="review.js"></script>
+    <script defer src="code.js"></script>
+    <script defer src="network.js"></script>
+    <script defer src="usage.js"></script>
+    <script defer src="models.js"></script>
+  </head>
+  <body>
+    <a href="#main" id="skip">Skip to content</a>
+    <header id="bar">
+      <a class="wordmark" href="#home"
+        ><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNwYW5QaWMiPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjEzIiBmaWxsPSIjMTYyYjMyIi8+PHBhdGggZD0iTTEzIDEzaDIyTTEzIDI0aDEwTTI1IDM1aDEwIiBzdHJva2U9IiM3YWU2YmQiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTM0IDI0aDFNMTMgMzVoMSIgc3Ryb2tlPSIjZmZiNjgxIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=" width="34" height="34" />SpanPic</a
+      >
+      <button id="find" aria-keyshortcuts="Control+K Meta+K"></button>
+      <div class="prefs">
+        <button id="advanced" aria-pressed="false"></button
+        ><select id="language" aria-label="Language / Bahasa">
+          <option value="en-US">English (US)</option>
+          <option value="id">Indonesia</option></select
+        ><button id="theme">◐</button>
+      </div>
+    </header>
+    <div id="layout">
+      <aside id="rail">
+        <nav id="tools" aria-label="Tools"></nav>
+        <nav id="links" aria-label="Resources"></nav>
+      </aside>
+      <main id="main" tabindex="-1">
+        <div class="eyebrow" id="crumb"></div>
+        <h1 id="heading"></h1>
+        <p id="lead"></p>
+        <div id="pages"></div>
+        <footer id="credit">
+          <a href="https://github.com/rubyxbtc">Langit Tahta Widodo</a> ·
+          <a href="https://github.com/rubyxbtc/spanpic">GitHub</a> · MIT
+        </footer>
+      </main>
+    </div>
+    <dialog id="palette">
+      <div class="row">
+        <input
+          id="query"
+          type="search"
+          autocomplete="off"
+          aria-label="Search tools"
+        /><button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="matches"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript
+      >Enable JavaScript to open these local tools. Aktifkan JavaScript untuk
+      membuka alat ini.</noscript
+    >
+  </body>
+</html>

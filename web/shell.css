@@ -421,3 +421,35 @@ code {
     display: none !important;
   }
 }
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 28px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.shortcuts a {
+  font-weight: 570;
+  font-size: 14px;
+  text-decoration: none;
+}
+.shortcuts a:hover {
+  text-decoration: underline;
+}
+.mast nav {
+  flex-wrap: wrap;
+}
+@media (max-width: 420px) {
+  .mast nav a {
+    font-size: 13px;
+  }
+  .mast nav select {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .mast nav {
+    gap: 7px;
+  }
+}

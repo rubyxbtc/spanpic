@@ -1,0 +1,4 @@
+include index.html docs.html logo.svg
+include example_async.py example_fastapi.py benchmark.py check_viewer.py
+include test_spanpic.py test_reports.py
+include CONTRIBUTING.md CHANGELOG.md ROADMAP.md

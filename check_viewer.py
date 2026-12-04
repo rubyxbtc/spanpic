@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parent
 with sync_playwright() as pw:
@@ -51,20 +51,19 @@ with sync_playwright() as pw:
         )
 
     load({})
-    page.wait_for_function(
-        "document.querySelector('#notice').textContent.includes('v1')"
-    )
+    expect(page.locator("#notice")).to_contain_text("v1")
     rows = [
         {"name": "private", "parent": None, "start": i, "duration": 1, "failed": False}
         for i in range(1041)
     ]
     load({"title": "private", "version": 1, "spans": rows})
-    page.wait_for_function("document.querySelector('#title').textContent==='private'")
+    expect(page.locator("#title")).to_have_text("private")
     for _ in range(26):
         page.click("#next")
     assert "1041" in page.inner_text("#page")
     page.check("#hide")
     page.click("#copy")
+    expect(page.locator("#notice")).to_have_text("Copied.")
     md = page.evaluate("navigator.clipboard.readText()")
     assert "private" not in md and "Step 1041" in md
     for ext in ("png", "gif", "json"):

@@ -380,6 +380,11 @@
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.classList.toggle("advanced", advanced);
     $("language").value = lang;
+    $("skip").textContent = tr("Skip to content", "Langsung ke konten");
+    $("tools").setAttribute("aria-label", tr("Tools", "Alat"));
+    $("links").setAttribute("aria-label", tr("Resources", "Tautan"));
+    $("query").setAttribute("aria-label", tr("Search tools", "Cari alat"));
+    $("close").setAttribute("aria-label", tr("Close", "Tutup"));
     $("advanced").textContent = advanced
       ? tr("Advanced · on", "Lanjutan · aktif")
       : tr("Advanced", "Lanjutan");
@@ -409,6 +414,11 @@
         );
     } else updates.get(id)?.();
   }
+  $("skip").onclick = (event) => {
+    // The URL fragment selects a tool. Keep it intact when moving focus.
+    event.preventDefault();
+    $("main").focus();
+  };
   $("language").onchange = (e) => {
     lang = e.target.value;
     set("language", lang);

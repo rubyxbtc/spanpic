@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
+      - uses: dart-lang/setup-dart@v1
       - name: Go recorder and concurrent callbacks
         working-directory: sdk/go
         run: |
@@ -27,35 +28,25 @@ jobs:
         run: |
           cargo test --locked
           cargo run --locked --example search
-      - name: Java, Kotlin, Ruby and C# examples
+      - name: Java, Kotlin, Ruby and C# recorders
         working-directory: sdk/examples
         run: |
-          java Search.java
-          kotlinc Search.kt -include-runtime -d "$RUNNER_TEMP/search.jar"
-          java -jar "$RUNNER_TEMP/search.jar"
+          javac --release 17 -encoding UTF-8 -d classes SpanPic.java Search.java
+          java -cp classes Search
+          kotlinc -cp classes Search.kt -include-runtime -d search.jar
+          java -cp classes:search.jar SearchKt
           ruby search.rb
           dotnet run --project Search.csproj
-      - name: Check the emitted files with the Python reader
-        shell: python3 {0}
+      - name: Native and mobile recorders
+        working-directory: sdk/native
         run: |
-          import json
-          import sys
-          from pathlib import Path
-
-          sys.path.insert(0, str(Path.cwd()))
-          from spanpic import load_traces
-
-          paths = {
-              "Go": "go/go", "PHP": "php/php", "Rust": "rust/rust",
-              "Java": "examples/java", "Kotlin": "examples/kotlin",
-              "Ruby": "examples/ruby", "C#": "examples/csharp",
-          }
-          for language, path in paths.items():
-              data = json.loads(Path(f"sdk/{path}.json").read_text())
-              run, = load_traces(data)
-              assert run["language"] == language
-              root, child = run["spans"]
-              assert root["parent"] is None and root["start"] == 0
-              assert child["service"] == "catalog" and child["parent"] == 0
-              assert root["duration"] >= child["start"] + child["duration"] - 1e-6
-              print(language, "OK")
+          cc -std=c11 -Wall -Wextra -Werror -pedantic search.c -o "$RUNNER_TEMP/search-c"
+          "$RUNNER_TEMP/search-c" > c.json
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic search.cpp -o "$RUNNER_TEMP/search-cpp"
+          "$RUNNER_TEMP/search-cpp" > cpp.json
+          swiftc SpanPic.swift main.swift -o "$RUNNER_TEMP/search-swift"
+          "$RUNNER_TEMP/search-swift"
+          dart analyze .
+          dart search.dart
+      - name: Check all eleven outputs with the Python reader
+        run: python3 sdk/check_recorders.py

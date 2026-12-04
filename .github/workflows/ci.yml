@@ -83,8 +83,10 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python check_viewer.py
       - run: python check_exports.py
-      - if: hashFiles('check_dashboard.py') != ''
-        run: python check_dashboard.py
+      - run: python check_lab.py
+      - run: python check_inspect.py
+      - run: python check_models.py
+      - run: python -m unittest test_bench
       - run: python example_fastapi.py
 
   action:

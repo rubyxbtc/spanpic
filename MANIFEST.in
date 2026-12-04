@@ -1,4 +1,18 @@
-include index.html docs.html logo.svg
-include example_async.py example_fastapi.py benchmark.py check_viewer.py
-include test_spanpic.py test_reports.py
-include CONTRIBUTING.md CHANGELOG.md ROADMAP.md
+include index.html docs.html logo.svg preview.gif action.yml
+include example_*.py benchmark.py build_viewer.py check_*.py test_*.py
+include *.md
+include web/*.html web/*.css web/*.js web/example.otlp.json
+
+# Keep the source distribution reproducible without bundling local traces,
+# generated reports, installed dependencies or compiled examples.
+include sdk/js/*.cjs sdk/js/*.mjs sdk/js/*.ts sdk/js/*.mts
+include sdk/js/package.json sdk/js/viewer.html sdk/js/README.md sdk/js/LICENSE
+include sdk/go/*.go sdk/go/go.mod sdk/go/README.md
+include sdk/php/*.php sdk/php/README.md
+include sdk/rust/*.rs sdk/rust/Cargo.toml sdk/rust/Cargo.lock sdk/rust/README.md
+include sdk/examples/Search.java sdk/examples/Search.kt sdk/examples/search.rb
+include sdk/examples/Search.cs sdk/examples/Search.csproj sdk/examples/README.md
+include integrations/agent/*.py integrations/agent/*.md
+include integrations/vscode/extension.js integrations/vscode/test.cjs
+include integrations/vscode/package.json integrations/vscode/README.md integrations/vscode/LICENSE
+include sdk/README.md

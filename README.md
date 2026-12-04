@@ -1,71 +1,62 @@
-# <img src="https://raw.githubusercontent.com/rubyxbtc/spanpic/main/logo.svg" width="34" alt=""> SpanPic
+# SpanPic
 
-[![Tests](https://github.com/rubyxbtc/spanpic/actions/workflows/ci.yml/badge.svg)](https://github.com/rubyxbtc/spanpic/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/rubyxbtc/spanpic)](https://github.com/rubyxbtc/spanpic/releases/latest)
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-346b89)
-[![MIT](https://img.shields.io/badge/license-MIT-307962)](https://github.com/rubyxbtc/spanpic/blob/main/LICENSE)
+**English (US)** · [Bahasa Indonesia](README.id.md)
 
-Put a Python timing diagram in a pull request. Wrap a few blocks, run your code, and open the resulting HTML file in a browser. The report works offline and the recorder uses only the standard library.
+A request takes three seconds. Did the model spend that time generating an answer, or did the first call time out? SpanPic puts the attempts on a timeline. Open a second run to see what changed.
 
-**[Try the playground](https://rubyxbtc.github.io/spanpic/)** · [Read the guide](https://rubyxbtc.github.io/spanpic/docs.html) · [Download a release](https://github.com/rubyxbtc/spanpic/releases/latest)
+**[Try the demo](https://rubyxbtc.github.io/spanpic/?lang=en-US)** · [Compare model calls](https://rubyxbtc.github.io/spanpic/?lang=en-US&example=ai) · [Guide](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US) · [Downloads](https://github.com/rubyxbtc/spanpic/releases/latest)
 
-[![Animated example of two overlapping calls in a search request](https://raw.githubusercontent.com/rubyxbtc/spanpic/main/preview.gif)](https://rubyxbtc.github.io/spanpic/)
+[![SpanPic · API / AI](https://rubyxbtc.github.io/spanpic/preview.gif)](https://rubyxbtc.github.io/spanpic/?lang=en-US)
 
-In this simulated request, inventory takes 360 ms in both runs. The second run finishes 360 ms earlier because inventory starts while orders are still loading. That distinction gets lost in a list of durations.
+The demo uses simulated data. Try moving the stock lookup earlier. Both calls take exactly as long as before, but the response arrives 360 ms sooner.
 
-## Try it on your code
+## Open your first report
 
-Copy [spanpic.py](https://github.com/rubyxbtc/spanpic/blob/main/spanpic.py) into your project, or install the tagged version with Git and pip.
+Pick one package from GitHub. Run the commands in an empty directory and open `spanpic-demo.html` in your browser. Both packages include the offline viewer.
 
-```sh
-python -m pip install git+https://github.com/rubyxbtc/spanpic.git@v0.2.0
-```
-
-```python
-from time import sleep
-from spanpic import Trace
-
-run = Trace("Search")
-with run.span("Handle request"):
-    with run.span("Read preferences"):
-        sleep(0.08)
-    with run.span("Fetch orders"):
-        sleep(0.51)
-
-run.save("search.html")
-run.save("before.json")
-```
-
-Open `search.html` directly. After changing the code, save a second run as `after.json`. Load both in the viewer, or make one portable comparison.
+**Python 3.10+**
 
 ```sh
-spanpic compare before.json after.json -o review.html
+python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0-py3-none-any.whl
+python -m spanpic demo
 ```
 
-Use **Copy Markdown** for exact timings, **Save PNG** for a screenshot, or **Save GIF** to replay the order of calls. Images cover the current page. JSON and Markdown include every step in the current run.
+**Node.js 18.17+ · JavaScript / TypeScript**
 
-## Examples
+```sh
+npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0.tgz
+npx spanpic demo
+```
 
-- [Time concurrent calls](https://github.com/rubyxbtc/spanpic/blob/main/example_async.py) with a decorator and `asyncio.gather`.
-- [Trace a FastAPI request](https://github.com/rubyxbtc/spanpic/blob/main/example_fastapi.py) with ASGI middleware and a bounded sample of recent requests.
-- [Track model costs](https://rubyxbtc.github.io/spanpic/docs.html#models) using the token counts and rates you already have.
+## Check a change from a coding assistant
 
-SpanPic measures elapsed time, including waits. You choose which blocks to record. It cannot infer dependencies between calls or tell you what the CPU was doing. Repeat the same workload several times before treating a change as a speedup.
+1. Record the same input before and after the edit. Use stable step names. Repeat the run if network latency varies.
+2. Open both JSON files in the viewer. Check failed attempts and overlapping calls. For model work, record usage and prices to compare estimated costs.
+3. Review the export preview. Mask labels if needed, then copy the summary into your editor. Ask for one change you can measure. Run the same input again.
 
-## What leaves the machine?
+For a quick measurement of a Python script, replace `job.py` with your file. The profiler adds overhead. Use explicit spans for async code.
 
-The viewer reads JSON in your browser. Reports contain labels, timings, nesting, failure flags and any usage you add. Keep customer data and prompts out of labels. **Hide names** changes new exports. Your original HTML and previously saved copies still contain the original labels.
+```sh
+python -m spanpic run --python-functions -o before.json -- python job.py
+# Edit job.py, then repeat the measurement.
+python -m spanpic run --python-functions -o after.json -- python job.py
+python -m spanpic compare before.json after.json -o comparison.html
+```
 
-## Recording cost
+## Connect your stack
 
-Run `python benchmark.py` to repeat this measurement. These are medians of seven trials on one Linux x86-64 machine with CPython 3.12.16. Each step wraps an empty block. Snapshot time includes copying the rows. Disk writes and browser rendering are excluded.
+| Environment | Entry point |
+| --- | --- |
+| Python | [CLI](CLI.md), [asyncio](example_async.py), [FastAPI](example_fastapi.py) |
+| Node.js | [JavaScript, TypeScript, Express, Next.js](sdk/js) |
+| Small JSON recorders | [Go](sdk/go), [PHP / Laravel](sdk/php), [Rust](sdk/rust) |
+| Runnable format examples | [Java, Kotlin, C#, Ruby](sdk/examples) |
+| OpenTelemetry | [OTLP JSON · import and local receiver](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US#live) |
+| Editors and coding assistants | [MCP / Agent Skill](integrations/agent), [VS Code](integrations/vscode), [Panduan Indonesia](INTEGRASI.md) |
+| GitHub Actions | [Median, p95, USD](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US#ci) |
 
-| Steps | Recording per step | Snapshot |
-| ---: | ---: | ---: |
-| 1,000 | 1.97 µs | 2.06 ms |
-| 10,000 | 1.92 µs | 21.15 ms |
-| 50,000 | 1.96 µs | 122.94 ms |
+The viewer reads files in your browser. An original HTML report includes its data. Check names, paths and costs before sharing a file or pasting text into a model. The local receiver accepts JSON on loopback. Keep it on a trusted machine.
 
-Time larger blocks if your functions take only a few microseconds. The timer itself can change the result.
+[MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [GitHub Discussions](https://github.com/rubyxbtc/spanpic/discussions)
 
-[Contributing](https://github.com/rubyxbtc/spanpic/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/rubyxbtc/spanpic/blob/main/CHANGELOG.md) · [Roadmap](https://github.com/rubyxbtc/spanpic/blob/main/ROADMAP.md) · [MIT license](https://github.com/rubyxbtc/spanpic/blob/main/LICENSE)
+[Langit Tahta Widodo](https://github.com/rubyxbtc) · Work and collaboration · [elangblogwp@gmail.com](mailto:elangblogwp@gmail.com)

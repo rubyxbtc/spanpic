@@ -9,14 +9,17 @@ python -m unittest
 python example_async.py
 ```
 
-The report lives inside `spanpic.py` so a single copied module works offline. After editing the viewer or sample traces, regenerate the Pages demo with `python spanpic.py demo -o index.html --force`. The tests check that the two stay in sync.
+Edit the viewer in `web/`. Python code and demo data live above the generated template in `spanpic.py`. Run `python build_viewer.py` and commit all three outputs together (`spanpic.py`, `sdk/js/viewer.html`, and `index.html`). Check the result with `python build_viewer.py --check`. Keep English and Indonesian labels together. Leave user-supplied names unchanged when switching languages.
 
 For changes to the viewer or middleware, use a virtual environment.
 
 ```sh
-python -m pip install playwright pillow fastapi httpx
+python -m pip install . playwright pillow fastapi httpx
 python -m playwright install chromium
 python check_viewer.py
+python check_exports.py
+python -m unittest discover -s integrations/agent
+npm test --prefix sdk/js
 python example_fastapi.py
 ```
 

@@ -1,222 +1,732 @@
 <!doctype html>
-<html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Using SpanPic | Python and ASGI guide</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --ink: #142b31;
-      --paper: #f7faf7;
-      --link: #076a55;
-      --line: #cbd9d4;
-    }
-    @media (prefers-color-scheme: dark) {
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SpanPic · Guide</title>
+    <link rel="icon" href="logo.svg" />
+    <style>
       :root {
-        --ink: #e5f4ee;
-        --paper: #14232a;
-        --link: #83edc7;
-        --line: #41565c;
+        color-scheme: light dark;
+        --bg: #fff;
+        --ink: #1c2b32;
+        --soft: #f2f6f6;
+        --line: #d9e2e3;
+        --link: #046d65;
       }
-    }
-    body {
-      background: var(--paper);
-      color: var(--ink);
-      max-width: 760px;
-      margin: auto;
-      padding: 24px;
-      font: 17px/1.65 system-ui;
-    }
-    a {
-      color: var(--link);
-      text-underline-offset: 3px;
-    }
-    nav,
-    header {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    header {
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 18px;
-    }
-    header strong {
-      font-size: 24px;
-      margin-right: auto;
-    }
-    h1,
-    h2 {
-      line-height: 1.2;
-      margin-top: 1.7em;
-    }
-    pre {
-      background: #10232b;
-      color: #ddffef;
-      overflow: auto;
-      padding: 18px;
-      border-radius: 10px;
-      font-size: 14px;
-    }
-    code {
-      overflow-wrap: anywhere;
-    }
-    section {
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 12px;
-    }
-    p {
-      max-width: 68ch;
-    }
-  </style>
-  <header>
-    <img width="38" src="logo.svg" alt="" /><strong>SpanPic</strong
-    ><a href="./">Viewer</a
-    ><a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
-  </header>
-  <h1>From a timer to a pull request</h1>
-  <nav>
-    <a href="#record">Record</a><a href="#compare">Compare</a
-    ><a href="#models">Model costs</a><a href="#http">FastAPI</a
-    ><a href="#share">Share</a><a href="#format">JSON</a>
-  </nav>
-  <section id="record">
-    <h2>Record one run</h2>
-    <p>
-      Use Python 3.10 or newer. Install with Git and pip, or copy spanpic.py.
-      Run <code>spanpic demo</code> for a standalone copy of the playground.
-    </p>
-    <pre>
-python -m pip install git+https://github.com/rubyxbtc/spanpic.git@v0.2.0</pre>
-    <pre>
-from time import sleep
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #11191f;
+          --ink: #edf5f5;
+          --soft: #19262c;
+          --line: #334449;
+          --link: #80e3d0;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html[lang="id"] [lang="en-US"],
+      html[lang="en-US"] [lang="id"] {
+        display: none;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        max-width: 1060px;
+        padding: 0 24px 6rem;
+        margin: auto;
+      }
+      header,
+      header a:first-child {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      header a:first-child {
+        margin-right: auto;
+        font-weight: 750;
+        color: inherit;
+        text-decoration: none;
+        font-size: 21px;
+      }
+      select {
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 5vw;
+        margin-top: 32px;
+      }
+      nav {
+        position: sticky;
+        top: 18px;
+        align-self: start;
+        font-size: 15px;
+      }
+      nav a {
+        display: block;
+        padding: 5px 0;
+        text-decoration: none;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 48px);
+        margin: 0;
+      }
+      section {
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--line);
+        scroll-margin-top: 1rem;
+      }
+      code {
+        font:
+          0.9em/1.65 ui-monospace,
+          monospace;
+        background: var(--soft);
+      }
+      pre {
+        background: var(--soft);
+        border-radius: 9px;
+        padding: 18px;
+        overflow: auto;
+      }
+      p {
+        overflow-wrap: anywhere;
+      }
+      .links {
+        font-size: 0.95em;
+      }
+      @media (max-width: 730px) {
+        main {
+          display: block;
+        }
+        nav {
+          position: static;
+          columns: 2;
+          margin-bottom: 30px;
+        }
+        nav a {
+          break-inside: avoid;
+        }
+        body {
+          padding-inline: 16px;
+        }
+        header {
+          gap: 7px;
+        }
+        header a:first-child {
+          font-size: 17px;
+          gap: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a id="home" href="./"
+        ><img src="logo.svg" width="32" height="32" alt="" />SpanPic</a
+      ><a href="https://github.com/rubyxbtc/spanpic">GitHub</a
+      ><select aria-label="Language / Bahasa">
+        <option value="en-US">English (US)</option>
+        <option value="id">Indonesia</option>
+      </select>
+    </header>
+    <main>
+      <nav>
+        <a href="#install"
+          >1. <span lang="en-US">Start here</span
+          ><span lang="id">Mulai di sini</span></a
+        ><a href="#record"
+          >2. <span lang="en-US">Record a request</span
+          ><span lang="id">Rekam satu request</span></a
+        ><a href="#languages"
+          >3. <span lang="en-US">Other languages</span
+          ><span lang="id">Bahasa lainnya</span></a
+        ><a href="#live"
+          >4. <span lang="en-US">OpenTelemetry and live runs</span
+          ><span lang="id">OpenTelemetry dan pemantauan lokal</span></a
+        ><a href="#compare"
+          >5. <span lang="en-US">Read a comparison</span
+          ><span lang="id">Baca perbandingan</span></a
+        ><a href="#models"
+          >6. <span lang="en-US">Tokens and cost</span
+          ><span lang="id">Token dan biaya</span></a
+        ><a href="#agents"
+          >7. <span lang="en-US">Coding assistants and VS Code</span
+          ><span lang="id">Asisten coding dan VS Code</span></a
+        ><a href="#ci"
+          >8. <span lang="en-US">Check a pull request</span
+          ><span lang="id">Uji pull request</span></a
+        ><a href="#share"
+          >9. <span lang="en-US">Share a report</span
+          ><span lang="id">Bagikan laporan</span></a
+        >
+      </nav>
+      <article>
+        <h1>
+          <span lang="en-US">Working with traces</span
+          ><span lang="id">Membaca dan merekam trace</span>
+        </h1>
+        <section id="install">
+          <h2>
+            <span lang="en-US">Start here</span
+            ><span lang="id">Mulai di sini</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Open the <a href="./">playground</a> and change when the stock
+              lookup starts. You can shave 360 ms off this simulated request
+              without making either call faster. To try your own code, choose
+              one of the GitHub packages below.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Buka <a href="./?lang=id">demo</a> dan geser waktu mulai
+              pengecekan stok. Dalam simulasi ini, waktu tunggu bisa berkurang
+              360 ms hanya dengan mengubah urutan kerja. Untuk mencoba kode
+              sendiri, pilih salah satu paket GitHub di bawah.
+            </p>
+          </div>
+          <h3>Python 3.10+</h3>
+          <pre><code>python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0-py3-none-any.whl
+python -m spanpic doctor
+python -m spanpic demo</code></pre>
+          <h3>Node.js 18.17+ · JavaScript / TypeScript</h3>
+          <pre><code>npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.3.0/spanpic-0.3.0.tgz
+npx spanpic doctor
+npx spanpic demo</code></pre>
+          <div lang="en-US">
+            <p>
+              Open <code>spanpic-demo.html</code> in a browser. The two CLIs
+              share a name. Use <code>python -m spanpic</code> for Python and
+              <code>npx spanpic</code> for Node. The commands below use the
+              Python CLI unless indicated.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Buka <code>spanpic-demo.html</code> di browser. Kedua CLI memakai
+              nama yang sama. Gunakan <code>python -m spanpic</code> untuk
+              Python dan <code>npx spanpic</code> untuk Node. Contoh berikut
+              memakai CLI Python kecuali jika disebutkan lain. Bantuan berbahasa
+              Indonesia tersedia lewat
+              <code>python -m spanpic --lang id --help</code>.
+            </p>
+          </div>
+        </section>
+        <div id="http"></div>
+        <section id="record">
+          <h2>
+            <span lang="en-US">Record a request</span
+            ><span lang="id">Rekam satu request</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Use a fresh Trace per request. Give the steps short, stable names.
+              Replace the wait below with the call you want to measure. Save
+              once all tasks have finished.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Buat Trace baru untuk tiap request. Beri nama singkat dan
+              konsisten untuk tiap langkah. Ganti jeda di bawah dengan fungsi
+              yang ingin diukur. Simpan setelah semua tugas selesai.
+            </p>
+          </div>
+          <pre><code>from time import sleep
 from spanpic import Trace
 
-run = Trace("Search")
-@run.track("Read index")
-def lookup():
-    sleep(0.02)
+run = Trace(&quot;Search&quot;, service=&quot;api&quot;)
+with run.span(&quot;Read inventory&quot;, kind=&quot;db&quot;):
+    sleep(0.04)
+run.save(&quot;before.json&quot;)
+run.save(&quot;before.html&quot;)</code></pre>
+          <div lang="en-US">
+            <p>
+              For functions and coroutines, use
+              <code>@run.track("Lookup")</code>. For generators, time the
+              iteration. A raised exception flags the step and propagates.
+              Python save replaces an existing file.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Gunakan <code>@run.track("Lookup")</code> untuk fungsi dan
+              coroutine. Untuk generator, ukur proses iterasinya. Exception akan
+              menandai langkah yang gagal dan tetap diteruskan. Di Python, save
+              menimpa file lama.
+            </p>
+          </div>
+          <h3>Node.js · search.mjs</h3>
+          <pre><code>import { Trace } from &quot;spanpic&quot;
+import { setTimeout as wait } from &quot;node:timers/promises&quot;
 
-with run.span("Request"):
-    lookup()
+const run = new Trace(&quot;Search&quot;, { service: &quot;api&quot; })
+await run.span(&quot;Request&quot;, () =&gt; Promise.all([
+  run.span(&quot;Orders&quot;, () =&gt; wait(80)),
+  run.span(&quot;Stock&quot;, () =&gt; wait(40))
+]))
+run.save(&quot;node.json&quot;)
+run.save(&quot;node.html&quot;)</code></pre>
+          <div lang="en-US">
+            <p>
+              For a quick process measurement, wrap a trusted local command.
+              Normal process timing gives a coarse total. The optional Python
+              function profiler adds overhead. The Node wrapper also times
+              supported outbound HTTP calls up to response headers. Use explicit
+              spans for application details.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Untuk melihat durasi proses, jalankan perintah lokal yang Anda
+              percaya lewat pembungkus CLI. Secara default pengukuran proses
+              hanya memberi gambaran umum. Pelacakan fungsi Python menambah
+              beban. Pembungkus Node juga mengukur panggilan HTTP yang didukung
+              hingga header respons diterima. Tambahkan span untuk detail
+              aplikasi.
+            </p>
+          </div>
+          <pre><code>spanpic run -o job.json -- python job.py
+spanpic run --python-functions -o functions.json -- python job.py
+npx spanpic run -o calls.json -- node search.mjs</code></pre>
+          <p class="links">
+            <a
+              href="https://github.com/rubyxbtc/spanpic/tree/main/example_async.py"
+              >asyncio</a
+            >
+            ·
+            <a
+              href="https://github.com/rubyxbtc/spanpic/tree/main/example_fastapi.py"
+              >FastAPI</a
+            >
+            ·
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk/js"
+              >Express and Next js</a
+            >
+            ·
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/CLI.md"
+              >CLI</a
+            >
+          </p>
+        </section>
+        <div id="format"></div>
+        <section id="languages">
+          <h2>
+            <span lang="en-US">Other languages</span
+            ><span lang="id">Bahasa lainnya</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Go, PHP and Rust have small recorders that write the same JSON.
+              The PHP folder includes Laravel middleware. Java, Kotlin, C# and
+              Ruby have runnable examples of the file format. They are starting
+              points for your own instrumentation.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Go, PHP, dan Rust punya pustaka perekam yang menghasilkan JSON
+              dengan format yang sama. Folder PHP juga berisi middleware
+              Laravel. Java, Kotlin, C#, dan Ruby tersedia sebagai contoh
+              program pembuat file yang bisa dijalankan dan disesuaikan.
+            </p>
+          </div>
+          <p class="links">
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk/go"
+              >Go</a
+            >
+            ·
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk/php"
+              >PHP</a
+            >
+            ·
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk/rust"
+              >Rust</a
+            >
+            ·
+            <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk/examples"
+              >Java Kotlin CSharp Ruby</a
+            >
+          </p>
+          <div lang="en-US">
+            <p>
+              Open the JSON in the viewer or use the Python CLI. A v1 file has a
+              title and a spans array. Start at zero, order by start time, and
+              use milliseconds. A parent is null or the zero-based index of an
+              earlier row.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Buka JSON di dashboard atau gunakan CLI Python. File v1 berisi
+              judul dan daftar span. Mulai dari nol, urutkan berdasarkan waktu
+              mulai, dan gunakan milidetik. Parent bernilai null atau indeks
+              baris sebelumnya, dihitung dari nol.
+            </p>
+          </div>
+          <pre><code>{&quot;version&quot;:1,&quot;title&quot;:&quot;Job&quot;,&quot;spans&quot;:[
+  {&quot;name&quot;:&quot;Read&quot;,&quot;parent&quot;:null,&quot;start&quot;:0,
+   &quot;duration&quot;:8.2,&quot;failed&quot;:false}
+]}</code></pre>
+        </section>
+        <section id="live">
+          <h2>
+            <span lang="en-US">OpenTelemetry and live runs</span
+            ><span lang="id">OpenTelemetry dan pemantauan lokal</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Drop an uncompressed OTLP JSON trace export into the viewer. For a
+              local stream, start the Python receiver and open the loopback
+              address it prints. Send JSON by HTTP POST to
+              <code>/v1/traces</code>. Binary protobuf, gRPC, metrics and logs
+              are outside this importer.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Masukkan ekspor trace OTLP JSON tanpa kompresi ke dashboard. Untuk
+              memantau proses lokal, jalankan penerima Python dan buka alamat
+              yang dicetak. Kirim JSON melalui HTTP POST ke
+              <code>/v1/traces</code>. Importir ini hanya membaca trace JSON.
+              Protobuf biner, gRPC, metrik, dan log belum didukung.
+            </p>
+          </div>
+          <pre><code>spanpic serve --port 4318</code></pre>
+          <div lang="en-US">
+            <p>
+              In another terminal, try the
+              <a href="web/example.otlp.json" download>two-service fixture</a>
+              or call <code>run.send()</code> on a finished Python Trace.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Di terminal lain, coba
+              <a href="web/example.otlp.json" download>contoh dua layanan</a>
+              atau panggil <code>run.send()</code> pada Trace Python yang sudah
+              selesai.
+            </p>
+          </div>
+          <pre><code>curl -H &quot;Content-Type: application/json&quot; --data-binary @example.otlp.json http://127.0.0.1:4318/v1/traces</code></pre>
+          <div lang="en-US">
+            <p>
+              Keep the receiver on your own machine. It keeps a bounded history
+              in memory. For a connected timeline, services must propagate the
+              same trace ID and correct parent IDs. Check clocks and missing
+              parents before interpreting cross-machine gaps. Two unrelated JSON
+              runs remain separate.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Gunakan penerima hanya di komputer sendiri. Riwayat terbatas
+              disimpan di memori. Agar terhubung dalam satu timeline, layanan
+              harus meneruskan trace ID yang sama dan parent ID yang tepat.
+              Periksa perbedaan jam dan parent yang hilang sebelum menafsirkan
+              jeda antarserver. Dua rekaman terpisah tidak otomatis digabung.
+            </p>
+          </div>
+        </section>
+        <section id="compare">
+          <h2>
+            <span lang="en-US">Read a comparison</span
+            ><span lang="id">Baca perbandingan</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Record the same workload again as after.json. In the waterfall,
+              select a bar to inspect its parent. Use the flame view for nesting
+              and the service view for observed caller relationships. Overlap
+              includes waiting. A long step may be completely hidden behind
+              another call.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Rekam beban kerja yang sama sebagai after.json. Pilih batang pada
+              waterfall untuk melihat induknya. Tampilan flame menunjukkan
+              susunan langkah, sedangkan tampilan layanan menunjukkan hubungan
+              pemanggilan yang terekam. Waktu yang beririsan termasuk waktu
+              menunggu. Langkah yang lama bisa selesai saat aplikasi masih
+              menunggu panggilan lain.
+            </p>
+          </div>
+          <pre><code>spanpic compare before.json after.json -o review.html
+spanpic view before.json after.json -o runs.html</code></pre>
+          <div lang="en-US">
+            <p>
+              A single pair is useful for explaining a change. For a performance
+              claim, repeat under similar load, separate warm and cold caches,
+              and compare distributions. CPU and memory are shown only when
+              recorded. Overlapping process samples can include work from other
+              tasks.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Dua rekaman cukup untuk menjelaskan perubahan. Untuk menilai
+              performa, ulangi pengujian pada beban serupa, pisahkan cache
+              dingin dan hangat, lalu bandingkan distribusinya. CPU dan memori
+              hanya tampil jika direkam. Sampel satu proses dapat mencakup
+              pekerjaan tugas lain.
+            </p>
+          </div>
+        </section>
+        <section id="models">
+          <h2>
+            <span lang="en-US">Tokens and cost</span
+            ><span lang="id">Token dan biaya</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Try the <a href="./?example=ai">support assistant example</a>.
+              Both the model and cache state change, so the two runs alone
+              cannot isolate the effect of either. Record provider counts inside
+              the model span. Call first_token() when the first content token
+              arrives in a stream.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Coba <a href="./?lang=id&example=ai">contoh asisten AI</a>. Model
+              dan kondisi cache sama-sama berubah. Dua rekaman saja belum cukup
+              untuk memisahkan pengaruh keduanya. Catat jumlah token dari
+              penyedia di dalam span model. Panggil first_token() ketika token
+              konten pertama diterima.
+            </p>
+          </div>
+          <pre><code>from spanpic import Trace
 
-run.save("before.json")
-run.save("before.html")</pre>
-    <p>
-      Use a fresh Trace per run. A span times everything inside its block,
-      including waits. Exceptions propagate and mark the step as failed. The
-      decorator also works on coroutines. Wrap iteration explicitly for
-      generators. Await child tasks before exporting. See the
-      <a href="https://github.com/rubyxbtc/spanpic/blob/main/example_async.py"
-        >asyncio example</a
-      >.
-    </p>
-    <p>
-      Labels must contain 1 to 160 characters. <code>snapshot()</code> returns a
-      separate dictionary. <code>save()</code> replaces an existing file. Both
-      require at least one completed step and no open steps.
-    </p>
-  </section>
-  <section id="compare">
-    <h2>Check what changed</h2>
-    <p>
-      Repeat the same workload and save it as after.json. Open both files in the
-      viewer and check the order, or run this command.
-    </p>
-    <pre>spanpic compare before.json after.json -o review.html</pre>
-    <p>
-      With two Trace objects, call
-      <code>after.save("review.html", baseline=before)</code>. The CLI requires
-      <code>--force</code> to replace a report.
-    </p>
-    <p>
-      Elapsed time runs from the first start to the last finish. In the search
-      demo the 360 ms inventory call fits entirely inside the orders call.
-      Speeding up inventory alone would save nothing in that example. Select any
-      bar to see its parent and start time. Peak overlap counts simultaneous
-      steps without recorded children. It cannot tell you CPU use or
-      dependencies.
-    </p>
-    <p>
-      Repeat measurements under similar load before drawing conclusions from a
-      single pair.
-    </p>
-  </section>
-  <section id="models">
-    <h2>Record model usage</h2>
-    <pre>
-run = Trace("Answer")
-with run.span("Generate"):
+run = Trace(&quot;Answer&quot;)
+with run.span(&quot;Generate&quot;, kind=&quot;llm&quot;, model=&quot;example&quot;):
     run.usage(1200, 180, input_per_million=1,
               output_per_million=5)
-run.save("answer.html")</pre>
-    <p>
-      These illustrative rates give $0.0021. Pass actual token counts from your
-      provider. Each call adds to the active step. Supply both USD rates per
-      million tokens or omit both. Unpriced calls are counted separately.
-      Discounts, caching and other fees need separate accounting.
-    </p>
-  </section>
-  <section id="http">
-    <h2>Time a FastAPI request</h2>
-    <pre>
-python -m pip install fastapi httpx
-python example_fastapi.py</pre>
-    <p>
-      Download
-      <a href="https://github.com/rubyxbtc/spanpic/blob/main/example_fastapi.py"
-        >example_fastapi.py</a
-      >
-      first. It makes a local test request and writes request.html.
-    </p>
-    <pre>
-app.add_middleware(SpanPicMiddleware, on_trace=recent.append)
-# Inside a request handler
-with current_trace().span("Read inventory"):
-    ...</pre>
-    <p>
-      Import both names from spanpic. The ASGI middleware gives each HTTP
-      request a trace. Exceptions and 5xx responses flag the request. Other
-      protocols pass through. The callback receives the completed Trace and may
-      be async. Queue slow writes and set retention limits. Outside a request,
-      current_trace() raises RuntimeError.
-    </p>
-  </section>
-  <section id="share">
-    <h2>Choose what to share</h2>
-    <p>
-      PNG and animated GIF cover the visible page of up to 40 steps. Markdown
-      includes the entire current timeline. JSON saves one run for reopening.
-      The viewer accepts up to 30 runs including examples, with a 64 MB limit
-      per imported file and 50,000 steps per run.
-    </p>
-    <p>
-      Files are read in the browser. Saving locally is optional and subject to
-      browser quotas. Delete saved copies separately from the open list. Offline
-      file storage varies by browser.
-    </p>
-    <p>
-      Hide names replaces titles and step labels in new exports. Original HTML,
-      existing files, saved copies and playground inputs retain their contents.
-      Timings, structure and usage remain visible. Review every export before
-      sharing.
-    </p>
-  </section>
-  <section id="format">
-    <h2>Read the JSON</h2>
-    <p>
-      Version 1 stores a title and an ordered spans array. Each parent is null
-      or the zero-based index of an earlier step. Start and duration are
-      nonnegative milliseconds. Start at zero. Optional usage contains input,
-      output, usd and unpriced totals.
-    </p>
-    <pre>
-{"version":1,"title":"Job","spans":[
-  {"name":"Read","parent":null,"start":0,
-   "duration":8.2,"failed":false}
-]}</pre>
-  </section>
-  <p><a href="./">Open the playground</a></p>
+run.save(&quot;answer.html&quot;)</code></pre>
+          <div lang="en-US">
+            <p>
+              The illustrative rates above give $0.0021. Supply both USD prices
+              per million tokens or omit both. Unpriced calls remain separate.
+              Account for provider discounts and cached rates yourself. These
+              estimates only cover usage you record.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Dengan tarif contoh di atas, estimasinya US$0,0021. Isi kedua
+              tarif dalam USD per satu juta token atau kosongkan keduanya.
+              Panggilan tanpa harga ditandai terpisah. Sesuaikan sendiri diskon
+              dan tarif cache. Estimasi hanya mencakup pemakaian yang dicatat.
+            </p>
+          </div>
+        </section>
+        <section id="agents">
+          <h2>
+            <span lang="en-US">Coding assistants and VS Code</span
+            ><span lang="id">Asisten coding dan VS Code</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Start with Copy for AI. Inspect the brief, hide names when needed,
+              then paste it into your coding assistant. It includes measured
+              evidence and questions to check. No model call is made by the
+              viewer. Re-run the same workload after any change.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Mulai dari Salin untuk AI. Baca ringkasannya, samarkan nama bila
+              perlu, lalu tempel ke asisten coding. Isinya meliputi hasil
+              pengukuran dan hal yang perlu diperiksa. Dashboard tidak memanggil
+              model. Uji kembali dengan beban yang sama setelah mengubah kode.
+            </p>
+          </div>
+          <div lang="en-US">
+            <p>
+              For repeat use, the repository includes an Agent Skill and a
+              read-only MCP stdio server. Point it at a dedicated folder of
+              reviewed traces. Your client may send tool results to its model
+              provider. Follow the setup notes for your editor.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Untuk pemakaian rutin, tersedia Agent Skill dan server MCP stdio
+              yang hanya membaca data. Arahkan ke folder khusus berisi rekaman
+              yang sudah diperiksa. Klien Anda mungkin mengirim hasilnya ke
+              penyedia model. Ikuti panduan untuk editor yang dipakai.
+            </p>
+          </div>
+          <pre><code>python integrations/agent/server.py --root /path/to/traces</code></pre>
+          <div lang="en-US">
+            <p>
+              For desktop VS Code, install the Python wheel and the VSIX from
+              GitHub Releases. Use Install from VSIX, then right-click a JSON
+              file to open or compare it. Reports open in the default browser.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Untuk VS Code desktop, pasang wheel Python dan VSIX dari GitHub
+              Releases. Gunakan Install from VSIX, lalu klik kanan file JSON
+              untuk membuka atau membandingkannya. Laporan terbuka di browser.
+            </p>
+          </div>
+          <p class="links">
+            <a
+              href="https://github.com/rubyxbtc/spanpic/tree/main/integrations/agent"
+              >MCP and Agent Skill</a
+            >
+            ·
+            <a
+              href="https://github.com/rubyxbtc/spanpic/tree/main/integrations/vscode"
+              >VS Code</a
+            >
+          </p>
+        </section>
+        <section id="ci">
+          <h2>
+            <span lang="en-US">Check a pull request</span
+            ><span lang="id">Uji pull request</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Pass one or more files per group. The check reports sample count,
+              median and nearest-rank p95. With fewer than 20 samples p95 is the
+              maximum. A configured budget failure returns exit code 1. A USD
+              limit also fails if recorded prices are incomplete.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Berikan satu atau beberapa file per kelompok. Hasilnya memuat
+              jumlah sampel, median, dan p95 dengan metode nearest-rank. Jika
+              sampel kurang dari 20, p95 sama dengan nilai maksimum. Pelanggaran
+              batas menghasilkan kode keluar 1. Batas biaya juga gagal jika data
+              harga tidak lengkap.
+            </p>
+          </div>
+          <pre><code>spanpic check --before old1.json old2.json --after new1.json new2.json --max-regression 10 --max-p95 900</code></pre>
+          <div lang="en-US">
+            <p>
+              In GitHub Actions, add this step after generating your own files
+              on a runner with Python 3.10+. It writes a job summary. Keep
+              benchmark inputs comparable across commits.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Di GitHub Actions, tambahkan langkah ini setelah membuat file
+              pengukuran di runner dengan Python 3.10+. Hasilnya muncul di
+              ringkasan job. Gunakan input benchmark yang sebanding pada tiap
+              commit.
+            </p>
+          </div>
+          <pre><code>- uses: rubyxbtc/spanpic@v0.3.0
+  with:
+    before: baseline.json
+    after: candidate.json
+    max-regression: &quot;10&quot;
+    max-p95: &quot;900&quot;</code></pre>
+        </section>
+        <section id="share">
+          <h2>
+            <span lang="en-US">Share a report</span
+            ><span lang="id">Bagikan laporan</span>
+          </h2>
+          <div lang="en-US">
+            <p>
+              Choose a chart for a code review, a compact performance card for a
+              post, or Markdown for exact timings. For PDF, choose Save as PDF
+              in the print dialog. Check which rows are visible before exporting
+              images. Use JSON to reopen a run.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Pilih grafik untuk ulasan kode, kartu performa untuk postingan,
+              atau Markdown untuk waktu yang rinci. Untuk PDF, pilih Simpan
+              sebagai PDF di dialog cetak. Periksa baris yang terlihat sebelum
+              mengekspor gambar. Gunakan JSON agar rekaman bisa dibuka kembali.
+            </p>
+          </div>
+          <div lang="en-US">
+            <p>
+              Original HTML embeds trace data. Labels and source paths can
+              reveal private information. Review the export preview, mask names
+              and omit costs as needed. Earlier copies stay unchanged. Browser
+              storage is optional and may be shared by people using the same
+              browser profile.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              HTML asli memuat data rekaman. Nama langkah dan lokasi kode bisa
+              berisi informasi pribadi. Tinjau pratinjau ekspor, samarkan nama
+              dan hilangkan biaya bila perlu. Salinan lama tetap utuh.
+              Penyimpanan browser bersifat opsional dan bisa diakses orang yang
+              memakai profil browser yang sama.
+            </p>
+          </div>
+        </section>
+        <p>
+          <a href="https://github.com/rubyxbtc/spanpic/discussions"
+            >GitHub Discussions</a
+          >
+          · <a href="mailto:elangblogwp@gmail.com">Langit Tahta Widodo</a>
+        </p>
+      </article>
+    </main>
+    <script>
+      const sel = document.querySelector("select"),
+        url = new URL(location.href);
+      let saved;
+      try {
+        saved = localStorage.getItem("spanpic.language");
+      } catch {}
+      function show(lang) {
+        document.documentElement.lang = sel.value =
+          lang === "id" ? "id" : "en-US";
+        document.title =
+          sel.value === "id" ? "SpanPic · Panduan" : "SpanPic · Guide";
+        document.getElementById("home").href = "./?lang=" + sel.value;
+      }
+      show(url.searchParams.get("lang") || saved);
+      sel.onchange = () => {
+        show(sel.value);
+        const next = new URL(location.href);
+        next.searchParams.set("lang", sel.value);
+        try {
+          localStorage.setItem("spanpic.language", sel.value);
+          history.replaceState(null, "", next);
+        } catch {}
+      };
+    </script>
+  </body>
 </html>

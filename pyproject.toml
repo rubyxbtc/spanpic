@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spanpic"
-version = "0.2.0"
-description = "Compare Python and asyncio runs in an offline timeline. Export PNG, GIF and Markdown reports."
+version = "0.3.0"
+description = "Compare request traces, model costs and retries from Python, Node.js and OpenTelemetry in an offline report."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{name = "Langit Tahta Widodo"}]
+authors = [{name = "Langit Tahta Widodo", email = "elangblogwp@gmail.com"}]
 dependencies = []
 keywords = ["timing", "asyncio", "profiling", "visualization", "tracing"]
 

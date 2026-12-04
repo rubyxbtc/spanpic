@@ -1,0 +1,39 @@
+name: Compare SpanPic runs
+description: Check recorded timings against a baseline and write a GitHub Actions summary
+author: Langit Tahta Widodo
+inputs:
+  before:
+    description: Baseline JSON paths, one per line
+    required: true
+  after:
+    description: Candidate JSON paths, one per line
+    required: true
+  max-regression:
+    description: Maximum median slowdown in percent
+  max-p95:
+    description: Maximum candidate p95 in milliseconds
+  max-usd:
+    description: Cost budget in USD
+runs:
+  using: composite
+  steps:
+    - shell: python {0}
+      env:
+        BEFORE: ${{ inputs.before }}
+        AFTER: ${{ inputs.after }}
+        REGRESSION: ${{ inputs.max-regression }}
+        P95: ${{ inputs.max-p95 }}
+        USD: ${{ inputs.max-usd }}
+      run: |
+        import os, subprocess, sys
+        from pathlib import Path
+        cmd = [sys.executable, str(Path(os.environ["GITHUB_ACTION_PATH"]) / "spanpic.py"), "check", "--github-summary"]
+        for key in ("BEFORE", "AFTER"):
+            paths = [str(Path(p.strip()).resolve()) for p in os.environ[key].splitlines() if p.strip()]
+            if not paths:
+                raise SystemExit("Supply at least one path for " + key)
+            cmd.extend(["--" + key.lower(), *paths])
+        for key in ("REGRESSION", "P95", "USD"):
+            if os.environ.get(key):
+                cmd.append("--max-" + key.lower() + "=" + str(float(os.environ[key])))
+        sys.exit(subprocess.call(cmd))

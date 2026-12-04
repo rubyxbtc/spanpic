@@ -1,9 +1,8 @@
-# What to try next
+# What still needs work
 
-These are open questions. Examples from actual code reviews would help decide which to tackle first.
+- **Large traces.** Measure import time and memory on a midrange phone before increasing the 50,000-step limit.
+- **Service boundaries.** Show how much clock skew would explain an apparent gap between services. Keep the original timestamps available.
+- **Repeated runs.** Help readers spot warm-up effects and outliers before interpreting a change in p95.
+- **Language support.** Use real integration feedback to decide which example should become a maintained recorder next.
 
-- **Repeated runs.** Would a median and range across several runs make comparisons more useful? How should retries count?
-- **Large traces.** Try filtering by failure, label or duration while keeping enough parent context to understand a slow step.
-- **Interchange.** Find a small OpenTelemetry export that maps cleanly to SpanPic. Document what gets lost when a trace crosses machines.
-
-[Share a use case](https://github.com/rubyxbtc/spanpic/issues/new/choose). Please use synthetic data.
+[Describe a workload](https://github.com/rubyxbtc/spanpic/discussions) with synthetic timings and the language you use.

@@ -1,4 +1,4 @@
-"""Local example. Install fastapi and uvicorn, then run uvicorn example_fastapi:app."""
+"""From the checkout, run `pip install ".[fastapi-example]"` and `python example_fastapi.py`."""
 
 import asyncio
 from collections import deque
@@ -21,9 +21,11 @@ async def search():
 
 
 if __name__ == "__main__":
-    # Exercise the route in-process with httpx installed.
     from fastapi.testclient import TestClient
 
     with TestClient(app) as client:
-        client.get("/search").raise_for_status()
+        response = client.get("/search")
+        response.raise_for_status()
+        if response.json() != {"available": True} or len(recent) != 1:
+            raise RuntimeError("Expected one traced inventory lookup")
     print(recent[-1].save("request.html"))

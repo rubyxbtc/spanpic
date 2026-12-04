@@ -31,7 +31,7 @@ Di PowerShell, buat lingkungan dengan `py -m venv .venv`, lalu aktifkan dengan `
 | Aplikasi | Langkah awal |
 | --- | --- |
 | [Python async](example_async.py) | Bungkus fungsi dengan `@trace.track("Search")` atau satu blok dengan `with trace.span("Search"):`. |
-| [FastAPI](example_fastapi.py) | Pasang `python -m pip install fastapi httpx`, lalu jalankan `python example_fastapi.py` untuk menghasilkan `request.html`. |
+| [FastAPI](example_fastapi.py) | Dari folder repo, jalankan `python -m pip install ".[fastapi-example]"`, lalu jalankan `python example_fastapi.py` untuk menghasilkan `request.html`. |
 | [JavaScript atau TypeScript](sdk/js/README.md) | Dari proyek Anda, jalankan `npm install /jalur/ke/spanpic/sdk/js`. Sesuaikan jalurnya. Panduan ini juga memuat Express dan Next.js di Node. |
 | [Go](sdk/go/README.md) | Hubungkan modul lokal dengan `go mod edit -replace`. Teruskan context ke goroutine dan tunggu semuanya selesai sebelum menyimpan. |
 | [PHP dan Laravel](sdk/php/README.md) | Salin `Trace.php`. Untuk Laravel, pasang contoh middleware pada rute yang ingin diukur saat pengembangan. |

@@ -22,6 +22,8 @@ Issues = "https://github.com/rubyxbtc/spanpic/issues"
 
 [project.optional-dependencies]
 share = ["Pillow>=10.1"]
+# FastAPI 0.165 passes positional arguments that OpenTelemetry 1.46 made keyword-only.
+fastapi-example = ["fastapi>=0.165,<0.166", "opentelemetry-api>=1.44,<1.46", "httpx2>=2,<3"]
 
 [project.scripts]
 spanpic = "spanpic:main"

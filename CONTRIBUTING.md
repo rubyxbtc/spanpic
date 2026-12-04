@@ -14,7 +14,7 @@ Edit the viewer in `web/`. Python code and demo data live above the generated te
 For changes to the viewer or middleware, use a virtual environment.
 
 ```sh
-python -m pip install . playwright pillow fastapi httpx
+python -m pip install ".[fastapi-example]" playwright pillow
 python -m playwright install chromium
 python check_viewer.py
 python check_exports.py

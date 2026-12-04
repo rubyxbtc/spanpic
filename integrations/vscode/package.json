@@ -1,0 +1,50 @@
+{
+  "name": "spanpic",
+  "displayName": "SpanPic",
+  "publisher": "rubyxbtc",
+  "version": "0.3.0",
+  "description": "Open local Python, Node or OpenTelemetry JSON traces as offline timelines and compare two runs.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rubyxbtc/spanpic.git",
+    "directory": "integrations/vscode"
+  },
+  "homepage": "https://github.com/rubyxbtc/spanpic/tree/main/integrations/vscode",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Visualization", "Testing"],
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "files": ["extension.js", "README.md", "LICENSE"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "spanpic.view", "title": "SpanPic: Open Trace" },
+      { "command": "spanpic.compare", "title": "SpanPic: Compare Two Traces" },
+      { "command": "spanpic.folder", "title": "SpanPic: Show Reports Folder" }
+    ],
+    "menus": {
+      "explorer/context": [
+        { "command": "spanpic.view", "when": "resourceScheme == file && resourceExtname == .json", "group": "navigation@90" },
+        { "command": "spanpic.compare", "when": "resourceScheme == file && resourceExtname == .json", "group": "navigation@91" }
+      ]
+    },
+    "configuration": {
+      "title": "SpanPic",
+      "properties": {
+        "spanpic.python": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path to a Python 3.10+ executable with SpanPic installed. Leave blank for python3 (python on Windows)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test.cjs"
+  }
+}

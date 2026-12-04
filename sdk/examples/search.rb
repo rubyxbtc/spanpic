@@ -1,20 +1,16 @@
-require "json"
+require_relative 'spanpic'
 
-def now_ms
-  Process.clock_gettime(Process::CLOCK_MONOTONIC, :float_millisecond)
+trace = SpanPic::Trace.new('Search', service: 'catalog')
+answer = trace.span('Request') do
+  begin
+    trace.span('Read index') { raise IOError, 'simulated timeout' }
+  rescue IOError
+    trace.span('Read backup') { sleep 0.012 }
+  end
+  trace.span('Answer "café"') do
+    trace.usage('sample', input: 120, output: 30, usd: 0.004)
+    'Found'
+  end
 end
-
-start = now_ms
-sleep 0.004 # Read preferences.
-lookup = now_ms
-sleep 0.012 # Query the index.
-finish = now_ms
-
-spans = [
-  { name: "Request", service: "catalog", parent: nil, failed: false,
-    start: 0, duration: finish - start },
-  { name: "Read index", service: "catalog", parent: 0, failed: false,
-    start: lookup - start, duration: finish - lookup }
-]
-report = { version: 1, title: "Search", language: "Ruby", spans: spans }
-File.write("ruby.json", JSON.pretty_generate(report) + "\n")
+raise 'Lost callback result' unless answer == 'Found'
+trace.save('ruby.json')

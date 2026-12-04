@@ -1,21 +1,22 @@
-import java.nio.file.Files;
+import java.io.IOException;
 import java.nio.file.Path;
+import spanpic.SpanPic;
 
-// The labels are constants. If adding dynamic strings, use a JSON encoder.
-public class Search {
+class Search {
     public static void main(String[] args) throws Exception {
-        long start = System.nanoTime();
-        Thread.sleep(4); // Read preferences.
-        long lookup = System.nanoTime();
-        Thread.sleep(12); // Query the index.
-        long end = System.nanoTime();
-
-        String report = """
-            {"version":1,"title":"Search","language":"Java","spans":[
-              {"name":"Request","service":"catalog","parent":null,"failed":false,"start":0,"duration":%s},
-              {"name":"Read index","service":"catalog","parent":0,"failed":false,"start":%s,"duration":%s}
-            ]}
-            """.formatted((end-start)/1e6, (lookup-start)/1e6, (end-lookup)/1e6);
-        Files.writeString(Path.of("java.json"), report);
+        SpanPic trace = new SpanPic("Search", "catalog");
+        String answer = trace.span("Request", () -> {
+            try {
+                trace.span("Read index", () -> { throw new IOException("simulated timeout"); });
+            } catch (IOException timeout) {
+                trace.span("Read backup", () -> { Thread.sleep(12); return null; });
+            }
+            return trace.span("Answer \"café\"", () -> {
+                trace.usage("sample", 120, 30, 0.004);
+                return "Found";
+            });
+        });
+        if (!answer.equals("Found")) throw new AssertionError();
+        trace.save(Path.of("java.json"));
     }
 }

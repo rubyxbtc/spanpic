@@ -79,7 +79,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python build_viewer.py --check
-      - run: python -m pip install playwright pillow fastapi httpx
+      - run: python -m pip install ".[fastapi-example]" playwright pillow
       - run: python -m playwright install --with-deps chromium
       - run: python check_viewer.py
       - run: python check_exports.py

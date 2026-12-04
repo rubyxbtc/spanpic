@@ -38,3 +38,21 @@ try {
 } catch (InvalidArgumentException $e) {
     // Expected.
 }
+
+$usage = new SpanPic\Trace('Charges');
+$usage->span('Unknown price', fn() => $usage->usage('sample', 120, 30));
+$usage->span('Free', fn() => $usage->usage('sample', 120, 30, 0));
+$rows = $usage->snapshot()['spans'];
+check($rows[0]['usage']['unpriced'] === 1 && $rows[1]['usage']['unpriced'] === 0);
+try {
+    $usage->usage('sample', 1, 1);
+    throw new RuntimeException('Recorded usage outside a span');
+} catch (LogicException $e) {
+    // Expected.
+}
+try {
+    $usage->span('Bad price', fn() => $usage->usage('sample', 1, 1, NAN));
+    throw new RuntimeException('Accepted NaN');
+} catch (InvalidArgumentException $e) {
+    // Expected.
+}

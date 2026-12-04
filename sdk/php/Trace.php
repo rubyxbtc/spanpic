@@ -62,6 +62,24 @@ final class Trace
         }
     }
 
+    /** Record one call per span. Pass the total USD amount, or null if unknown. */
+    public function usage(string $model, int $input, int $output, ?float $usd = null): void
+    {
+        self::checkLabel($model);
+        if ($input < 0 || $output < 0 || $input > 1e12 || $output > 1e12 ||
+            ($usd !== null && (!is_finite($usd) || $usd < 0 || $usd > 1e290))) {
+            throw new InvalidArgumentException('Invalid token count or cost.');
+        }
+        if ($this->parent === null || isset($this->rows[$this->parent]['usage'])) {
+            throw new LogicException('Record usage once inside an active step.');
+        }
+        $this->rows[$this->parent]['model'] = $model;
+        $this->rows[$this->parent]['usage'] = [
+            'input' => $input, 'output' => $output,
+            'usd' => $usd ?? 0, 'unpriced' => $usd === null ? 1 : 0,
+        ];
+    }
+
     public function snapshot(): array
     {
         if ($this->rows === [] || $this->parent !== null) {

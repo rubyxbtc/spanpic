@@ -135,6 +135,55 @@ class StdioTests(unittest.TestCase):
             20,
         )
 
+    def test_compare_tracks_incomplete_runs_and_wall_time(self):
+        for filename, times in (
+            ("old.json", [98, 99, 100, 101, 102]),
+            ("new.json", [145, 149, 150, 151, 155]),
+        ):
+            runs = [sample(ms) for ms in times]
+            for run in runs:
+                run["spans"][1]["usage"].update(usd=0.01, unpriced=0)
+                run["spans"][2]["kind"] = "llm"
+            (self.root / filename).write_text(
+                json.dumps({"traces": runs}), encoding="utf8"
+            )
+        result = self.payload(
+            call("spanpic_compare", before="old.json", after="new.json")
+        )
+        self.assertNotIn("private", str(result))
+        self.assertEqual(result["median_change_ms"], 50)
+        self.assertEqual(result["median_change_percent"], 50)
+        self.assertEqual(result["after"]["elapsed_ms"]["samples"], 5)
+        self.assertEqual(result["after"]["elapsed_ms"]["p95_nearest_rank"], 155)
+        self.assertEqual(result["after"]["failed_runs"], 5)
+        self.assertEqual(result["after"]["incomplete_cost_runs"], 5)
+        self.assertAlmostEqual(result["after"]["recorded_usage_totals"]["usd"], 0.05)
+
+    def test_zero_baseline_has_no_relative_change(self):
+        zero = sample(0)
+        zero["spans"] = zero["spans"][:1]
+        (self.root / "zero.json").write_text(json.dumps(zero), encoding="utf8")
+        result = self.payload(
+            call("spanpic_compare", before="zero.json", after="one.json")
+        )
+        self.assertEqual(result["median_change_ms"], 9)
+        self.assertIsNone(result["median_change_percent"])
+        self.assertIsNone(result["before"]["recorded_usage_totals"])
+
+    def test_symlink_is_rejected_and_the_next_query_still_works(self):
+        try:
+            (self.root / "link.json").symlink_to(self.root / "one.json")
+        except (OSError, NotImplementedError):
+            self.skipTest("This environment cannot create symlinks")
+        _, error, valid = self.send(
+            INIT,
+            call("spanpic_summary", file="link.json"),
+            call("spanpic_summary", file="one.json"),
+        )
+        self.assertTrue(error["result"]["isError"])
+        self.assertNotIn("private", str(error))
+        self.assertFalse(valid["result"]["isError"])
+
     def test_otlp(self):
         span = {
             "name": "private span",
@@ -170,6 +219,7 @@ class StdioTests(unittest.TestCase):
             "schema": "spanpic-project/1",
             "kind": "verify",
             "ok": False,
+            "delta_ms": -20,
             "delta_pct": -25,
             "before": {"median_ms": 80, "passed": 9, "commit": "secret"},
             "after": {"median_ms": 60, "failed": 1, "peak_bytes": "secret"},
@@ -191,6 +241,7 @@ class StdioTests(unittest.TestCase):
         result = self.payload(msg)
         self.assertNotIn("secret", str(result))
         self.assertEqual(result["delta_pct"], -25)
+        self.assertEqual(result["delta_ms"], -20)
         self.assertEqual(result["after"], {"median_ms": 60, "failed": 1})
         self.assertEqual(result["findings"][0]["line"], 10)
         self.assertEqual(result["next_offset"], 20)

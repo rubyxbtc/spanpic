@@ -93,7 +93,10 @@ def export_tree(rev, folder):
                         f"Unsupported archive member (links are excluded): {entry.name}"
                     )
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                with archive.extractfile(entry) as src, dest.open("xb") as out:
+                src = archive.extractfile(entry)
+                if src is None:
+                    raise ValueError("Cannot read the archived file")
+                with src, dest.open("xb") as out:
                     shutil.copyfileobj(src, out)
                 if entry.mode & 0o111:
                     dest.chmod(0o755)
@@ -149,7 +152,7 @@ def kill(child):
 
 
 def number(v):
-    if type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 1e12:
+    if type(v) not in (int, float) or not 0 <= v <= 1e12:
         raise ValueError("Expected a finite non-negative measurement")
     return v
 
@@ -165,7 +168,8 @@ def summarize(data):
     if budget is not None:
         number(budget)
     result = []
-    for item in series:
+    baseline = None
+    for index, item in enumerate(series):
         sha = item["commit"]
         if not HASH.fullmatch(sha):
             raise ValueError("Invalid commit hash")
@@ -182,16 +186,18 @@ def summarize(data):
         ok.sort()
         median = statistics.median(ok) if ok else None
         failed = len(samples) - len(ok)
-        baseline = result[0]["median_ms"] if result else median
-        comparable = not failed and (not result or not result[0]["failed"])
-        change = (
-            (median - baseline) * 100 / baseline if comparable and baseline else None
-        )
-        over = bool(
-            comparable
-            and budget is not None
-            and (median - baseline) * 100 > baseline * budget
-        )
+        if index == 0 and not failed:
+            baseline = median
+        change = None
+        over = False
+        if not failed and baseline is not None and median is not None:
+            if baseline > 0:
+                ratio = (median - baseline) * 100 / baseline
+                if math.isfinite(ratio):
+                    change = ratio
+            if budget is not None:
+                limit = baseline * (1 + budget / 100)
+                over = median > limit and not math.isclose(median, limit, rel_tol=1e-12)
         result.append(
             {
                 "commit": sha,

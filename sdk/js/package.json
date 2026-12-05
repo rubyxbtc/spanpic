@@ -1,7 +1,7 @@
 {
   "name": "spanpic",
-  "version": "0.4.0",
-  "description": "Record Node.js timings and compare two runs in a standalone HTML report.",
+  "version": "0.5.0",
+  "description": "Record Node.js requests and compare groups of traces in an offline HTML report.",
   "license": "MIT",
   "author": "Langit Tahta Widodo",
   "repository": {

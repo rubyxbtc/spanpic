@@ -539,3 +539,187 @@
     font-size: 16px;
   }
 }
+
+/* Group comparisons keep sample membership separate from the single-run filters. */
+#report #evidence {
+  scroll-margin-block-start: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#report #timelineNote {
+  padding-bottom: 0;
+}
+#report #timelineNote h2 {
+  font-size: 18px;
+}
+#report #evidence:not([open]) + #sp-drop #timelineNote {
+  display: none;
+}
+#report #groupSummary {
+  font-size: 18px;
+  padding-block: 5px;
+}
+#report #evidence summary {
+  scroll-margin-top: 16px;
+}
+#report #evidence .ev-toolbar,
+#report #groupEmpty:not(:empty),
+#report #groupStatus:not(:empty) {
+  margin-block: 14px;
+}
+#report #evidence details {
+  padding: 14px 0;
+}
+#report #evidence summary + * {
+  margin-top: 14px;
+}
+#report #evidence .ev-downloads {
+  margin-block: 4px 10px;
+}
+#report #evidence .ev-downloads button {
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-inline: 0;
+  margin-inline-end: 8px;
+}
+#report #evidence .ev-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+#report #groupReport h2 {
+  font-size: 18px;
+}
+#report #groupChange {
+  display: block;
+  font-weight: 610;
+  letter-spacing: -0.035em;
+  font-size: clamp(24px, 4vw, 42px);
+}
+#report #groupNumbers,
+#report #sampleLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 14px;
+}
+#report #groupNumbers > div {
+  background: var(--soft);
+  border-inline-start: 4px solid var(--accent);
+  padding: 14px 18px;
+  font-size: 14px;
+}
+#report #groupNumbers > div + div {
+  border-color: var(--warm);
+}
+#report #groupNumbers .ev-median {
+  font-size: 24px;
+  line-height: 1.2;
+}
+#report #operationRows button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr minmax(96px, .8fr);
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-weight: 430;
+  border-radius: 0;
+  border-color: transparent transparent var(--line);
+  padding: 12px;
+  line-height: 1.5;
+}
+#report #operationRows button small {
+  display: block;
+}
+#report #operationRows button[aria-pressed=true] {
+  background: var(--focus);
+  box-shadow: inset 4px 0 var(--accent);
+  border-color: var(--accent);
+}
+#report #evidence .ev-pages {
+  margin-block: 12px 20px;
+}
+#report #operationDetail {
+  padding: 18px;
+  background: var(--soft);
+  margin-bottom: 16px;
+}
+#report #operationDetail details {
+  padding-bottom: 0;
+}
+#report #sampleLinks button {
+  text-align: left;
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+#report #groupAssignments {
+  margin-top: 12px;
+  max-height: 330px;
+  overflow: auto;
+  padding: 4px;
+}
+#report #groupAssignments label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+#report #groupAssignments select {
+  min-width: 140px;
+}
+#report #evidence .ev-options {
+  gap: 5px 16px;
+  margin: 12px 0;
+}
+#report #evidence .ev-options label {
+  padding: 6px 0;
+}
+#report #evidencePreview {
+  display: block;
+  width: 100%;
+  margin: 8px 0 14px;
+  padding: 14px;
+  font: 14px/1.55 var(--mono, ui-monospace, monospace);
+  color: var(--ink);
+  background: var(--soft);
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  #report #operationRows button {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #report #operationRows strong {
+    grid-column: 1/-1;
+  }
+  #report #sampleLinks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  #report #groupNumbers {
+    gap: 6px;
+  }
+  #report #groupNumbers > div {
+    padding: 10px;
+    font-size: 13px;
+  }
+  #report #groupNumbers .ev-median {
+    font-size: 20px;
+  }
+  #report #evidence .ev-head label input {
+    width: 100%;
+  }
+}
+@media print {
+  #evidence, #backToGroups { display: none !important; }
+}

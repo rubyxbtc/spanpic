@@ -18,10 +18,11 @@ Review the instructions before enabling them. Start a new session if the client 
 
 ## Connect the local MCP server
 
-Install the SpanPic 0.4.0 wheel for Python 3.10+ from [SpanPic releases](https://github.com/rubyxbtc/spanpic/releases) into a virtual environment. Keep a local copy of [server.py](./server.py). The wheel supplies its parser. Run the following with your environment's interpreter to check the setup.
+Use the parser and [server.py](./server.py) from the same revision. These instructions cover the 0.5 source. Check [Releases](https://github.com/rubyxbtc/spanpic/releases) for available wheels. To run directly from this checkout, activate a Python 3.10+ virtual environment and run the following from the repository root.
 
 ```sh
-python -I /absolute/path/server.py --help
+python -m pip install .
+python -I integrations/agent/server.py --help
 ```
 
 Replace the sample paths below. Use a dedicated folder containing only reports you want the assistant to inspect. The server accepts individual filenames directly inside that folder. It reads regular JSON files up to 16 MiB with up to 200 runs per file, including SpanPic bundles and OTLP JSON. It does not listen on a network port.
@@ -46,7 +47,7 @@ claude mcp add --transport stdio spanpic -- /absolute/path/venv/bin/python -I /a
 
 ### Cursor and Gemini CLI
 
-Merge the following entry into [Cursor's local MCP configuration](https://cursor.com/docs/context/mcp) (`.cursor/mcp.json`) or the [Gemini CLI settings](https://geminicli.com/docs/tools/mcp-server/) (`.gemini/settings.json`). Preserve other entries in your configuration.
+Merge the following entry into Cursor's local MCP configuration (`.cursor/mcp.json`, where supported by your client) or the [Gemini CLI settings](https://geminicli.com/docs/tools/mcp-server/) (`.gemini/settings.json`). Preserve other entries in your configuration.
 
 ```json
 {
@@ -61,7 +62,7 @@ Merge the following entry into [Cursor's local MCP configuration](https://cursor
 
 ### GitHub Copilot in VS Code
 
-Merge this into [VS Code's MCP settings](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) in `.vscode/mcp.json` or your user configuration.
+Merge this into [VS Code's MCP settings](https://code.visualstudio.com/docs/agent-customization/mcp-servers) in `.vscode/mcp.json` or your user configuration.
 
 ```json
 {
@@ -87,10 +88,9 @@ Restart or reconnect your client. Its tool list should include all three names.
 | `spanpic_summary` | `{"file":"before.json","run":0}` | Elapsed distribution, recorded usage, failures and overlap for a selected sample |
 | `spanpic_compare` | `{"before":"before.json","after":"after.json"}` | Two distributions and the signed change in median elapsed time |
 
-Run indices start at zero. p95 uses nearest rank, so a small sample often returns its slowest observation. Dollar totals exclude calls without prices. The server compares all supplied runs, including failures. Group similar workloads before interpreting a difference.
+Run indices start at zero. p95 uses nearest rank, so a small sample often returns its slowest observation. Overlapping spans count once toward elapsed time. The server includes failed runs. Compare similar workloads and check `failed_runs` and `incomplete_cost_runs` on each side. Missing usage or prices can leave the dollar total incomplete.
 
-To test the stdio exchange locally with SpanPic installed, run `python test_server.py`. The tests use temporary synthetic traces.
-
+To test the stdio exchange locally with SpanPic installed, run `python integrations/agent/test_server.py` from the repository root. The tests use temporary synthetic traces.
 
 ### Review a local change
 
@@ -101,14 +101,14 @@ mkdir ../review
 spanpic scan . -o ../review/scan.json
 ```
 
-Point the server at that folder. Ask your assistant to call `spanpic_review` with `{"file":"scan.json"}` and pick one finding to check. The response uses zero-based finding indices and includes rule codes, severity and line numbers where available. Supply the returned `next_offset` as `offset` to read the next page of 20 findings. Compare the result with the local scan before editing. For `verify`, ask which tests changed along with the median. For `bench`, use revision indices to identify a pair to rerun. The tool reads saved numbers only. It cannot execute code, edit files, or independently confirm the workload.
+Point the server at that folder. Ask your assistant to call `spanpic_review` with `{"file":"scan.json"}` and pick one finding to check. The response uses zero-based finding indices and includes rule codes, severity and line numbers where available. Supply the returned `next_offset` as `offset` to read the next page of 20 findings. Compare the result with the local scan before editing. For `verify`, compare the reported counts alongside the median. Check the test runner locally for specific test names. For `bench`, use revision indices to identify a pair to rerun. The tool reads saved numbers only. It cannot execute code, edit files, or independently confirm the workload.
 
 ### Meninjau hasil dari editor
 
-Pasang paket Python SpanPic 0.4.0 lalu simpan `server.py` secara lokal. Siapkan folder khusus berisi laporan JSON yang sudah Anda periksa. Ikuti contoh konfigurasi editor di atas dan ganti semua lokasi berkas. Jika hanya membutuhkan panduan kerja, salin `SKILL.md` ke folder skill yang sesuai. Keduanya bisa digunakan secara terpisah.
+Panduan ini mengikuti kode sumber 0.5. Pakai paket Python dan `server.py` dari revisi yang sama. Untuk memasang dari kode sumber, jalankan `python -m pip install .` dari folder utama repo dengan lingkungan virtual Python 3.10+ aktif. Siapkan folder khusus berisi laporan JSON yang sudah Anda periksa. Ikuti contoh konfigurasi editor di atas dan ganti semua lokasi berkas. Jika hanya membutuhkan panduan kerja, salin `SKILL.md` ke folder skill yang sesuai. Keduanya bisa digunakan secara terpisah.
 
 - Gunakan `spanpic_summary` untuk membaca satu rekaman dan ringkasan seluruh percobaan di berkas tersebut.
-- Gunakan `spanpic_compare` untuk membandingkan dua kelompok rekaman.
+- Gunakan `spanpic_compare` untuk membandingkan dua kelompok rekaman. Durasi yang tumpang tindih dihitung sekali. Periksa jumlah sampel, percobaan yang gagal (`failed_runs`), dan percobaan dengan biaya yang belum lengkap (`incomplete_cost_runs`) sebelum menyimpulkan hasilnya.
 - Gunakan `spanpic_review` untuk membaca hasil scan, test, verify, history, git-diff, atau bench. Misalnya, minta asisten membaca `scan.json` dan menjelaskan satu temuan yang layak diperiksa. Untuk halaman berikutnya, isi `offset` dengan nilai `next_offset`.
 
 Server hanya membaca berkas. Secara bawaan, nama langkah, lokasi berkas, judul temuan, dan hash commit disembunyikan. Opsi `--show-labels` dapat menampilkan informasi tersebut. Nama berkas yang Anda berikan dan hasil pembacaan bisa diteruskan oleh editor ke penyedia model. Periksa izin editor sebelum menghubungkan server.

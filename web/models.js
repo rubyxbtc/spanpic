@@ -165,6 +165,10 @@ window.Lab.register("models", (root, api) => {
         "Expected a non-streaming text response under 2 MiB. The previous fields are unchanged.",
         "Diperlukan respons teks nonstreaming di bawah 2 MiB. Isian sebelumnya tetap utuh.",
       ],
+      echoedKey: [
+        "The reply included your key, so it was discarded. Check the endpoint before trying again.",
+        "Jawaban berisi kunci Anda dan sudah dibuang. Periksa alamat layanan sebelum mencoba lagi.",
+      ],
       stopped: [
         "Stopped waiting. Previous fields are unchanged.",
         "Penantian dihentikan. Isian sebelumnya tetap utuh.",
@@ -474,6 +478,10 @@ window.Lab.register("models", (root, api) => {
         answer.length > 300000
       ) {
         s.status = "shape";
+        return;
+      }
+      if (secret && answer.includes(secret)) {
+        s.status = "echoedKey";
         return;
       }
       const incomplete = ollama

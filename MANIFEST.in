@@ -21,3 +21,6 @@ include cover.jpg lab.html web/__init__.py sdk/check_recorders.py
 recursive-include sdk/examples *.md *.java *.kt *.cs *.csproj *.rb
 recursive-include sdk/native *.md *.swift *.dart *.h *.hpp *.c *.cpp
 include integrations/vscode/*.json
+include assets/icon.png assets/review.png integrations/vscode/icon.png
+include tools/brand.py tools/release.py
+include tools/package.json tools/package-lock.json

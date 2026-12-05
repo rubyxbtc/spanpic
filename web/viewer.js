@@ -332,9 +332,21 @@
     for (const data of items) {
       if (data?.resourceSpans !== undefined) {
         if (insertion < 0) insertion = native.length;
-        for (const resource of list(data.resourceSpans)) resources.push(resource);
+        const batch = list(data.resourceSpans);
+        need(
+          batch.some((resource) =>
+            list(resource.scopeSpans ?? resource.instrumentationLibrarySpans ?? []).some(
+              (scope) => list(scope.spans ?? []).length,
+            ),
+          ),
+          "An OpenTelemetry batch has no spans.",
+          "Satu kumpulan OpenTelemetry tidak berisi langkah.",
+        );
+        for (const resource of batch) resources.push(resource);
       } else if (data?.traces !== undefined || Array.isArray(data)) {
-        for (const trace of list(data.traces ?? data)) native.push(trace);
+        const bundle = list(data.traces ?? data);
+        need(bundle.length, "A trace bundle is empty.", "Satu kumpulan rekaman kosong.");
+        for (const trace of bundle) native.push(trace);
       } else native.push(data);
     }
     if (insertion < 0) return native;
@@ -391,6 +403,7 @@
     let originals = [],
       received = [],
       imports = [],
+      regression = [],
       runs = [],
       active = -1,
       base = -1,
@@ -407,7 +420,8 @@
     const title = (i) => (masked() ? tr("Run ", "Proses ") + (i + 1) : runs[i].raw.title);
     const service = (r) => r.service || tr("Unspecified", "Tidak tercatat");
     const step = (i) => display.spans[i];
-    const modelStep = (r) => !!(r.usage || r.model || r.ttft_ms !== undefined || r.kind === "llm");
+    const modelStep = (r) =>
+      !!(r.usage || r.model || r.ttft_ms !== undefined || r.kind?.trim().toLowerCase() === "llm");
     function visibleTrace(t) {
       if (!masked()) return t.raw;
       if (!t.mask || t.maskLanguage !== window.lang) {
@@ -418,6 +432,7 @@
     }
     function choose(i, j = -1, reset = true) {
       if (!Number.isInteger(i) || !runs[i]) i = -1;
+      $("backToGroups").hidden = true;
       active = i;
       base = Number.isInteger(j) && runs[j] && j !== i ? j : -1;
       selected = runs[i]?.longest ?? -1;
@@ -429,7 +444,7 @@
       choose(runs.length > 1 ? 1 : runs.length - 1, runs.length > 1 ? 0 : -1);
     }
     function replaceRuns() {
-      runs = originals.concat(received, imports);
+      runs = originals.concat(received, imports, regression);
       for (const r of samples) if (!runs.includes(r)) samples.delete(r);
     }
     function add(items) {
@@ -442,7 +457,8 @@
       const parsed = items.map((x) => summarize(normalize(x)));
       imports.push(...parsed);
       replaceRuns();
-      choose(runs.length - 1, items.length > 1 ? runs.length - items.length : -1);
+      choose(runs.indexOf(parsed.at(-1)), parsed.length > 1 ? runs.indexOf(parsed[0]) : -1);
+      return parsed;
     }
     function pair(label, value, max, color) {
       const row = el("div", undefined, "sp-pair"),
@@ -486,6 +502,7 @@
       $("readout").hidden = $("sp-exports").hidden = $("remember").disabled = active < 0;
       $("emptyRuns").hidden = active >= 0;
       historyTable();
+      evidence.update();
       if (active < 0) {
         display = null;
         matches = [];
@@ -538,8 +555,8 @@
         );
         cmp.append(
           summary,
-          pair(tr("Before", "Awal"), b.total, max, "var(--warm)"),
-          pair(tr("Now", "Kini"), t.total, max, "var(--accent)"),
+          pair(tr("Before", "Awal"), b.total, max, "var(--accent)"),
+          pair(tr("Now", "Kini"), t.total, max, "var(--warm)"),
         );
         if (b.usage.calls || t.usage.calls)
           cmp.append(
@@ -832,7 +849,7 @@
         ms(r.start) + " → " + ms(r.start + r.duration),
         ms(r.duration),
       ].join(" · ");
-      n.setAttribute("aria-label", n.title);
+      n.setAttribute("aria-description", n.title);
       return n;
     }
     function waterfall() {
@@ -1157,7 +1174,7 @@
           rows,
         ),
       );
-      $("clear").disabled = !imports.length;
+      $("clear").disabled = !imports.length && !regression.length;
       sampleStats();
     }
     $("selectSamples").onclick = () => {
@@ -1178,6 +1195,7 @@
         )
       ) {
         imports = [];
+        regression = [];
         replaceRuns();
         defaults();
       }
@@ -1233,18 +1251,17 @@
     function errorMessage(e) {
       return e instanceof SyntaxError
         ? tr("Could not read JSON.", "JSON tidak bisa dibaca.")
-        : e instanceof TypeError
+        : e instanceof TypeError || e instanceof RangeError || e instanceof DOMException
           ? tr(
               "Check the trace fields and JSON structure.",
               "Periksa kolom rekaman dan struktur JSON.",
             )
           : e.message;
     }
-    async function loadFiles(files) {
-      if (!files.length) return;
+    async function importGroup(files) {
+      const items = [];
+      let bytesRead = 0;
       try {
-        const items = [];
-        let bytesRead = 0;
         for (const file of files) {
           bytesRead += file.size;
           need(
@@ -1252,7 +1269,13 @@
             "Open up to 64 MB at a time.",
             "Buka maksimal 64 MB sekaligus.",
           );
-          const text = await file.text();
+          let text;
+          try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+          } catch {
+            throw Error(tr("Choose readable UTF-8 files.", "Pilih berkas UTF-8 yang bisa dibaca."));
+          }
+          need(text.trim(), "A file is empty.", "Satu berkas kosong.");
           try {
             items.push(parseJSON(text));
           } catch (e) {
@@ -1260,7 +1283,16 @@
             for (const line of text.split(/\r?\n/)) if (line.trim()) items.push(parseJSON(line));
           }
         }
-        add(unpack(items));
+        return add(unpack(items));
+      } catch (e) {
+        // Browser parser errors may contain excerpts of private input.
+        throw Error(errorMessage(e));
+      }
+    }
+    async function loadFiles(files) {
+      if (!files.length) return;
+      try {
+        await importGroup(files);
         $("importNotice").textContent = tr(
           "Loaded locally. Check the selected runs before comparing.",
           "Dimuat secara lokal. Periksa urutan proses sebelum membandingkan.",
@@ -1370,9 +1402,59 @@
     } catch (e) {
       $("importNotice").textContent = errorMessage(e);
     }
+    function openRegression() {
+      if (!regression.length) {
+        regression = evidence
+          .regressionRuns()
+          .flat()
+          .map((trace) => summarize(normalize(trace)));
+        replaceRuns();
+      }
+      const half = regression.length / 2;
+      const mid = Math.floor(half / 2);
+      choose(runs.indexOf(regression[half + mid]), runs.indexOf(regression[mid]));
+      evidence.open(regression.slice(0, half), regression.slice(half));
+    }
+    const evidence = window.SpanPicEvidence({
+      $,
+      el,
+      button,
+      tr,
+      format,
+      usd,
+      median,
+      modelStep,
+      title,
+      masked,
+      importGroup,
+      getRuns: () => runs,
+      getPair: () => [runs[base], runs[active]],
+      isDemoRun: (run) => regression.includes(run) || (originals.includes(run) && run.raw.example),
+      showDemo: openRegression,
+      inspect(run, index) {
+        mode = "waterfall";
+        choose(runs.indexOf(run));
+        reveal(index);
+        $("backToGroups").hidden = false;
+        $("selected").focus({ preventScroll: true });
+        $("detail").scrollIntoView({ block: "start" });
+      },
+    });
     replaceRuns();
     defaults();
     window.SpanPicViewer = {
+      openRegression,
+      regressionStats: () => {
+        const [before, after] = evidence
+          .regressionRuns()
+          .map((group) => group.map((trace) => summarize(trace).total));
+        return {
+          before,
+          after,
+          beforeMedian: median(before.slice().sort(asc)),
+          afterMedian: median(after.slice().sort(asc)),
+        };
+      },
       openBuilder: () => $("play").click(),
       openFiles: () => $("file").click(),
       compare: (before, current) => {
@@ -1381,6 +1463,7 @@
         $("report").scrollIntoView();
       },
     };
+    window.dispatchEvent(new Event("spanpicready"));
     let paused = false,
       revision = null;
     function liveButton() {
@@ -1458,6 +1541,7 @@
     }
     window.addEventListener("languagechange", () => {
       $("storageNote").textContent = $("importNotice").textContent = $("formNote").textContent = "";
+      $("groupStatus").textContent = "";
       translateEditor();
       liveButton();
       if (paused) $("liveState").textContent = tr("Paused", "Dijeda");

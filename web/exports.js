@@ -67,6 +67,14 @@ window.SpanPicExports = (() => {
       for (const key of textFields) {
         if (!r[key]) continue;
         if (!hide) row[key] = r[key];
+        // Keep the standard model marker so a later import can still detect
+        // missing usage even if the original step had no model name.
+        else if (
+          key === "kind" &&
+          !omit &&
+          r.kind.trim().toLowerCase() === "llm"
+        )
+          row.kind = "llm";
         else if (key === "service" || key === "model") {
           const names = aliases[key];
           if (!names.has(r[key]))
@@ -1098,6 +1106,24 @@ window.SpanPicExports = (() => {
       const summary = stats(run),
         baseline = before ? stats(before) : null;
       const analysis = diagnose(state.current, run, summary);
+      if (
+        !omit &&
+        [run, before].some((trace) =>
+          trace?.spans.some(
+            (r) =>
+              !r.usage &&
+              (r.model ||
+                r.ttft_ms !== undefined ||
+                r.kind?.trim().toLowerCase() === "llm"),
+          ),
+        )
+      )
+        analysis.findings.push(
+          tr(
+            "At least one model step has no recorded usage. Token and cost subtotals may be incomplete.",
+            "Ada langkah model tanpa catatan pemakaian. Subtotal token dan biaya mungkin belum lengkap.",
+          ),
+        );
       if (state.current.warnings?.length || state.baseline?.warnings?.length)
         analysis.findings.push(
           tr(
@@ -1125,8 +1151,8 @@ window.SpanPicExports = (() => {
     byId("sp-privacy").textContent =
       (hide
         ? tr(
-            "Names are replaced. Source paths, language, custom cache labels and step kinds are removed. Timing and structure can still identify a run.",
-            "Nama disamarkan. Lokasi kode, bahasa, label cache khusus, dan jenis langkah dihapus. Durasi dan struktur masih bisa mengungkap identitas proses.",
+            "Names are replaced. Paths, language and custom labels are removed. Exports with usage keep the standard llm marker. Timing and structure can still identify a run.",
+            "Nama disamarkan. Lokasi kode, bahasa, dan label khusus dihapus. Ekspor dengan data pemakaian tetap memuat penanda llm. Durasi dan struktur masih bisa mengungkap identitas proses.",
           )
         : tr(
             "Exports and the AI brief may include original labels, model names and source paths. Check them before sharing.",

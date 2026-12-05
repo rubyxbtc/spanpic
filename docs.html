@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SpanPic · Guide</title>
     <meta
+      name="description"
+      content="Compare two sets of request traces, inspect overlapping operations and share measurements. Includes Python, Node.js and OpenTelemetry examples."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta property="og:title" content="Trace a slowdown with SpanPic" />
+    <meta
+      property="og:description"
+      content="Follow ten sample requests from a change in median time to the individual calls."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
       property="og:image"
       content="https://rubyxbtc.github.io/spanpic/cover.jpg"
     />
@@ -12,19 +27,19 @@
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #fff;
-        --ink: #1c2b32;
-        --soft: #f2f6f6;
-        --line: #d9e2e3;
-        --link: #046d65;
+        --bg: #f6f8f6;
+        --ink: #142c2d;
+        --soft: #eaf1ed;
+        --line: #cbd8d3;
+        --link: #086553;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #11191f;
-          --ink: #edf5f5;
-          --soft: #19262c;
-          --line: #334449;
-          --link: #80e3d0;
+          --bg: #101b1c;
+          --ink: #f0f7f4;
+          --soft: #213435;
+          --line: #38504d;
+          --link: #7bdfbf;
         }
       }
       * {
@@ -146,11 +161,143 @@
           gap: 5px;
         }
       }
+
+      :focus-visible {
+        outline: 3px solid var(--link);
+        outline-offset: 4px;
+      }
+      .skip {
+        position: absolute;
+        top: -9rem;
+        background: var(--bg);
+        padding: 12px;
+      }
+      .skip:focus {
+        top: 12px;
+      }
+      header {
+        flex-wrap: wrap;
+      }
+      nav {
+        max-height: calc(100vh - 40px);
+        overflow: auto;
+        padding: 5px;
+      }
+      nav a {
+        padding: 7px 3px;
+        line-height: 1.35;
+      }
+      nav a:hover,
+      nav a:focus-visible {
+        text-decoration: underline;
+      }
+      nav a[aria-current] {
+        font-weight: 700;
+        border-left: 3px solid;
+        padding-left: 9px;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        letter-spacing: -0.046em;
+        line-height: 1.08;
+        max-width: 19ch;
+      }
+      h2 {
+        font-size: 1.65rem;
+        margin: 1.4rem 0 0.8rem;
+      }
+      h3 {
+        margin: 1.6rem 0 0.4rem;
+      }
+      article {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      article p {
+        max-width: 70ch;
+        margin: 0.7rem 0 1rem;
+      }
+      article li {
+        padding-left: 0.3em;
+        margin: 0.9em 0;
+      }
+      ol {
+        padding-left: 1.4rem;
+      }
+      pre {
+        border: 1px solid var(--line);
+        tab-size: 2;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .try {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--bg);
+        padding: 0.65rem 1rem;
+        border-radius: 7px;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      .guideTitle {
+        font:
+          600 0.85rem ui-monospace,
+          monospace;
+        color: var(--link);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+      }
+      @media (max-width: 730px) {
+        main {
+          display: flex;
+          flex-direction: column;
+          margin-top: 18px;
+          gap: 14px;
+        }
+        nav {
+          columns: auto;
+          width: 100%;
+          min-width: 0;
+          max-height: none;
+          margin: 0;
+          display: flex;
+          gap: 8px;
+          overflow-x: auto;
+          white-space: nowrap;
+          scrollbar-width: thin;
+        }
+        nav a {
+          padding: 10px 8px;
+          border-bottom: 1px solid var(--line);
+        }
+        nav a[aria-current] {
+          border-left: none;
+          border-bottom: 2px solid;
+        }
+        header {
+          padding: 12px 0;
+        }
+      }
+      @media print {
+        nav,
+        header,
+        .skip {
+          display: none;
+        }
+        main {
+          display: block;
+        }
+      }
     </style>
   </head>
   <body>
+    <a class="skip" href="#guide"
+      ><span lang="en-US">Skip to guide</span
+      ><span lang="id">Langsung ke panduan</span></a
+    >
     <header>
-      <a id="home" href="./"
+      <a id="home" href="index.html"
         ><img src="logo.svg" width="32" height="32" alt="" />SpanPic</a
       ><a href="https://github.com/rubyxbtc/spanpic">GitHub</a
       ><select aria-label="Language / Bahasa">
@@ -159,45 +306,173 @@
       </select>
     </header>
     <main>
-      <nav>
+      <nav aria-label="Guide / Panduan">
+        <a href="#evidence"
+          ><span lang="en-US">Trace a slowdown</span
+          ><span lang="id">Telusuri perlambatan</span></a
+        >
         <a href="#tools"
           ><span lang="en-US">Choose a tool</span
           ><span lang="id">Pilih alat</span></a
         >
         <a href="#install"
-          >1. <span lang="en-US">Start here</span
-          ><span lang="id">Mulai di sini</span></a
+          ><span lang="en-US">Install locally</span
+          ><span lang="id">Instal di komputer</span></a
         ><a href="#record"
-          >2. <span lang="en-US">Record a request</span
+          ><span lang="en-US">Record a request</span
           ><span lang="id">Rekam satu request</span></a
         ><a href="#languages"
-          >3. <span lang="en-US">Other languages</span
+          ><span lang="en-US">Other languages</span
           ><span lang="id">Bahasa lainnya</span></a
         ><a href="#live"
-          >4. <span lang="en-US">OpenTelemetry and live runs</span
+          ><span lang="en-US">OpenTelemetry and live runs</span
           ><span lang="id">OpenTelemetry dan pemantauan lokal</span></a
         ><a href="#compare"
-          >5. <span lang="en-US">Read a comparison</span
+          ><span lang="en-US">Read a comparison</span
           ><span lang="id">Baca perbandingan</span></a
         ><a href="#models"
-          >6. <span lang="en-US">Tokens and cost</span
+          ><span lang="en-US">Tokens and cost</span
           ><span lang="id">Token dan biaya</span></a
         ><a href="#agents"
-          >7. <span lang="en-US">Coding assistants and VS Code</span
+          ><span lang="en-US">Coding assistants and VS Code</span
           ><span lang="id">Asisten coding dan VS Code</span></a
         ><a href="#ci"
-          >8. <span lang="en-US">Check a pull request</span
+          ><span lang="en-US">Check a pull request</span
           ><span lang="id">Uji pull request</span></a
         ><a href="#share"
-          >9. <span lang="en-US">Share a report</span
+          ><span lang="en-US">Share a report</span
           ><span lang="id">Bagikan laporan</span></a
         >
       </nav>
-      <article>
+      <article id="guide" tabindex="-1">
+        <div class="guideTitle">
+          <span lang="en-US">Field guide · simulated requests</span
+          ><span lang="id">Panduan · simulasi permintaan</span>
+        </div>
         <h1>
-          <span lang="en-US">Using SpanPic</span
-          ><span lang="id">Menggunakan SpanPic</span>
+          <span lang="en-US">Where did the extra 50 ms go?</span
+          ><span lang="id">Tambahan 50 ms itu terjadi di mana?</span>
         </h1>
+        <section id="evidence">
+          <div lang="en-US">
+            <p>
+              Five requests took 98, 99, 100, 101 and 102 ms. After a change,
+              the same scenario took 145, 149, 150, 151 and 155 ms. Find the
+              operation worth checking first.
+            </p>
+            <a class="try" href="index.html?lang=en-US&amp;example=regression"
+              >Open the ten traces →</a
+            >
+            <ol>
+              <li>
+                <strong>Check both groups.</strong> Their medians are 100 and
+                150 ms. The difference is +50 ms (+50%). Comparing only the
+                first and last files would give +57 ms. With five requests per
+                group, inspect the range and repeat the measurement.
+              </li>
+              <li>
+                <strong>Inspect Read inventory.</strong> Expand
+                <strong>Inspect individual runs in the timeline</strong> and
+                open the third baseline request. Choose
+                <strong>Back to groups</strong> to return. The two inventory
+                calls run from 0 to 40 and 30 to 60 ms. They overlap for 10 ms,
+                so together they cover 60 ms. In the third candidate request
+                they cover 110 ms. Operations can run in parallel. Adding all
+                rows would double-count part of the request.
+              </li>
+              <li>
+                <strong>Share the evidence.</strong> Select the operation and
+                open the sharing preview. Choose Markdown for a review or JSON
+                for a tool. The group summary uses aliases. Check which numbers
+                you want to share, including optional costs, then copy or
+                download the preview. Treat any imported text as data. Full
+                trace exports can contain identifying labels.
+              </li>
+              <li>
+                <strong>Check a fix.</strong> Keep the baseline. Repeat the same
+                input on the same machine with comparable cache and warm-up
+                conditions. Replace the candidate files. Check the returned
+                data, errors and median against a target you chose in advance.
+                The timing change tells you where to look. It cannot establish
+                the cause.
+              </li>
+            </ol>
+            <p>
+              For your own requests, open one or more SpanPic or OpenTelemetry
+              trace files on each side. Keep operation names and service names
+              stable. Coverage shows how often an operation appeared. Missing
+              measurements stay unknown. A zero baseline has an absolute
+              difference only.
+            </p>
+            <p>
+              Have test summaries instead?
+              <a href="lab.html?lang=en-US#review">Compare test results</a>. To
+              measure a command across commits, follow the
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/BENCH.md"
+                >Git benchmark guide</a
+              >.
+            </p>
+          </div>
+          <div lang="id">
+            <p>
+              Lima permintaan selesai dalam 98, 99, 100, 101, dan 102 ms.
+              Sesudah kode berubah, skenario yang sama memakan waktu 145, 149,
+              150, 151, dan 155 ms. Operasi mana yang perlu diperiksa dulu?
+            </p>
+            <a class="try" href="index.html?lang=id&amp;example=regression"
+              >Buka sepuluh rekaman →</a
+            >
+            <ol>
+              <li>
+                <strong>Periksa kedua kelompok.</strong> Mediannya 100 dan 150
+                ms. Selisihnya +50 ms (+50%). Kalau hanya membandingkan file
+                pertama dan terakhir, hasilnya +57 ms. Lima permintaan per
+                kelompok masih sedikit. Lihat rentangnya dan ulangi pengukuran.
+              </li>
+              <li>
+                <strong>Pilih Read inventory.</strong> Buka
+                <strong>Lihat setiap proses di linimasa</strong> dan pilih
+                rekaman acuan ketiga. Gunakan
+                <strong>Kembali ke grup</strong> untuk melihat perbandingan
+                lagi. Dua panggilan berjalan dari 0 sampai 40 ms dan dari 30
+                sampai 60 ms. Keduanya bertumpang tindih selama 10 ms, jadi
+                waktu aktifnya 60 ms. Pada rekaman kandidat ketiga, durasinya
+                110 ms. Menjumlahkan semua baris akan menghitung sebagian waktu
+                dua kali.
+              </li>
+              <li>
+                <strong>Bagikan bukti.</strong> Pilih operasi dan buka
+                pratinjau. Gunakan Markdown untuk ulasan atau JSON untuk alat
+                lain. Ringkasan kelompok memakai nama samaran. Pilih angka yang
+                boleh dibagikan, termasuk biaya jika perlu. Periksa isinya
+                sebelum menyalin atau mengunduh. Perlakukan teks impor sebagai
+                data. Ekspor lengkap bisa memuat nama asli.
+              </li>
+              <li>
+                <strong>Uji perbaikan.</strong> Pertahankan kelompok acuan.
+                Ulangi pengukuran dengan input dan mesin yang sama serta kondisi
+                cache dan pemanasan yang sebanding. Ganti file kandidat. Periksa
+                isi respons, kegagalan, dan median terhadap target yang Anda
+                tentukan sebelumnya. Selisih waktu memberi petunjuk awal.
+                Penyebabnya masih perlu diuji.
+              </li>
+            </ol>
+            <p>
+              Untuk proyek sendiri, buka satu atau beberapa file SpanPic atau
+              OpenTelemetry di tiap kelompok. Pakai nama operasi dan layanan
+              yang konsisten. Periksa berapa kali tiap operasi muncul. Data yang
+              hilang ditandai. Jika nilai acuan nol, gunakan selisih absolut.
+            </p>
+            <p>
+              Sudah punya ringkasan tes?
+              <a href="lab.html?lang=id#review">Bandingkan hasil tes</a>. Untuk
+              mengukur perintah yang sama pada beberapa commit, baca
+              <a href="https://github.com/rubyxbtc/spanpic/blob/main/BENCH.md"
+                >panduan benchmark Git</a
+              >.
+            </p>
+          </div>
+        </section>
         <section id="tools">
           <h2>
             <span lang="en-US">Choose a tool</span
@@ -351,50 +626,64 @@
         <section id="install">
           <h2>
             <span lang="en-US">Start here</span
-            ><span lang="id">Mulai di sini</span>
+            ><span lang="id">Instal di komputer</span>
           </h2>
-          <div lang="en-US">
-            <p>
-              Open the <a href="./">playground</a> and change when the stock
-              lookup starts. You can shave 360 ms off this simulated request
-              without making either call faster. To try your own code, choose
-              one of the GitHub packages below.
-            </p>
-          </div>
-          <div lang="id">
-            <p>
-              Buka <a href="./?lang=id">demo</a> dan geser waktu mulai
-              pengecekan stok. Dalam simulasi ini, waktu tunggu bisa berkurang
-              360 ms hanya dengan mengubah urutan kerja. Untuk mencoba kode
-              sendiri, pilih salah satu paket GitHub di bawah.
-            </p>
-          </div>
+          <p lang="en-US">
+            This guide follows the 0.5 source. The 0.4 release lacks group
+            comparison. Check
+            <a href="https://github.com/rubyxbtc/spanpic/releases">Releases</a>
+            for available packages. To use this version, download the repository
+            ZIP from the branch or tag containing this guide and extract it.
+            Open <code>index.html</code> for the offline viewer.
+          </p>
+          <p lang="id">
+            Panduan ini mengikuti kode sumber 0.5. Rilis 0.4 belum memiliki
+            fitur perbandingan grup. Lihat paket yang sudah terbit di
+            <a href="https://github.com/rubyxbtc/spanpic/releases"
+              >halaman rilis</a
+            >. Untuk mencoba versi ini, unduh ZIP dari cabang atau tag yang
+            memuat panduan ini. Ekstrak berkasnya dan buka
+            <code>index.html</code>
+            untuk memakai penampil tanpa internet.
+          </p>
+          <p lang="en-US">
+            To record requests, start in the extracted repository. Choose a
+            runtime below. Use a fresh virtual environment for Python. The Node
+            commands create a separate example directory.
+          </p>
+          <p lang="id">
+            Untuk merekam permintaan, mulai dari folder utama hasil ekstraksi.
+            Pilih Python atau Node di bawah. Gunakan lingkungan virtual baru
+            untuk Python. Perintah Node akan membuat folder contoh terpisah.
+          </p>
           <h3>Python 3.10+</h3>
-          <pre><code>python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl
-python -m spanpic doctor
-python -m spanpic demo</code></pre>
+          <pre><code>python -m pip install .
+python -I -m spanpic doctor
+python -I -m spanpic demo</code></pre>
           <h3>Node.js 18.17+ · JavaScript / TypeScript</h3>
-          <pre><code>npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz
+          <pre><code>mkdir node-example
+cd node-example
+npm install ../sdk/js
 npx spanpic doctor
 npx spanpic demo</code></pre>
-          <div lang="en-US">
-            <p>
-              Open <code>spanpic-demo.html</code> in a browser. The two CLIs
-              share a name. Use <code>python -m spanpic</code> for Python and
-              <code>npx spanpic</code> for Node. The commands below use the
-              Python CLI unless indicated.
-            </p>
-          </div>
-          <div lang="id">
-            <p>
-              Buka <code>spanpic-demo.html</code> di browser. Kedua CLI memakai
-              nama yang sama. Gunakan <code>python -m spanpic</code> untuk
-              Python dan <code>npx spanpic</code> untuk Node. Contoh berikut
-              memakai CLI Python kecuali jika disebutkan lain. Bantuan berbahasa
-              Indonesia tersedia lewat
-              <code>python -m spanpic --lang id --help</code>.
-            </p>
-          </div>
+          <p lang="en-US">
+            Open <code>spanpic-demo.html</code> in a browser. For the
+            ten-request example, choose
+            <strong>Compare groups → Try sample</strong>. The commands below use
+            the Python CLI unless marked <code>npx</code>. Run Node examples
+            inside <code>node-example</code>. Give each recording a new output
+            name.
+          </p>
+          <p lang="id">
+            Buka <code>spanpic-demo.html</code> di browser. Pilih bahasa
+            Indonesia, lalu
+            <strong>Bandingkan grup → Coba simulasi</strong> untuk melihat
+            sepuluh rekaman. Perintah berikut memakai CLI Python kecuali yang
+            diawali <code>npx</code>. Jalankan contoh Node di dalam
+            <code>node-example</code>. Pakai nama keluaran baru untuk setiap
+            rekaman. Bantuan CLI tersedia lewat
+            <code>python -m spanpic --lang id --help</code>.
+          </p>
         </section>
         <div id="http"></div>
         <section id="record">
@@ -416,6 +705,7 @@ npx spanpic demo</code></pre>
               yang ingin diukur. Simpan setelah semua tugas selesai.
             </p>
           </div>
+          <h3>Python · job.py</h3>
           <pre><code>from time import sleep
 from spanpic import Trace
 
@@ -453,42 +743,54 @@ run.save(&quot;node.json&quot;)
 run.save(&quot;node.html&quot;)</code></pre>
           <div lang="en-US">
             <p>
-              For a quick process measurement, wrap a trusted local command.
-              Normal process timing gives a coarse total. The optional Python
-              function profiler adds overhead. The Node wrapper also times
-              supported outbound HTTP calls up to response headers. Use explicit
-              spans for application details.
+              Save the example for your runtime as <code>job.py</code> or
+              <code>search.mjs</code>. Run a matching command below to measure
+              the process as well. Pick one Python command per recording or
+              change the output names inside <code>job.py</code> before running
+              it again. Normal process timing gives a coarse total. The optional
+              Python function profiler adds overhead. The Node wrapper also
+              times supported outbound HTTP calls up to response headers. Use
+              explicit spans for application details.
             </p>
           </div>
           <div lang="id">
             <p>
-              Untuk melihat durasi proses, jalankan perintah lokal yang Anda
-              percaya lewat pembungkus CLI. Secara default pengukuran proses
-              hanya memberi gambaran umum. Pelacakan fungsi Python menambah
-              beban. Pembungkus Node juga mengukur panggilan HTTP yang didukung
-              hingga header respons diterima. Tambahkan span untuk detail
-              aplikasi.
+              Simpan contoh yang sesuai dalam <code>job.py</code> atau
+              <code>search.mjs</code>. Pilih perintah di bawah untuk mengukur
+              durasi prosesnya juga. Pilih satu perintah Python per rekaman atau
+              ubah nama berkas keluaran di <code>job.py</code> sebelum
+              menjalankannya kembali. Secara default pengukuran proses hanya
+              memberi gambaran umum. Pelacakan fungsi Python menambah beban.
+              Pembungkus Node juga mengukur panggilan HTTP yang didukung hingga
+              header respons diterima. Tambahkan span untuk detail aplikasi.
             </p>
           </div>
-          <pre><code>spanpic run -o job.json -- python job.py
-spanpic run --python-functions -o functions.json -- python job.py
-npx spanpic run -o calls.json -- node search.mjs</code></pre>
+          <h3>Python</h3>
+          <pre><code>spanpic run -o job.json -- python job.py</code></pre>
+          <p lang="en-US">Alternatively, include Python function timings.</p>
+          <p lang="id">
+            Untuk menyertakan durasi fungsi Python, gunakan perintah berikut
+            sebagai gantinya.
+          </p>
+          <pre><code>spanpic run --python-functions -o functions.json -- python job.py</code></pre>
+          <h3>Node.js</h3>
+          <pre><code>npx spanpic run -o calls.json -- node search.mjs</code></pre>
           <p class="links">
             <a
-              href="https://github.com/rubyxbtc/spanpic/tree/main/example_async.py"
+              href="https://github.com/rubyxbtc/spanpic/blob/main/example_async.py"
               >asyncio</a
             >
             ·
             <a
-              href="https://github.com/rubyxbtc/spanpic/tree/main/example_fastapi.py"
+              href="https://github.com/rubyxbtc/spanpic/blob/main/example_fastapi.py"
               >FastAPI</a
             >
             ·
             <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk/js"
-              >Express and Next js</a
+              >Express and Next.js</a
             >
             ·
-            <a href="https://github.com/rubyxbtc/spanpic/tree/main/CLI.md"
+            <a href="https://github.com/rubyxbtc/spanpic/blob/main/CLI.md"
               >CLI</a
             >
           </p>
@@ -666,8 +968,10 @@ spanpic view before.json after.json -o runs.html</code></pre>
           </h2>
           <div lang="en-US">
             <p>
-              Try the <a href="./?example=ai">support assistant example</a>.
-              Both the model and cache state change, so the two runs alone
+              Try the
+              <a href="index.html?lang=en-US&amp;example=ai"
+                >support assistant example</a
+              >. Both the model and cache state change, so the two runs alone
               cannot isolate the effect of either. Record provider counts inside
               the model span. Call first_token() when the first content token
               arrives in a stream.
@@ -675,9 +979,10 @@ spanpic view before.json after.json -o runs.html</code></pre>
           </div>
           <div lang="id">
             <p>
-              Coba <a href="./?lang=id&example=ai">contoh asisten AI</a>. Model
-              dan kondisi cache sama-sama berubah. Dua rekaman saja belum cukup
-              untuk memisahkan pengaruh keduanya. Catat jumlah token dari
+              Coba
+              <a href="index.html?lang=id&amp;example=ai">contoh asisten AI</a>.
+              Model dan kondisi cache sama-sama berubah. Dua rekaman saja belum
+              cukup untuk memisahkan pengaruh keduanya. Catat jumlah token dari
               penyedia di dalam span model. Panggil first_token() ketika token
               konten pertama diterima.
             </p>
@@ -713,18 +1018,23 @@ run.save(&quot;answer.html&quot;)</code></pre>
           </h2>
           <div lang="en-US">
             <p>
-              Start with Copy for AI. Inspect the brief, hide names when needed,
-              then paste it into your coding assistant. It includes measured
-              evidence and questions to check. No model call is made by the
-              viewer. Re-run the same workload after any change.
+              For a group comparison, use <strong>Share evidence</strong>. For
+              an individual timeline, open <strong>Review the AI brief</strong>.
+              Under <strong>Share this run</strong>, hide names and omit token
+              counts and costs if needed. Check the updated text before choosing
+              <strong>Copy for AI</strong>. Your assistant may send the text to
+              its provider. Repeat the workload after any change.
             </p>
           </div>
           <div lang="id">
             <p>
-              Mulai dari Salin untuk AI. Baca ringkasannya, samarkan nama bila
-              perlu, lalu tempel ke asisten coding. Isinya meliputi hasil
-              pengukuran dan hal yang perlu diperiksa. Dashboard tidak memanggil
-              model. Uji kembali dengan beban yang sama setelah mengubah kode.
+              Untuk perbandingan grup, gunakan <strong>Bagikan bukti</strong>.
+              Untuk satu linimasa, buka
+              <strong>Tinjau ringkasan untuk AI</strong>. Di bagian
+              <strong>Bagikan hasil</strong>, samarkan nama dan hilangkan jumlah
+              token serta biaya bila perlu. Baca ulang teks sebelum memilih
+              <strong>Salin untuk AI</strong>. Asisten bisa meneruskan teks ke
+              penyedia model. Ulangi pengukuran setelah mengubah kode.
             </p>
           </div>
           <div lang="en-US">
@@ -732,7 +1042,9 @@ run.save(&quot;answer.html&quot;)</code></pre>
               For repeat use, the repository includes an Agent Skill and a
               read-only MCP stdio server. Point it at a dedicated folder of
               reviewed traces. Your client may send tool results to its model
-              provider. Follow the setup notes for your editor.
+              provider. With the Python package installed, configure your client
+              to run the following from the repository root. Replace the path
+              with your own.
             </p>
           </div>
           <div lang="id">
@@ -740,22 +1052,28 @@ run.save(&quot;answer.html&quot;)</code></pre>
               Untuk pemakaian rutin, tersedia Agent Skill dan server MCP stdio
               yang hanya membaca data. Arahkan ke folder khusus berisi rekaman
               yang sudah diperiksa. Klien Anda mungkin mengirim hasilnya ke
-              penyedia model. Ikuti panduan untuk editor yang dipakai.
+              penyedia model. Setelah memasang paket Python, atur klien agar
+              menjalankan perintah berikut dari folder utama repo. Sesuaikan
+              lokasi berkasnya.
             </p>
           </div>
-          <pre><code>python integrations/agent/server.py --root /path/to/traces</code></pre>
+          <pre><code>python -I integrations/agent/server.py --root /path/to/traces</code></pre>
           <div lang="en-US">
             <p>
-              For desktop VS Code, install the Python wheel and the VSIX from
-              GitHub Releases. Use Install from VSIX, then right-click a JSON
-              file to open or compare it. Reports open in the default browser.
+              For desktop VS Code, use a released VSIX or build one from the
+              repository. Set <code>spanpic.python</code> to the interpreter
+              with SpanPic installed. Use Install from VSIX, then right-click a
+              JSON file to open or compare it. Reports open in the default
+              browser.
             </p>
           </div>
           <div lang="id">
             <p>
-              Untuk VS Code desktop, pasang wheel Python dan VSIX dari GitHub
-              Releases. Gunakan Install from VSIX, lalu klik kanan file JSON
-              untuk membuka atau membandingkannya. Laporan terbuka di browser.
+              Untuk VS Code desktop, pakai VSIX dari rilis atau buat dari kode
+              sumber. Isi <code>spanpic.python</code> dengan lokasi interpreter
+              yang sudah terpasang SpanPic. Gunakan Install from VSIX, lalu klik
+              kanan file JSON untuk membuka atau membandingkannya. Laporan
+              terbuka di browser.
             </p>
           </div>
           <p class="links">
@@ -796,19 +1114,21 @@ run.save(&quot;answer.html&quot;)</code></pre>
           <div lang="en-US">
             <p>
               In GitHub Actions, add this step after generating your own files
-              on a runner with Python 3.10+. It writes a job summary. Keep
+              on a runner with Python 3.10+. This example pins the released
+              0.4.0 action for timing checks. It writes a job summary. Keep
               benchmark inputs comparable across commits.
             </p>
           </div>
           <div lang="id">
             <p>
               Di GitHub Actions, tambahkan langkah ini setelah membuat file
-              pengukuran di runner dengan Python 3.10+. Hasilnya muncul di
-              ringkasan job. Gunakan input benchmark yang sebanding pada tiap
-              commit.
+              pengukuran di runner dengan Python 3.10+. Contoh ini memakai
+              revisi tetap dari rilis 0.4.0 untuk memeriksa durasi. Hasilnya
+              muncul di ringkasan job. Gunakan input benchmark yang sebanding
+              pada tiap commit.
             </p>
           </div>
-          <pre><code>- uses: rubyxbtc/spanpic@v0.4.0
+          <pre><code>- uses: rubyxbtc/spanpic@f79f86aeb0296e32a2da45aaa04f49935f8507ba # v0.4.0
   with:
     before: baseline.json
     after: candidate.json
@@ -825,7 +1145,9 @@ run.save(&quot;answer.html&quot;)</code></pre>
               Choose a chart for a code review, a compact performance card for a
               post, or Markdown for exact timings. For PDF, choose Save as PDF
               in the print dialog. Check which rows are visible before exporting
-              images. Use JSON to reopen a run.
+              images. Use <strong>Save JSON</strong> under
+              <strong>Share this run</strong> to reopen a recording later. The
+              JSON from <strong>Share evidence</strong> contains a summary only.
             </p>
           </div>
           <div lang="id">
@@ -833,7 +1155,9 @@ run.save(&quot;answer.html&quot;)</code></pre>
               Pilih grafik untuk ulasan kode, kartu performa untuk postingan,
               atau Markdown untuk waktu yang rinci. Untuk PDF, pilih Simpan
               sebagai PDF di dialog cetak. Periksa baris yang terlihat sebelum
-              mengekspor gambar. Gunakan JSON agar rekaman bisa dibuka kembali.
+              mengekspor gambar. Pilih <strong>Simpan JSON</strong> di bagian
+              <strong>Bagikan hasil</strong> agar rekaman bisa dibuka kembali.
+              JSON dari <strong>Bagikan bukti</strong> hanya berisi ringkasan.
             </p>
           </div>
           <div lang="en-US">
@@ -875,15 +1199,45 @@ run.save(&quot;answer.html&quot;)</code></pre>
           lang === "id" ? "id" : "en-US";
         document.title =
           sel.value === "id" ? "SpanPic · Panduan" : "SpanPic · Guide";
-        document.getElementById("home").href = "./?lang=" + sel.value;
+        document.getElementById("home").href = "index.html?lang=" + sel.value;
+        document
+          .querySelectorAll(
+            "article a[href^='index.html'],article a[href^='lab.html']",
+          )
+          .forEach((link) => {
+            if (link.closest("[lang]") === document.documentElement) {
+              const target = new URL(link.href);
+              target.searchParams.set("lang", sel.value);
+              link.href = target.href;
+            }
+          });
       }
+      const sections = document.querySelectorAll("article section");
+      const links = document.querySelectorAll("nav a");
+      function markSection() {
+        let current = sections[0];
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top < innerHeight * 0.32)
+            current = section;
+        }
+        for (const link of links) {
+          if (link.hash === "#" + current.id)
+            link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      }
+      window.addEventListener("scroll", markSection, { passive: true });
       show(url.searchParams.get("lang") || saved);
+      markSection();
       sel.onchange = () => {
         show(sel.value);
+        markSection();
         const next = new URL(location.href);
         next.searchParams.set("lang", sel.value);
         try {
           localStorage.setItem("spanpic.language", sel.value);
+        } catch {}
+        try {
           history.replaceState(null, "", next);
         } catch {}
       };

@@ -17,7 +17,7 @@ Open `spanpic-demo.html`. The two sample requests have simulated timings. For a 
 
 The executable is named `spanpic` in both the Python and Node packages. Use `npx spanpic` after the local installation to select the Node CLI. Its `view` and `compare` commands read SpanPic v1 JSON from any SDK.
 
-To distribute a single file, run `npm pack` in `sdk/js` and install the resulting tarball with `npm install ./spanpic-0.4.0.tgz`.
+To distribute a single file, run `npm pack` in `sdk/js` and install the resulting tarball with `npm install ./spanpic-0.5.0.tgz`.
 
 ## Trace an existing Node script
 

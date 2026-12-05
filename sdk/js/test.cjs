@@ -41,8 +41,7 @@ test("ES and CommonJS callers share the same scope across Promise.all branches",
     rows.slice(0, 3).map((r) => r.parent),
     [null, 0, 0],
   );
-  for (const row of rows.slice(3))
-    assert.equal(rows[row.parent].name, "branch " + row.name.at(-1));
+  for (const row of rows.slice(3)) assert.equal(rows[row.parent].name, "branch " + row.name.at(-1));
   assert.ok(rows.every((r) => r.service === "api"));
   assert.throws(currentTrace);
 });
@@ -178,6 +177,51 @@ test("CLI generates reports and declines malformed input without replacing an ex
   fs.writeFileSync(file, JSON.stringify(bad));
   assert.equal(cli(cwd, "view", file, "--force").status, 1);
   assert.equal(fs.readFileSync(path.join(cwd, "report.html"), "utf8"), previous);
+});
+
+test("forced writes preserve other names for an existing file", (t) => {
+  const cwd = directory(t);
+  const trace = new Trace("New measurement");
+  trace.span("Fetch", () => 0);
+  const original = path.join(cwd, "original.json");
+  const output = path.join(cwd, "report.json");
+  fs.writeFileSync(original, "previous measurement");
+  fs.linkSync(original, output);
+  trace.save(output, { force: true });
+  assert.equal(fs.readFileSync(original, "utf8"), "previous measurement");
+  assert.equal(JSON.parse(fs.readFileSync(output, "utf8")).title, "New measurement");
+  if (process.platform !== "win32") assert.equal(fs.statSync(output).mode & 0o077, 0);
+});
+
+test("import keeps portable measurements and leaves unrelated fields and parser excerpts private", (t) => {
+  const cwd = directory(t);
+  const trace = new Trace("Request");
+  trace.span("Answer", () => trace.usage(12, 3), { model: "example-model" });
+  const run = trace.snapshot();
+  const marker = "synthetic-private-value";
+  run.headers = { authorization: marker };
+  run.warnings = ["Check clocks"];
+  run.spans[0].response = { body: marker };
+  run.spans[0].usage.extra = [{ value: marker }];
+  const file = path.join(cwd, "input.json");
+  fs.writeFileSync(file, JSON.stringify(run));
+  const result = cli(cwd, "compare", file, file);
+  assert.equal(result.status, 0, result.stderr);
+  const html = fs.readFileSync(path.join(cwd, "comparison.html"), "utf8");
+  assert.ok(!html.includes(marker));
+  assert.ok(html.includes("example-model") && html.includes("Check clocks"));
+  fs.truncateSync(file, 64_000_001);
+  const oversized = cli(cwd, "view", file);
+  assert.equal(oversized.status, 1);
+  assert.match(oversized.stderr, /64 MB/);
+  for (const invalid of [marker, Buffer.from([0xff])]) {
+    fs.writeFileSync(file, invalid);
+    const bad = cli(cwd, "view", file);
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /valid UTF-8 JSON/);
+    assert.ok(!(bad.stdout + bad.stderr).includes(marker));
+    assert.ok(!fs.existsSync(path.join(cwd, "report.html")));
+  }
 });
 
 test("run traces local fetch and HTTP headers without copying request data or masking exit status", (t) => {

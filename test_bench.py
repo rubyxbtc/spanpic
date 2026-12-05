@@ -31,6 +31,20 @@ def fixture():
 
 
 class Reports(unittest.TestCase):
+    def test_decimal_budget_and_zero_baseline(self):
+        data = fixture()
+        for item, ms in zip(data["series"], (0.3, 0.33, 0.3301)):
+            item["samples"] = [run(ms)]
+        rows = bench.summarize(data)
+        self.assertEqual([r["over_budget"] for r in rows], [False, False, True])
+        data["series"][0]["samples"] = [run(0)]
+        rows = bench.summarize(data)
+        self.assertFalse(rows[0]["over_budget"])
+        self.assertTrue(rows[1]["over_budget"])
+        self.assertIsNone(rows[1]["change_percent"])
+        data["series"][0]["samples"] = [run(5e-324)]
+        self.assertIsNone(bench.summarize(data)[1]["change_percent"])
+
     def test_threshold_and_exports(self):
         data = fixture()
         rows = bench.summarize(data)
@@ -68,6 +82,9 @@ class Reports(unittest.TestCase):
         data["series"][0]["samples"] = [run(float("nan"))]
         with self.assertRaises(ValueError):
             bench.render(data, ".html", False)
+        data["series"][0]["samples"] = [run(10**350)]
+        with self.assertRaises(ValueError):
+            bench.summarize(data)
         data = fixture()
         data["series"][0]["commit"] = "<script>alert(1)</script>"
         with self.assertRaises(ValueError):

@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import webbrowser
+from collections.abc import Callable
 from pathlib import Path
 
 import spanpic
@@ -72,12 +73,7 @@ def save_preferences(path, lang, remember, paths):
         "remember": remember,
         "paths": paths[:10] if remember else [],
     }
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
-        out.write(json.dumps(payload).encode())
-    try:
-        os.replace(out.name, path)
-    finally:
-        Path(out.name).unlink(missing_ok=True)
+    spanpic._save_text(path, json.dumps(payload), replace=True)
 
 
 def trace_page(paths):
@@ -112,7 +108,10 @@ class Desktop:
         self.folder = tk.StringVar(value=str(folder.resolve()) if folder else "")
         self.result = None
         self.pending = False
-        self.completed = queue.Queue()
+        self.completed: queue.Queue[tuple[Callable, object, Exception | None]] = (
+            queue.Queue()
+        )
+        self.frame: ttk.Frame | None = None
         self.status = tk.StringVar()
         self.detail = tk.StringVar()
         root.title(f"SpanPic   /   {spanpic.__version__}")
@@ -173,7 +172,7 @@ class Desktop:
 
     def draw(self):
         t, tr = self.ttk, self.tr
-        if hasattr(self, "frame"):
+        if self.frame is not None:
             self.frame.destroy()
         f = self.frame = t.Frame(self.root, padding=(22, 18))
         f.grid(sticky="nsew")
@@ -303,7 +302,7 @@ class Desktop:
     def persist(self):
         try:
             save_preferences(self.config, self.lang, self.remember.get(), self.recent)
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             self.error(exc)
 
     def history_changed(self):
@@ -501,8 +500,8 @@ class Desktop:
             )
             return
         try:
-            path.write_text(html, encoding="utf-8")
-        except OSError as exc:
+            spanpic._save_text(path, html, replace=True)
+        except (OSError, ValueError) as exc:
             self.error(exc)
             return
         self.status.set(self.tr("Saved ", "Tersimpan di ") + str(path))
@@ -624,9 +623,13 @@ def smoke_test(root):
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "example.py").write_text("print(42)\n", encoding="utf-8")
-        window = Desktop(root, path / "prefs.json", "id", path)
-        failures = []
-        window.error = failures.append
+        failures: list[Exception | str] = []
+
+        class SmokeDesktop(Desktop):
+            def error(self, exc):
+                failures.append(exc)
+
+        window = SmokeDesktop(root, path / "prefs.json", "id", path)
         window.analyze()
         deadline = time.monotonic() + 20
         while window.pending and time.monotonic() < deadline:

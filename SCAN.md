@@ -4,7 +4,7 @@
 
 ## Start with a folder
 
-Install the Python package from [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases/latest). From a checkout you can also run `python -m spanpic` in place of `spanpic`.
+This guide follows the 0.5 source. Install it with `python -m pip install .` from this repository in a Python 3.10+ virtual environment. For packaged versions check [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases/latest). Use `python -m spanpic` in place of `spanpic` if both the Python and Node CLIs are installed.
 
 Suppose an assistant just rewrote a slow endpoint. First look for things worth checking. A network call inside a loop is a useful lead. Sometimes the next call needs the previous result. Check that dependency before introducing concurrency.
 
@@ -14,7 +14,7 @@ spanpic report scan.json -o review.html
 spanpic report scan.json --format ai --mask
 ```
 
-Open the HTML offline. The last command prints a short handoff for your editor. Review it before pasting. To keep the file and line references, omit `--mask` after checking that the names are safe to share. The scan does not import your code, install dependencies or run tests.
+Open the HTML offline. The last command prints a short handoff for your editor. Review it before pasting. To keep the original file names, omit `--mask` after checking that the names are safe to share. The scan does not import your code, install dependencies or run tests.
 
 ### What the scanner can see
 
@@ -42,9 +42,13 @@ The command runs directly with your user permissions, environment and network ac
 
 Each sample includes process startup, execution, output parsing and shutdown. CPU time is available on systems with wait4. Peak resident memory is recorded on Linux and macOS where available. OS accounting may include child processes. Peak RSS is a high-water mark for an individual process. Both metrics can be unavailable on Windows. Compare the same platform and use enough repetitions. With fewer than 20 samples, nearest-rank p95 is the slowest sample.
 
-SpanPic recognizes common unittest, pytest, Node, Jest, Cargo and dotnet summaries. Totals accumulate across repetitions. Localized, partial, mixed or unusual logs can give incomplete counts. Missing values stay blank or null. A zero exit from a command with no recognized test summary says only that the command exited successfully. The command, source text and raw console output stay out of the report. A hash identifies matching argument lists. Never put secrets in arguments. The hash can be guessed for predictable values.
+SpanPic recognizes common unittest, pytest, Node, Jest, Cargo and dotnet summaries. Totals accumulate across repetitions. Localized, partial, mixed or unusual logs can give incomplete counts. A dash or null marks missing data. A zero exit from a command with no recognized test summary says only that the command exited successfully. The command, source text and raw console output stay out of the report. A hash identifies matching argument lists. Never put secrets in arguments. The hash can be guessed for predictable values.
 
 `test` returns 1 if a run exits nonzero or a recognized summary reports failures. `verify` returns 1 for failed candidates. With a timing budget, it also fails on a broken baseline or excessive median slowdown. A change in command, peak memory or recognized pass count can produce a warning. Review those separately. Exit 2 means invalid input or configuration.
+
+In the 0.5 source, the median change in milliseconds is the candidate minus the baseline. With a zero baseline, the percentage is undefined and any positive median exceeds a percentage budget. When individual samples are present, their counts and measurements must agree with the supplied totals. A report with `ok: true` and failed tests is rejected.
+
+For a visual check, open [Compare test reports](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#review) or open `lab.html` from this checkout and select **Verify changes**. Load the original `before.json` and `after.json` locally. Check failures, run counts and the Markdown preview before copying. This comparison accepts `spanpic test` reports. Use [Compare groups](https://rubyxbtc.github.io/spanpic/?lang=en-US&example=regression) for request traces.
 
 You can also compare two scans. New findings are matched by rule, path and line. A newly reported high-severity finding fails that check. Moving a function can change the match. Always run tests as well.
 
@@ -57,7 +61,7 @@ spanpic scan . --save
 spanpic history
 ```
 
-Git commands require a trusted checkout. The diff counts added and removed lines in tracked files. Untracked files are excluded, binary counts are unknown, and renames appear as removal plus addition. A measurement records HEAD and changes to tracked files when available. A dirty checkout cannot be reconstructed from the commit alone.
+Git commands require a trusted clone with Git history. Skip them when using a source ZIP. The second example needs the parent commit, which can be missing in a shallow clone. The diff counts added and removed lines in tracked files. Untracked files are excluded, binary counts are unknown, and renames appear as removal plus addition. A measurement records HEAD and changes to tracked files when available. A dirty checkout cannot be reconstructed from the commit alone.
 
 Only `--save` keeps a second copy under `.spanpic/history/`. Add this directory to your ignore rules. History reads up to 200 recent snapshots in filename order. Its optional warning compares consecutive successful measurements with matching argument hashes. A masked snapshot omits the hash. A slowdown between two recorded commits is a starting point. Use [bench](BENCH.md) to measure the intervening revisions.
 
@@ -83,7 +87,7 @@ The JSON format is `spanpic-project/1`. It is separate from timeline traces. Use
 
 ## Mulai dari folder proyek
 
-Pasang paket Python dari [rilis GitHub](https://github.com/rubyxbtc/spanpic/releases/latest). Dari folder sumber, perintah `spanpic` bisa diganti dengan `python -m spanpic`. Pilih bahasa sebelum nama perintah.
+Panduan ini mengikuti kode sumber 0.5. Dari folder utama repo, jalankan `python -m pip install .` di lingkungan virtual Python 3.10 atau lebih baru. Untuk paket yang sudah terbit, lihat [rilis GitHub](https://github.com/rubyxbtc/spanpic/releases/latest). Jika CLI Python dan Node sama-sama terpasang, ganti perintah `spanpic` dengan `python -m spanpic`. Pilih bahasa sebelum nama perintah.
 
 ```sh
 spanpic --lang id scan . -o awal.json
@@ -101,7 +105,7 @@ Gunakan folder lokal yang tidak sedang berubah. Pemindaian melewati entri tersem
 
 ### Uji perubahan
 
-Ganti perintah setelah `--` dengan tes proyek Anda. Contoh berikut bisa dijalankan di repo SpanPic.
+Ganti perintah setelah `--` dengan tes proyek Anda. Contoh berikut bisa dijalankan di repo SpanPic. Lewati baris `git-diff` jika memakai ZIP tanpa riwayat Git.
 
 ```sh
 spanpic --lang id test --repeat 3 --save -o sebelum.json -- python -m unittest test_scan
@@ -114,9 +118,13 @@ spanpic --lang id git-diff HEAD
 
 Jalankan hanya perintah dan proyek yang dipercaya. Proses mendapat izin akun, variabel lingkungan dan akses jaringan Anda. Hindari kredensial dan layanan produksi. Pilih tugas yang berhenti sendiri karena tidak ada batas waktu otomatis. Jalankan langsung di terminal jika perlu melihat log lengkap.
 
-Durasi mencakup waktu mulai dan berhentinya proses. CPU dan puncak memori bergantung pada sistem operasi. Jumlah tes dijumlahkan dari ringkasan yang dikenali pada seluruh pengulangan. Periksa log asli jika formatnya berbeda. Kolom kosong berarti data tidak tersedia. Untuk kurang dari 20 sampel, p95 sama dengan durasi terlama.
+Durasi mencakup waktu mulai dan berhentinya proses. CPU dan puncak memori bergantung pada sistem operasi. Jumlah tes dijumlahkan dari ringkasan yang dikenali pada seluruh pengulangan. Periksa log asli jika formatnya berbeda. Tanda pisah atau nilai null berarti data tidak tersedia. Untuk kurang dari 20 sampel, p95 sama dengan durasi terlama.
 
 Perbandingan gagal jika versi baru gagal dijalankan. Dengan batas waktu relatif, acuan yang gagal atau kenaikan median melebihi batas juga menggagalkan pemeriksaan. Contoh di atas mengizinkan kenaikan 10%. Kode keluar 0 berarti pemeriksaan lulus, 1 berarti gagal dan 2 berarti input atau konfigurasi bermasalah. Jika membandingkan dua hasil pemindaian, temuan baru berprioritas tinggi membuat pemeriksaan gagal. Pencocokan memakai aturan, lokasi dan baris sehingga perpindahan kode bisa mengubah hasil.
+
+Pada kode sumber 0.5, selisih dalam milidetik adalah median kandidat dikurangi median acuan. Jika median acuan nol, persentasenya tidak bisa dihitung. Dalam kondisi ini, median positif akan melewati batas persentase yang ditentukan. Jika laporan menyertakan sampel, jumlah dan pengukurannya harus sesuai dengan ringkasan. Laporan dengan `ok: true` yang memuat tes gagal akan ditolak.
+
+Untuk memeriksa hasil di browser, buka [Bandingkan laporan tes](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#review) atau buka `lab.html` di folder sumber lalu pilih **Uji perubahan**. Masukkan `sebelum.json` dan `sesudah.json` dari `spanpic test`. Periksa kegagalan, jumlah pengulangan, dan pratinjau Markdown sebelum menyalin. Untuk rekaman permintaan, pakai [Bandingkan grup](https://rubyxbtc.github.io/spanpic/?lang=id&example=regression).
 
 Dengan `--save`, salinan lokal masuk ke `.spanpic/history/`. Abaikan folder ini di Git. Riwayat membaca paling banyak 200 rekaman terbaru dan bisa menandai kenaikan median untuk argumen perintah yang sama. Perubahan yang belum di-commit dan isi cache bisa memengaruhi hasil. Gunakan [bench](BENCH.md) untuk menguji beberapa revisi Git.
 

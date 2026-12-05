@@ -45,10 +45,10 @@
     home: [
       "Overview",
       "Beranda",
-      "What are you working on?",
-      "Apa yang ingin diperiksa?",
-      "Start with an example or open your own files. You only need an account if a provider you choose requires one.",
-      "Coba contoh yang tersedia atau buka file sendiri. Akun hanya diperlukan jika penyedia layanan yang Anda pilih mewajibkannya.",
+      "Check a change",
+      "Periksa perubahan",
+      "Start with two sample traces or open one of the tools below with your own data.",
+      "Coba dua contoh trace atau pakai data sendiri di salah satu alat di bawah.",
       "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
     ],
     code: [
@@ -63,10 +63,10 @@
     review: [
       "Verify changes",
       "Uji perubahan",
-      "Did the change help?",
-      "Apa hasil perubahannya?",
-      "Compare two test runs. Check failures alongside timing and memory before accepting a patch.",
-      "Bandingkan dua hasil pengujian. Periksa kegagalan, waktu, dan memori sebelum menerima perubahan.",
+      "Compare test reports",
+      "Bandingkan laporan tes",
+      "Open two JSON reports from spanpic test. Both files stay in this tab.",
+      "Buka dua laporan JSON dari spanpic test. Kedua file tetap di tab ini.",
       "M3 6h9M3 12h7M3 18h6m4-3 3 3 6-8",
     ],
     network: [
@@ -137,9 +137,17 @@
       const el = document.createElement("textarea");
       el.value = text;
       document.body.append(el);
+      const previous = document.activeElement;
       el.select();
-      const ok = document.execCommand("copy");
-      el.remove();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        // The manual copy prompt below also works when clipboard access is blocked.
+      } finally {
+        el.remove();
+        previous?.focus();
+      }
       if (!ok) window.prompt(tr("Copy this text", "Salin teks ini"), text);
       else toast(tr("Copied.", "Tersalin."));
       return ok;
@@ -158,7 +166,13 @@
       return Array.isArray(a)
         ? a
             .filter(
-              (r) => r && Object.hasOwn(tools, r.id) && Number.isFinite(r.time),
+              (r) =>
+                r &&
+                typeof r.id === "string" &&
+                Object.hasOwn(tools, r.id) &&
+                Number.isFinite(r.time) &&
+                typeof r.name === "string" &&
+                typeof r.summary === "string",
             )
             .slice(0, 25)
         : [];
@@ -206,10 +220,16 @@
     Object.hasOwn(tools, location.hash.slice(1))
       ? location.hash.slice(1)
       : "home";
+  // The Python package ships the workbench alone. The web ZIP also
+  // contains its own viewer and guide, so keep those links relative.
+  const standalone = location.pathname.endsWith("/workspace.html");
+  const pageLink = (file) => (standalone ? site : "") + file + "?lang=" + lang;
+  const comparison = () => pageLink("index.html") + "&example=regression";
+  const online = () => (standalone ? tr(" (online)", " (daring)") : "");
   function external() {
     return [
-      [site + "?lang=" + lang + "#report", tr("Trace viewer", "Lihat trace")],
-      [site + "docs.html?lang=" + lang, tr("Guide", "Panduan")],
+      [comparison(), tr("Compare traces", "Bandingkan trace") + online()],
+      [pageLink("docs.html"), tr("Guide", "Panduan") + online()],
       [gh + "/releases/latest", tr("Downloads", "Unduhan")],
     ];
   }
@@ -225,49 +245,95 @@
       "</a>"
     );
   }
-  function links() {
-    return external()
-      .map(([url, label]) => '<a href="' + url + '">' + label + " ↗</a>")
-      .join("");
+  function resource([url, label]) {
+    const arrow = url.startsWith("https:") ? icon("M6 18L18 6M7 6h11v11") : "";
+    return '<a href="' + escape(url) + '">' + label + arrow + "</a>";
   }
   function home(root) {
-    root.innerHTML =
-      '<div class="stack"><div class="welcome"><div><h2>' +
-      tr("A faster reply, but why?", "Lebih cepat, tapi kenapa?") +
-      "</h2><p>" +
-      tr(
-        "One support request took half the time. Follow the failed lookup, then see what changed on the next run. Both runs are simulated.",
-        "Waktu tunggu berkurang separuh. Telusuri pencarian yang gagal, lalu periksa apa yang berubah pada percobaan kedua. Keduanya simulasi.",
-      ) +
-      '</p><a class="action" href="' +
-      site +
-      "?lang=" +
-      lang +
-      '&amp;example=ai">' +
-      tr("Explore the trace", "Buka simulasi") +
-      ' →</a></div><div class="sample-bars"><div>' +
-      tr("First run", "Pertama") +
-      "<b>" +
-      tr("3.30 s", "3,30 dtk") +
-      "</b></div><i></i><div>" +
-      tr("Second run", "Kedua") +
-      "<b>" +
-      tr("1.65 s", "1,65 dtk") +
-      '</b></div><i></i></div></div><div class="grid">' +
-      ["setup", "review", "code", "network", "usage", "models"]
-        .map(
-          (id) =>
-            '<a class="card tile" href="#' +
-            id +
-            '"><h2>' +
-            icon(tools[id][6]) +
-            title(id) +
-            '<b>→</b></h2><p class="muted">' +
-            lead(id) +
-            "</p></a>",
-        )
-        .join("") +
-      "</div></div>";
+    const options = [
+      [
+        "review",
+        tr(
+          "Compare failures, time and peak memory in two test reports.",
+          "Bandingkan kegagalan, durasi, dan memori puncak dari dua laporan tes.",
+        ),
+      ],
+      [
+        "setup",
+        tr(
+          "Scan a folder for duplicate code and complex functions.",
+          "Cari kode berulang dan fungsi rumit dalam satu folder.",
+        ),
+      ],
+      [
+        "code",
+        tr(
+          "Inspect a diff or error and prepare a question for a coding assistant.",
+          "Periksa perubahan atau error dan susun pertanyaan untuk asisten coding.",
+        ),
+      ],
+      [
+        "network",
+        tr(
+          "Compare two HAR files or send an API request.",
+          "Bandingkan dua file HAR atau kirim request ke API.",
+        ),
+      ],
+      [
+        "usage",
+        tr(
+          "Read a usage log and estimate spend at your rates.",
+          "Baca log token dan perkirakan biaya sesuai tarif Anda.",
+        ),
+      ],
+      [
+        "models",
+        tr(
+          "Score two answers to the same prompt.",
+          "Nilai dua jawaban untuk prompt yang sama.",
+        ),
+      ],
+    ];
+    const bar = (label, median, values) =>
+      `<div class="sample-row">
+        <dt>${label}</dt>
+        <dd><strong>${median} ms</strong>
+          <span class="sample-track" aria-hidden="true"><i style="width:${median / 1.5}%"></i></span>
+          <span class="sample-values">${values} ms</span>
+        </dd>
+      </div>`;
+    root.innerHTML = `
+      <section class="welcome" aria-labelledby="caseTitle">
+        <div>
+          <p class="eyebrow">${tr("Sample traces · 5 runs each", "Contoh trace · 5 pengukuran per versi")}</p>
+          <h2 id="caseTitle">${tr("Where did the extra 50 ms go?", "Kenapa durasinya bertambah 50 ms?")}</h2>
+          <p>${tr(
+            "Median request time rose from 100 to 150 ms. Compare calls in both traces to find where to look first.",
+            "Median durasi request naik dari 100 ke 150 ms. Bandingkan tiap operasi untuk melihat bagian mana yang perlu diperiksa.",
+          )}</p>
+          <a class="action primary" href="${escape(comparison())}">${tr("Compare traces", "Bandingkan trace")}${online()} <span aria-hidden="true">→</span></a>
+        </div>
+        <figure>
+          <figcaption>${tr("Median request time", "Median durasi request")}</figcaption>
+          <dl>
+            ${bar(tr("Baseline", "Acuan"), 100, "98 · 99 · 100 · 101 · 102")}
+            ${bar(tr("Candidate", "Versi baru"), 150, "145 · 149 · 150 · 151 · 155")}
+          </dl>
+        </figure>
+      </section>
+      <section class="directory" aria-labelledby="toolTitle">
+        <h2 id="toolTitle">${tr("Open a tool", "Pilih alat")}</h2>
+        <div>${options
+          .map(
+            ([id, description]) =>
+              `<a class="tile" href="#${id}">
+            ${icon(tools[id][6])}
+            <div><h3>${title(id)}</h3><p class="muted">${description}</p></div>
+            <span aria-hidden="true">→</span>
+          </a>`,
+          )
+          .join("")}</div>
+      </section>`;
   }
   function historyPage(root) {
     root.innerHTML =
@@ -319,16 +385,22 @@
           ),
         )
       ) {
-        set("recent", null);
+        if (!set("recent", null)) {
+          toast(
+            tr(
+              "Could not clear history. Check site storage permissions.",
+              "Riwayat gagal dihapus. Periksa izin penyimpanan situs.",
+            ),
+          );
+          return;
+        }
         historyPage(root);
+        $("clearRecent").focus();
       }
     };
   }
   function setup(root) {
-    const command =
-      "python -m pip install " +
-      gh +
-      "/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl\npython -m spanpic scan . -o scan.json";
+    const command = "python -m spanpic scan . -o scan.json";
     root.innerHTML =
       '<div class="stack"><div class="card"><h2>' +
       tr("Choose a folder on desktop", "Pilih folder di aplikasi desktop") +
@@ -349,13 +421,13 @@
       tr("From a terminal", "Lewat terminal") +
       "</h2><p>" +
       tr(
-        "With Python 3.10 or later, open your project folder and run these commands in a virtual environment.",
-        "Dengan Python 3.10 atau lebih baru, buka folder proyek dan jalankan perintah berikut di lingkungan virtual.",
+        "Download the Python wheel (.whl) from Releases. In a Python 3.10+ virtual environment, run python -m pip install followed by the path to the wheel. Then run this command in your project folder.",
+        "Unduh paket Python (.whl) dari Releases. Di lingkungan virtual Python 3.10+, jalankan python -m pip install diikuti lokasi file .whl. Lalu jalankan perintah ini di folder proyek.",
       ) +
       "</p><pre>" +
       command +
       '</pre><button id="copyInstall">' +
-      tr("Copy commands", "Salin perintah") +
+      tr("Copy scan command", "Salin perintah pemindaian") +
       '</button></div><p><a href="#code">' +
       tr(
         "Open scan.json in Code & errors",
@@ -381,6 +453,8 @@
     document.documentElement.classList.toggle("advanced", advanced);
     $("language").value = lang;
     $("skip").textContent = tr("Skip to content", "Langsung ke konten");
+    $("menu").textContent = tr("Browse tools", "Pilih alat");
+    $("palette").setAttribute("aria-label", tr("Find a tool", "Cari alat"));
     $("tools").setAttribute("aria-label", tr("Tools", "Alat"));
     $("links").setAttribute("aria-label", tr("Resources", "Tautan"));
     $("query").setAttribute("aria-label", tr("Search tools", "Cari alat"));
@@ -393,10 +467,21 @@
       ? tr("Light theme", "Mode terang")
       : tr("Dark theme", "Mode gelap");
     $("theme").setAttribute("aria-label", $("theme").title);
-    $("find").innerHTML = tr("Find a tool", "Cari alat") + " <kbd>Ctrl K</kbd>";
+    $("theme").innerHTML = icon(
+      dark
+        ? "M12 3V1m0 22v-2M3 12H1m22 0h-2M5.6 5.6 4.2 4.2m15.6 15.6-1.4-1.4m0-12.8 1.4-1.4M4.2 19.8l1.4-1.4M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"
+        : "M21 14a9 9 0 0 1-11-11 9.5 9.5 0 1 0 11 11Z",
+    );
+    $("find").innerHTML =
+      icon("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6") +
+      tr("Find a tool", "Cari alat") +
+      " <kbd>Ctrl K</kbd>";
     $("tools").innerHTML = Object.keys(tools).map(nav).join("");
-    $("links").innerHTML = links();
-    $("crumb").textContent = "SpanPic / " + title(id);
+    $("links").innerHTML = external().map(resource).join("");
+    $("crumb").textContent =
+      id === "home"
+        ? tr("Workbench", "Ruang kerja")
+        : tr("Workbench / ", "Ruang kerja / ") + title(id);
     $("heading").textContent = info[lang === "id" ? 3 : 2];
     $("lead").textContent = lead(id);
     document.title = title(id) + " · SpanPic";
@@ -417,6 +502,16 @@
   $("skip").onclick = (event) => {
     // The URL fragment selects a tool. Keep it intact when moving focus.
     event.preventDefault();
+    $("main").focus();
+  };
+  $("menu").onclick = () => {
+    const expanded = $("menu").getAttribute("aria-expanded") === "true";
+    $("menu").setAttribute("aria-expanded", String(!expanded));
+  };
+  $("navigation").onclick = (event) => {
+    const link = event.target.closest("a");
+    if (!link || !link.hash || link.hash !== location.hash) return;
+    $("menu").setAttribute("aria-expanded", "false");
     $("main").focus();
   };
   $("language").onchange = (e) => {
@@ -450,7 +545,7 @@
         .join("") +
         external()
           .filter((x) => x.join(" ").toLowerCase().includes(q))
-          .map(([u, n]) => '<a href="' + u + '">' + n + " ↗</a>")
+          .map(resource)
           .join("") || tr("No matches.", "Tidak ada hasil.");
   }
   $("find").onclick = () => {
@@ -463,16 +558,32 @@
   $("close").onclick = () => $("palette").close();
   $("query").oninput = search;
   $("query").onkeydown = (e) => {
-    if (e.key === "Enter") $("matches").querySelector("a")?.click();
+    if (e.key === "Enter" && !e.isComposing)
+      $("matches").querySelector("a")?.click();
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      $("matches").querySelector("a")?.focus();
+    }
+  };
+  $("matches").onkeydown = (event) => {
+    if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === "ArrowDown") event.target.nextElementSibling?.focus();
+    else (event.target.previousElementSibling || $("query")).focus();
   };
   $("matches").onclick = () => $("palette").close();
   document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    if (
+      (e.metaKey || e.ctrlKey) &&
+      e.key.toLowerCase() === "k" &&
+      !$("palette").open
+    ) {
       e.preventDefault();
       $("find").click();
     }
   });
   window.addEventListener("hashchange", () => {
+    $("menu").setAttribute("aria-expanded", "false");
     draw();
     $("main").focus({ preventScroll: true });
     window.scrollTo(0, 0);

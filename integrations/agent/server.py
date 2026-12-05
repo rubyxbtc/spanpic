@@ -7,13 +7,17 @@ import json
 import math
 import os
 import stat
-import statistics
 import sys
 from pathlib import Path
 
 from spanpic import load_traces
 from spanpic_bench import FORMAT as BENCH_FORMAT
 from spanpic_bench import summarize as summarize_bench
+
+try:
+    from spanpic import trace_statistics
+except ImportError:  # The 0.4 wheel exposed this under its original private name.
+    from spanpic import _statistics as trace_statistics
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 MAX_MESSAGE = 128 * 1024
@@ -66,22 +70,8 @@ def read_runs(root, name):
     return runs
 
 
-def elapsed(run):
-    return max(row["start"] + row["duration"] for row in run["spans"])
-
-
-def distribution(values):
-    ordered = sorted(values)
-    return {
-        "samples": len(ordered),
-        "median": statistics.median(ordered),
-        "p95_nearest_rank": ordered[math.ceil(0.95 * len(ordered)) - 1],
-        "min": ordered[0],
-        "max": ordered[-1],
-    }
-
-
 def aggregate(runs):
+    stats = trace_statistics(runs)
     totals = {"input": 0, "output": 0, "usd": 0, "unpriced": 0}
     failures = retries = with_usage = 0
     for run in runs:
@@ -95,13 +85,21 @@ def aggregate(runs):
                     totals[key] += row["usage"][key]
         with_usage += int(seen)
     return {
-        "elapsed_ms": distribution([elapsed(run) for run in runs]),
+        "elapsed_ms": {
+            "samples": stats["samples"],
+            "median": stats["median_ms"],
+            "p95_nearest_rank": stats["p95_ms"],
+            "min": stats["min_ms"],
+            "max": stats["max_ms"],
+        },
+        "failed_runs": stats["failed_runs"],
+        "incomplete_cost_runs": stats["incomplete_cost_runs"],
         "failed_spans": failures,
         "marked_retries": retries,
         "runs_with_usage": with_usage,
         "recorded_usage_totals": totals if with_usage else None,
         "notes": [
-            "USD includes only priced usage. Missing measurements are unknown.",
+            "USD includes only recorded costs. Check incomplete_cost_runs before comparing totals.",
             "A small sample gives a noisy p95. Compare the same inputs and cache conditions.",
         ],
     }
@@ -112,7 +110,7 @@ def inspect_run(run, show_labels):
     parents = {r["parent"] for r in rows}
     leaves = [i for i in range(len(rows)) if i not in parents]
     order = sorted(leaves, key=lambda i: rows[i]["duration"], reverse=True)
-    labels = {}
+    labels: dict[str, int] = {}
 
     def detail(i):
         row = rows[i]
@@ -221,6 +219,7 @@ def metrics(obj):
         "peak_bytes",
         "passed",
         "failed",
+        "delta_ms",
         "delta_pct",
         "max_regression",
         "added",
@@ -402,6 +401,7 @@ class Session:
         params = msg.get("params", {})
         if not isinstance(params, dict):
             return error(rid, -32602, "Expected an object")
+        result: dict[str, object]
         if method == "initialize":
             offered = params.get("protocolVersion")
             if not isinstance(offered, str):
@@ -410,7 +410,7 @@ class Session:
             result = {
                 "protocolVersion": offered if offered in VERSIONS else VERSIONS[0],
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "spanpic", "version": "0.4.0"},
+                "serverInfo": {"name": "spanpic", "version": "0.5.0"},
             }
         elif method == "ping":
             result = {}

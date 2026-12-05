@@ -4,7 +4,7 @@
 
 ## Open a folder or trace
 
-Install the Python wheel and VSIX from [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases). In desktop VS Code, run **Extensions: Install from VSIX…** and select the downloaded VSIX. Set `spanpic.python` in user settings to the Python 3.10+ interpreter with SpanPic 0.4 or later installed. Check that interpreter with `python -I -m spanpic doctor`. The extension defaults to `python3` on macOS and Linux, and `python` on Windows.
+Check [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases) for the Python wheel and VSIX. For the 0.5 source, install Python support with `python -m pip install .` from the repository root in a virtual environment and [build the VSIX](#development). In desktop VS Code, run **Extensions: Install from VSIX…** and select the downloaded VSIX. Set `spanpic.python` in user settings to the Python 3.10+ interpreter with SpanPic 0.4 or later installed. Check that interpreter with `python -I -m spanpic doctor`. The extension defaults to `python3` on macOS and Linux, and `python` on Windows.
 
 | Right-click | Command | What opens |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ All commands also work from the command palette. For a single-folder workspace t
 
 ## Buka folder atau trace
 
-Pasang wheel Python dan VSIX dari [rilis GitHub](https://github.com/rubyxbtc/spanpic/releases). Di VS Code desktop, jalankan **Extensions: Install from VSIX…**. Pilih file VSIX. Atur `spanpic.python` ke Python 3.10+ yang sudah terpasang SpanPic 0.4 atau lebih baru. Pilih `id` pada `spanpic.language` untuk dialog dan laporan berbahasa Indonesia.
+Periksa ketersediaan wheel Python dan VSIX di [rilis GitHub](https://github.com/rubyxbtc/spanpic/releases). Untuk memakai kode sumber 0.5, jalankan `python -m pip install .` dari folder utama repo di lingkungan virtual dan [buat VSIX](#development). Di VS Code desktop, jalankan **Extensions: Install from VSIX…**. Pilih file VSIX. Atur `spanpic.python` ke Python 3.10+ yang sudah terpasang SpanPic 0.4 atau lebih baru. Pilih `id` pada `spanpic.language` untuk dialog dan laporan berbahasa Indonesia.
 
 Klik kanan folder lokal yang Anda percaya. Gunakan **Scan Project** untuk membuka laporan HTML atau **Open Desktop** untuk memeriksa temuan dan meninjau ringkasan sebelum menyalin. Aplikasi desktop memerlukan Tk. Untuk membandingkan trace, klik kanan file JSON awal, pilih **Compare Two Traces**, lalu pilih file kedua. Gunakan satu rekaman per file.
 
@@ -25,4 +25,11 @@ Laporan tersimpan di komputer dan bisa memuat nama asli. Buka **Show Reports Fol
 
 ### Development
 
-Press F5 with this folder open in VS Code and select the extension development environment. Run `node --test test.cjs` for command checks. Set `SPANPIC_TEST_PYTHON` to an absolute interpreter path for the installed CLI tests. These tests use a stand-in for the editor UI. Package with `npx @vscode/vsce package --no-dependencies`.
+Press F5 with this folder open in VS Code and select the extension development environment. Run `node --test test.cjs` for command checks. Set `SPANPIC_TEST_PYTHON` to an absolute interpreter path for the installed CLI tests. These tests use a stand-in for the editor UI. To build the VSIX with the repository's pinned packager, start in `integrations/vscode` with Node.js 24+ and npm installed.
+
+```sh
+npm ci --prefix ../../tools --ignore-scripts
+npm exec --prefix ../../tools --offline -- vsce package --no-dependencies
+```
+
+Install the resulting `.vsix` in desktop VS Code.

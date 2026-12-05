@@ -111,7 +111,55 @@ def check_code(p):
     expect(p.locator("#ix-hint")).to_contain_text("Review the failing line")
     assert "app.py" in p.input_value("#ix-preview")
     assert not p.locator("#ix-results svg").count()
+    # Exercise both the imported summary and the earlier side of a comparison.
+    # Use different layouts so masking cannot depend on a particular line wrap.
+    private = {
+        "headers": [{"name": "X-Session", "value": "marker-header"}],
+        "nested": {
+            "credentials": {"custom": ["marker-list"]},
+            "name": "Authorization",
+            "value": "marker-pair",
+            "clientSecret": "marker-client",
+        },
+    }
+    p.fill(
+        "#ix-right",
+        json.dumps(
+            {
+                "schema": "spanpic-project/1",
+                "kind": "verify",
+                "before": dict(private, passed=7),
+                "after": {"passed": 6},
+                "findings": [
+                    {
+                        "title": "Check headers",
+                        "detail": json.dumps(dict(private, padding="x" * 1500)),
+                    }
+                ],
+            }
+        ),
+    )
+    p.click("#ix-analyze")
+    preview = p.input_value("#ix-preview")
+    assert "marker-" not in preview and "passed" in preview
+    # Capture the browser clipboard call without changing the system clipboard.
+    p.evaluate("navigator.clipboard.writeText = async text => { window.copied = text }")
+    p.click("#ix-copy")
+    assert p.evaluate("window.copied") == preview
+    with p.expect_download() as download:
+        p.click("#ix-save")
+    assert download.value.path().read_text(encoding="utf-8") == preview
     p.check("#ix-pair")
+    p.fill("#ix-left", json.dumps(private, indent=2))
+    p.fill("#ix-right", json.dumps({"ok": True}))
+    p.click("#ix-analyze")
+    assert "marker-" not in p.input_value("#ix-preview")
+    p.uncheck("#ix-redact")
+    assert "marker-pair" in p.input_value("#ix-preview")
+    p.check("#ix-redact")
+    p.fill("#ix-right", "Log\n" + json.dumps(private) + "\n" + json.dumps(private))
+    p.click("#ix-analyze")
+    assert "marker-" not in p.input_value("#ix-preview")
     p.fill("#ix-left", "a\nshared\nlast")
     p.fill("#ix-right", "new\nshared\nlast\n")
     p.click("#ix-analyze")
@@ -208,6 +256,16 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         page = browser.new_page()
         errors = []
+        external = []
+
+        def local_only(route):
+            if route.request.url.startswith(origin + "/"):
+                route.continue_()
+            else:
+                external.append(route.request.method)
+                route.abort()
+
+        page.route("http**", local_only)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(origin + "/lab.html?lang=en-US#code")
         check_code(page)
@@ -215,6 +273,7 @@ if __name__ == "__main__":
         check_har(page)
         check_api(page, origin)
         assert not errors, errors
+        assert not external, external
         browser.close()
         server.shutdown()
     print("Code, HAR and API checks passed")

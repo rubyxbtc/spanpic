@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import spanpic_desktop as desk
 
@@ -34,6 +35,23 @@ class DesktopTests(unittest.TestCase):
         ):
             file.write_text(value, encoding="utf-8")
             self.assertFalse(desk.preferences(file).get("paths"))
+
+    def test_failed_save_preserves_the_report_and_cleans_up(self):
+        path = self.root / "report.html"
+        path.write_bytes(b"previous report")
+        window = Mock(lang="en", tr=lambda en, id: en)
+        tk = Mock()
+        tk.filedialog.asksaveasfilename.return_value = str(path)
+        with patch.dict("sys.modules", tkinter=tk):
+            with patch.object(desk.os, "replace", side_effect=OSError("busy")):
+                desk.Desktop.write_page(window, "replacement", "report.html")
+            window.error.assert_called_once()
+            window.open_url.assert_not_called()
+            self.assertEqual(path.read_bytes(), b"previous report")
+            self.assertEqual(list(self.root.iterdir()), [path])
+            desk.Desktop.write_page(window, "new report · HTML", "report.html")
+            self.assertEqual(path.read_text(encoding="utf-8"), "new report · HTML")
+            window.open_url.assert_called_once()
 
     def test_viewer_escapes_embedded_markup_and_keeps_both_runs(self):
         paths = []

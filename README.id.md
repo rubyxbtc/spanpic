@@ -1,65 +1,51 @@
-[![SpanPic](https://rubyxbtc.github.io/spanpic/cover.jpg)](https://rubyxbtc.github.io/spanpic/lab.html?lang=id)
+# SpanPic
 
 [English (US)](README.md) · Bahasa Indonesia
 
-# SpanPic
+Bandingkan rekaman permintaan sebelum dan sesudah kode berubah. Telusuri operasi yang melambat hingga ke tiap panggilan, lalu pilih hasil pengukuran yang ingin dibagikan ke rekan atau asisten coding. Browser membaca berkas secara lokal.
 
-Waktu pengujian turun dari 820 ms ke 310 ms. Sudah aman untuk di-merge? Di contoh ini, pemakaian memori ikut naik dan dua tes gagal setiap kali dijalankan.
+Contoh ini memakai kode sumber 0.5. Jika situs atau unduhan terbaru masih memakai 0.4, [buka contoh di komputer](#jalankan-di-komputer).
 
-SpanPic membantu memeriksa hasil perubahan kode. Pindai folder proyek, jalankan tes sebelum dan sesudah perubahan, lalu bawa hasilnya ke editor. Contoh di browser bisa dicoba tanpa akun.
+**[Telusuri tambahan waktu 50 ms](https://rubyxbtc.github.io/spanpic/?lang=id&example=regression)** · [Panduan](https://rubyxbtc.github.io/spanpic/docs.html?lang=id#evidence) · [Unduhan](https://github.com/rubyxbtc/spanpic/releases/latest)
 
-**[Coba perbandingan](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#review)** · [Buka alat](https://rubyxbtc.github.io/spanpic/lab.html?lang=id) · [Unduhan](https://github.com/rubyxbtc/spanpic/releases/latest) · [Panduan](https://rubyxbtc.github.io/spanpic/docs.html?lang=id)
+[![Lima permintaan simulasi per kelompok. Median durasi naik dari 100 menjadi 150 ms.](assets/review.png)](https://rubyxbtc.github.io/spanpic/?lang=id&example=regression)
 
-## Apa yang ingin diperiksa?
+## Coba satu kasus
 
-| Tujuan | Mulai dari sini | Kegunaan |
-| --- | --- | --- |
-| Periksa folder | [Pemindai desktop](DESKTOP.md) · [CLI](SCAN.md) | Temukan file besar, blok berulang, dan fungsi rumit. Periksa baris yang ditandai. |
-| Tinjau perubahan | [Bandingkan tes](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#review) · [Git](BENCH.md) | Lihat kegagalan, durasi, serta data CPU dan memori jika tersedia. Ukur revisi Git yang dipercaya dan ekspor grafik atau badge. |
-| Diskusi dengan asisten coding | [Kode dan log](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#code) · [MCP](integrations/agent) · [VS Code](integrations/vscode) | Bandingkan potongan kode, periksa SQL, atau susun pertanyaan berdasarkan temuan. Baca ulang sebelum mengirim. |
-| Telusuri request lambat | [Linimasa](https://rubyxbtc.github.io/spanpic/?lang=id&example=ai) · [OpenTelemetry](CLI.md) | Periksa percobaan ulang, proses paralel, dan jeda antarlayanan. Simpan laporan HTML atau grafik. |
-| Periksa situs atau API | [HAR / HTTP](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#network) · [Guide](INSPECT.md) | Bandingkan rekaman jaringan browser atau kirim satu request dan periksa respons JSON. |
-| Periksa biaya AI | [Pemakaian](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#usage) · [Formats](MODELS.md) | Impor log yang didukung, isi tarif, dan cek anggaran. Perkiraan bisa berbeda dari tagihan. |
-| Pilih model | [Bandingkan jawaban](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#models) | Nilai dua jawaban dengan kriteria sendiri. Tempel jawaban atau kirim prompt ke layanan yang kompatibel. |
+1. Pilih **Read inventory**, lalu buka **Lihat setiap proses di linimasa**. Pilih rekaman acuan ketiga. Dua panggilan berjalan dari 0 sampai 40 ms dan dari 30 sampai 60 ms. Waktu aktifnya 60 ms karena keduanya sempat berjalan bersamaan.
+2. Pilih **Kembali ke grup** dan buka rekaman kandidat ketiga. Waktu aktifnya 110 ms. Selisih 50 ms ini layak diperiksa. Lima rekaman per kelompok masih terlalu sedikit untuk menilai kejadian yang jarang.
+3. Kembali ke grup dan pilih **Bagikan bukti**. Periksa pratinjau Markdown atau JSON, lalu salin atau unduh. Ringkasan memakai nama samaran. Pastikan durasi, jumlah panggilan, dan biaya yang Anda pilih boleh dibagikan.
+4. Sesudah memperbaiki kode, pertahankan acuan dan buka rekaman kandidat baru. Samakan input dan kondisi awal. Periksa isi respons dan kegagalan bersama mediannya.
 
-## Jalankan secara lokal
+Untuk data sendiri, pilih **Buka acuan** dan **Buka kandidat**. Gunakan JSON SpanPic v1 atau OpenTelemetry. Pertahankan nama layanan dan operasi yang sama. Setiap baris menunjukkan berapa rekaman yang memuat operasi tersebut. Waktu antarbaris bisa bertumpang tindih.
 
-Untuk memindai folder, unduh [aplikasi desktop](DESKTOP.md). Untuk memakai alat browser, ekstrak ZIP workbench dan buka `lab.html`. Untuk CLI lengkap, gunakan Python 3.10 atau lebih baru di lingkungan virtual.
+## Jalankan di komputer
 
-```sh
-python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl
-python -m spanpic scan . -o scan.html
-python -m spanpic lab
-```
+Lihat paket yang sudah terbit di [halaman rilis](https://github.com/rubyxbtc/spanpic/releases). Rilis 0.4 belum memiliki fitur perbandingan grup.
 
-Untuk proyek Python yang memakai unittest, coba langkah berikut saat mengubah kode. Ganti bagian setelah `--` dengan perintah tes yang Anda percaya. Gunakan nama file baru.
+Di GitHub, pilih cabang atau tag yang memuat panduan ini. Pilih **Code → Download ZIP**, lalu ekstrak berkasnya. Buka `index.html`, pilih bahasa Indonesia, lalu pilih **Telusuri contoh**. Contoh ini bisa dibuka tanpa internet.
+
+Untuk merekam permintaan sendiri, pasang CLI di lingkungan virtual baru dengan Python 3.10 atau lebih baru. Jalankan perintah berikut dari folder utama hasil ekstraksi.
 
 ```sh
-python -m spanpic test --repeat 5 -o before.json -- python -m unittest
-# Ubah kode, lalu ulangi tes yang sama.
-python -m spanpic test --repeat 5 -o after.json -- python -m unittest
-python -m spanpic verify before.json after.json
+python -m pip install .
+python -I -m spanpic demo
 ```
 
-Buka kedua file di **Uji perubahan**. Untuk linimasa request, rekam langkah dengan SDK atau impor trace OTLP JSON. Animasi berikut memakai data simulasi.
+Jika memakai Node.js 18.17+, jalankan `node sdk/js/cli.cjs demo` dari folder yang sama. Kedua demo membuat `spanpic-demo.html`. Gunakan folder baru jika ingin mencoba keduanya. Lihat [panduan perekam](sdk/README.md) dan [integrasi](INTEGRASI.md) untuk pilihan bahasa lain.
 
-[![SpanPic workbench](https://rubyxbtc.github.io/spanpic/preview.gif)](https://rubyxbtc.github.io/spanpic/lab.html?lang=id)
+## Pilih sesuai kebutuhan
 
-## Rekam request
+| Data yang tersedia | Mulai dari sini |
+| --- | --- |
+| Hasil tes atau dua revisi Git | [Bandingkan tes](https://rubyxbtc.github.io/spanpic/lab.html?lang=id#review) · [Ukur antar-commit](BENCH.md) |
+| Folder proyek atau log error | [Desktop](DESKTOP.md) · [CLI](SCAN.md) · [Periksa kode](INSPECT.md) |
+| Endpoint lambat | [Linimasa](https://rubyxbtc.github.io/spanpic/?lang=id&example=ai) · [Rekaman jaringan dan HTTP](INSPECT.md) |
+| Jawaban model atau log token | [Bandingkan jawaban dan perkirakan biaya](MODELS.md) |
+| Editor atau asisten coding | [VS Code](integrations/vscode) · [MCP hanya baca dan panduan agent](integrations/agent) · [GitHub Action](action.yml) |
 
-[Python](CLI.md) · [Node.js / TypeScript](sdk/js) · [Go](sdk/go) · [PHP](sdk/php) · [Rust](sdk/rust) · [Java, Kotlin, C#, Ruby](sdk/examples) · [C, C++, Swift, Dart](sdk/native)
+Laporan lengkap bisa memuat nama dan lokasi berkas asli. Tinjau hasil ekspor dan perlakukan teks impor sebagai data. Hanya jalankan perintah dan revisi yang Anda percaya. Permintaan HTTP dan model langsung mengirim data ke tujuan yang Anda pilih dan bisa berbayar. Asisten coding dapat meneruskan hasil ke penyedianya.
 
-```sh
-npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz
-npx spanpic demo
-```
+[Kontribusi](CONTRIBUTING.md) · [Keamanan](SECURITY.md) · [Perubahan](CHANGELOG.md) · [Rencana](ROADMAP.md) · [MIT](LICENSE)
 
-[Panduan bahasa](sdk/README.md) menjelaskan kemampuan tiap perekam. Python dan Node menyertakan penampil laporan. Perekam lain menghasilkan JSON yang bisa dibuka di penampil yang sama.
-
-## Sebelum membagikan hasil
-
-Pemindaian dan pembacaan file berjalan lokal. Periksa kembali setiap temuan. Perintah pengujian berjalan dengan izin akun Anda, termasuk saat mengukur commit lama. Jalankan hanya kode tepercaya. Periksa lokasi file, prompt, dan data rahasia sebelum berbagi. Penyamaran otomatis bisa melewatkan informasi sensitif. Uji API dan permintaan model langsung mengirim data ke tujuan yang dipilih, bisa berbayar, dan mengikuti aturan CORS browser. Asisten coding bisa meneruskan hasil MCP ke penyedia model.
-
-[MIT](LICENSE) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Panduan Indonesia](INTEGRASI.md) · [Discussions](https://github.com/rubyxbtc/spanpic/discussions)
-
-[Langit Tahta Widodo](https://github.com/rubyxbtc) · Pekerjaan dan kerja sama · [elangblogwp@gmail.com](mailto:elangblogwp@gmail.com)
+[Langit Tahta Widodo](https://github.com/rubyxbtc) · [Pekerjaan dan kerja sama](mailto:elangblogwp@gmail.com)

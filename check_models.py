@@ -22,6 +22,8 @@ def download_json(page, button, temp):
 def usage(page, temp):
     page.goto(LAB + "?lang=en-US#usage")
     page.click("#mu-sample")
+    page.fill("#mu-budget", "1")
+    assert "Remaining" in page.inner_text("#mu-alert")
     page.fill("#mu-budget", "0.2")
     assert "Over budget" in page.inner_text("#mu-alert")
     page.select_option("#mu-group", "month")
@@ -50,6 +52,13 @@ def usage(page, temp):
     totals = download_json(page, "#mu-export", temp)["totals"]
     assert totals["large"] == 1 and totals["incomplete"] == 0
     assert round(totals["knownUSD"], 8) == 0.000145
+    assert "Cannot confirm" in page.inner_text("#mu-alert")
+    assert "Remaining" not in page.inner_text("#mu-alert")
+    page.fill("#mu-paste", "input,output,usd,partial\n10,4,0.01,true")
+    page.click("#mu-read")
+    page.fill("#mu-budget", "1")
+    assert "Cannot confirm" in page.inner_text("#mu-alert")
+    assert download_json(page, "#mu-export", temp)["totals"]["incomplete"] == 1
 
     def event(n, out):
         counts = {
@@ -97,6 +106,8 @@ def usage(page, temp):
             {
                 "title": "other",
                 "spans": [
+                    {"kind": "LLM"},
+                    {"ttft_ms": 0},
                     {
                         "model": "another",
                         "usage": {
@@ -105,7 +116,7 @@ def usage(page, temp):
                             "usd": 0.04,
                             "unpriced": 1,
                         },
-                    }
+                    },
                 ],
             }
         ]
@@ -115,6 +126,7 @@ def usage(page, temp):
     expect(page.locator("#mu-note")).to_contain_text("repeats")
     result = download_json(page, "#mu-export", temp)
     assert result["importNotes"]["duplicates"] == 2
+    assert result["importNotes"]["skipped"] == 2
     assert result["importNotes"]["resets"] == 1
     assert result["totals"]["input"] == 200
     assert result["totals"]["output"] == 52
@@ -171,6 +183,15 @@ def compare(page, temp):
     assert "once-only-test-key" not in json.dumps(result)
     assert "private-path" not in json.dumps(result)
     assert "once-only-test-key" not in page.evaluate("JSON.stringify(localStorage)")
+    page.fill('#mx-a [data-key="endpoint"]', "https://example.invalid/echo")
+    page.fill('#mx-a [data-key="secret"]', "synthetic-echo-marker")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click('#mx-a [data-act="send"]')
+    expect(page.locator("#mx-a .mx-status")).to_contain_text("key")
+    assert "synthetic-echo-marker" not in page.inner_text("#lab-models")
+    assert "hello" in page.input_value('#mx-a [data-key="answer"]')
+    result = download_json(page, "#mx-export", temp)
+    assert "synthetic-echo-marker" not in json.dumps(result)
     page.click("#mx-clear")
     page.set_input_files("#mx-file", temp / "spanpic-comparison.json")
     expect(page.locator("#mx-prompt")).to_have_value(re.compile("Only"))
@@ -194,7 +215,11 @@ def run():
         calls.append(
             (request.url, request.post_data_json, request.headers.get("authorization"))
         )
-        if request.url.endswith("/ollama"):
+        if request.url.endswith("/echo"):
+            data = {
+                "choices": [{"message": {"content": request.headers["authorization"]}}]
+            }
+        elif request.url.endswith("/ollama"):
             data = {
                 "message": {"content": "second"},
                 "done": True,
@@ -221,7 +246,7 @@ def run():
         usage(page, Path(directory))
         assert not calls
         compare(page, Path(directory))
-        assert len(calls) == 2
+        assert len(calls) == 3
         assert calls[0][2] == "Bearer once-only-test-key" and calls[1][2] is None
         assert (
             calls[0][1]["messages"]

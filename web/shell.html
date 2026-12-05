@@ -1,71 +1,327 @@
 <!doctype html>
 <html lang="en-US">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
-<title>SpanPic · Review a code change</title>
-<meta property="og:title" content="SpanPic">
-<meta property="og:description" content="Compare test runs, follow a slow request and see what a model call costs.">
-<meta property="og:image" content="https://rubyxbtc.github.io/spanpic/cover.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Explore traces from Python, Node.js and OpenTelemetry. Compare latency and model costs, inspect overlap, and share an offline report.">
-<link rel="icon" href="data:image/svg+xml;base64,@@ICON@@">
-<style>@@CSS@@</style>
-</head>
-<body>
-<header class="mast">
-<a class="brand" href="#top">@@LOGO@@ SpanPic</a>
-<nav aria-label="Main">
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Alat">Workbench</a>
-<a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Panduan">Guide</a>
-<a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
-<select id="language" aria-label="Language / Bahasa"><option value="en-US">English (US)</option><option value="id">Indonesia</option></select>
-<button id="theme" aria-label="Switch theme" title="Switch theme">◐</button>
-</nav></header>
-<main id="top">
-<div id="landing" hidden>
-<section class="hero">
-<div class="intro">
-<a class="tag" href="https://github.com/rubyxbtc/spanpic/releases/tag/v0.4.0">SpanPic 0.4.0 ↗</a>
-<h1 data-id="Kodenya berubah. Apa hasilnya?">What changed after the patch?</h1>
-<p data-id="Coba geser waktu mulai cek stok. Dua panggilan yang sama bisa selesai 360 ms lebih awal. Lalu buka rekaman sendiri untuk membandingkan waktu tunggu, tes, atau biaya model.">Move the stock lookup in this example. The same two calls can finish 360 ms sooner. Then try your own code and compare request times, test results or model costs.</p>
-<div class="cta"><a class="primary labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Buka alat">Open workbench</a><a href="#report" data-id="Lihat trace">View traces</a><a href="https://github.com/rubyxbtc/spanpic/releases/latest" data-id="Unduh">Download</a></div>
-</div>
-<figure class="experiment">
-<figcaption><span data-id="Simulasi pencarian">Simulated search</span><small data-id="Durasi total">Elapsed time</small></figcaption>
-<div class="number"><strong id="elapsed">680 ms</strong><span id="saving"></span></div>
-<div class="ruler"><span>0</span><span>520</span><span>1,040 ms</span></div>
-<div class="lanes" aria-hidden="true">
-<div><b data-id="Preferensi">Preferences</b><i style="left:0;width:7.692%;background:#98acc6"></i></div>
-<div><b data-id="Pesanan">Orders</b><i style="left:7.692%;width:49.038%"></i></div>
-<div><b data-id="Stok">Stock</b><i id="stockBar"></i></div>
-<div><b data-id="Respons">Response</b><i id="responseBar"></i></div>
-</div>
-<label for="delay"><span data-id="Geser waktu mulai cek stok">Move the stock lookup</span><output id="when">80 ms</output></label>
-<input type="range" id="delay" min="80" max="590" value="80" step="10">
-<p id="reason"></p>
-</figure></section>
-<nav class="shortcuts" aria-label="Tools">
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#setup" data-id="Pindai proyek">Scan a project</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#review" data-id="Bandingkan tes">Compare tests</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#code" data-id="Periksa kode">Inspect code</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#network" data-id="Uji API">Test an API</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#usage" data-id="Hitung biaya">Check costs</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#models" data-id="Bandingkan model">Compare models</a>
-</nav>
-<div class="samples"><span data-id="Buka contoh">Load an example</span><button id="searchDemo" data-id="API paralel">Parallel API calls</button><button id="aiDemo" data-id="Biaya dan retry AI">AI cost and retries</button><button id="customDemo" data-id="Atur durasi sendiri">Edit the timings</button></div>
-</div>
-@@PANEL@@
-<section id="start" hidden>
-<div><h2 data-id="Coba dengan kode sendiri">Try it on your code</h2>
-<p data-id="Pilih paket dari rilis GitHub. Kalau sudah punya ekspor OpenTelemetry dalam format OTLP JSON, langsung buka filenya di atas.">Install a package from the GitHub release. Already have an OpenTelemetry export? Open the OTLP JSON file above.</p>
-<p><a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Baca panduan lengkap">Read the full guide</a> &nbsp; · &nbsp; <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk" data-id="Bahasa lain">Other languages</a></p>
-</div>
-<div class="installBox"><div class="installNav"><button id="py" aria-pressed="true">Python</button><button id="js" aria-pressed="false">Node.js</button><button id="install" data-id="Salin perintah">Copy commands</button></div><pre id="command"></pre><small id="installNote" role="status"></small></div>
-</section>
-</main>
-<footer class="foot"><span>SpanPic · <a href="https://github.com/rubyxbtc">Langit Tahta Widodo</a> · MIT</span><a href="https://github.com/rubyxbtc/spanpic/discussions" data-id="Diskusi di GitHub">Discuss on GitHub</a></footer>
-<script type="application/json" id="data">__SPANPIC_DATA__</script>
-<script>@@JS@@</script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>SpanPic · Compare request traces locally</title>
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="SpanPic · Compare request traces locally"
+    />
+    <meta
+      property="og:description"
+      content="Follow a 50 ms slowdown across ten sample traces. Inspect the operations, review what you share and rerun the same request after a fix."
+    />
+    <meta
+      property="og:image"
+      content="https://rubyxbtc.github.io/spanpic/cover.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="Compare request traces before and after a code change. Inspect overlapping calls, retries and model costs in your browser. Open SpanPic or OpenTelemetry JSON locally."
+    />
+    <link rel="icon" href="data:image/svg+xml;base64,@@ICON@@" />
+    <style>
+      @@CSS@@;
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#report" data-id="Langsung ke penampil trace"
+      >Skip to trace viewer</a
+    >
+    <header class="mast">
+      <a class="brand" href="#top"
+        ><span aria-hidden="true">@@LOGO@@</span>SpanPic</a
+      >
+      <nav aria-label="Main" data-id-aria-label="Utama">
+        <a
+          class="labLink"
+          href="https://rubyxbtc.github.io/spanpic/lab.html"
+          data-id="Alat"
+          >Workbench</a
+        >
+        <a
+          class="guide"
+          href="https://rubyxbtc.github.io/spanpic/docs.html"
+          data-id="Panduan"
+          >Guide</a
+        >
+        <a href="#start" id="installLink" data-id="Instalasi" hidden>Install</a>
+        <a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
+      </nav>
+      <div class="preferences">
+        <select id="language" aria-label="Language / Bahasa">
+          <option value="en-US">English (US)</option>
+          <option value="id">Indonesia</option>
+        </select>
+        <button id="theme" aria-label="Switch theme" title="Switch theme">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20">
+            <circle
+              cx="10"
+              cy="10"
+              r="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              fill="none"
+            />
+            <path d="M10,2a8,8 0 0,0 0,16Z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main id="top">
+      <div id="landing" hidden>
+        <section class="hero" aria-labelledby="question">
+          <div class="intro">
+            <p class="kicker" data-id="Perbandingan trace lokal">
+              Local trace comparison
+            </p>
+            <h1
+              id="question"
+              data-id="Kenapa responsnya 50&nbsp;ms lebih lambat?"
+            >
+              Where did the extra 50 ms go?
+            </h1>
+            <p
+              class="lead"
+              data-id="Bandingkan waktu tiap panggilan sebelum dan sesudah kode berubah. Pilih hasil yang perlu dilihat rekan tim atau agen AI, lalu ukur lagi setelah perbaikan."
+            >
+              See which calls took longer after a code change. Share the
+              relevant timings with a teammate or coding agent, then rerun the
+              request to check your fix.
+            </p>
+            <div class="cta">
+              <button class="primary" id="regressionDemo">
+                <span data-id="Telusuri contoh">Inspect the example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button id="openTraces" data-id="Bandingkan trace sendiri">
+                Compare your traces
+              </button>
+            </div>
+            <p
+              class="localNote"
+              data-id="Berkas JSON SpanPic dan OpenTelemetry diproses di tab ini."
+            >
+              SpanPic and OpenTelemetry JSON files stay in this tab.
+            </p>
+          </div>
+          <figure class="samplePlot" aria-labelledby="plotTitle">
+            <figcaption id="plotTitle">
+              <span data-id="Durasi permintaan">Request duration</span
+              ><small data-id="Data simulasi · ms">Simulated data · ms</small>
+            </figcaption>
+            <div class="plotSummary">
+              <div class="prior">
+                <span data-id="Median acuan">Baseline median</span
+                ><strong id="priorMedian"></strong>
+              </div>
+              <div class="later">
+                <span data-id="Median kandidat">Candidate median</span
+                ><strong id="laterMedian"></strong>
+              </div>
+            </div>
+            <div id="distribution"></div>
+          </figure>
+        </section>
+        <div class="samples">
+          <h2 data-id="Penampil trace">Trace viewer</h2>
+          <div class="sampleLinks">
+            <span data-id="Contoh lain">More examples</span>
+            <button id="searchDemo" data-id="Panggilan paralel">
+              Parallel calls
+            </button>
+            <button id="aiDemo" data-id="Percobaan ulang model">
+              Model retries
+            </button>
+            <button id="customDemo" data-id="Ubah durasi">Edit timings</button>
+            <a href="#overlap" data-id="Geser waktu mulai">Move a call</a>
+          </div>
+        </div>
+      </div>
+      <h1
+        id="reportHeading"
+        class="visuallyHidden"
+        data-id="Penampil trace SpanPic"
+      >
+        SpanPic trace viewer
+      </h1>
+      @@PANEL@@
+      <div id="resourcesForDemo" hidden>
+        <section id="start" aria-labelledby="startTitle">
+          <div>
+            <h2 id="startTitle" data-id="Jalankan SpanPic secara lokal">
+              Run SpanPic locally
+            </h2>
+            <p
+              data-id="Perintah ini memakai kode terbaru dari cabang main. Mulai di folder kosong dengan Git dan Python 3.10+ (lingkungan virtual) atau Node.js 18.17+. Buka spanpic-demo.html di peramban."
+            >
+              These commands use the current main branch. Start in an empty
+              folder with Git and either Python 3.10+ in a virtual environment
+              or Node.js 18.17+. Open spanpic-demo.html in your browser.
+            </p>
+            <p>
+              <a
+                href="https://github.com/rubyxbtc/spanpic/tree/main/sdk"
+                data-id="Panduan SDK"
+                >SDK guide</a
+              >
+              ·
+              <a
+                href="https://github.com/rubyxbtc/spanpic/releases/latest"
+                data-id="Unduh aplikasi dan paket"
+                >Desktop and package downloads</a
+              >
+            </p>
+          </div>
+          <div class="installBox">
+            <div class="installNav">
+              <button id="py" aria-pressed="true">Python</button
+              ><button id="js" aria-pressed="false">Node.js</button
+              ><button id="install" data-id="Salin perintah">
+                Copy commands
+              </button>
+            </div>
+            <pre id="command"></pre>
+            <small id="installNote" role="status"></small>
+          </div>
+        </section>
+        <section id="overlap" aria-labelledby="overlapTitle">
+          <div>
+            <h2
+              id="overlapTitle"
+              data-id="Apa pengaruh dua panggilan yang berjalan bersamaan?"
+            >
+              What changes when two calls overlap?
+            </h2>
+            <p
+              data-id="Pada contoh ini, pengambilan pesanan dan pengecekan stok bisa berjalan bersamaan. Geser waktu mulai cek stok dan lihat kapan respons selesai. Durasi tiap panggilan tetap sama."
+            >
+              In this example, the orders and stock lookups can run at the same
+              time. Move the start of the stock lookup and watch when the
+              response finishes. Each call still takes the same amount of time.
+            </p>
+            <p>
+              <a
+                href="#report"
+                id="inspectOverlap"
+                data-id="Lihat contoh sebelum dan sesudah"
+                >See the before and after example</a
+              >
+            </p>
+          </div>
+          <figure class="experiment">
+            <figcaption>
+              <span data-id="Simulasi pencarian">Simulated search</span
+              ><small data-id="Durasi total">Elapsed time</small>
+            </figcaption>
+            <div class="number">
+              <strong id="elapsed">680 ms</strong><span id="saving"></span>
+            </div>
+            <div class="ruler" aria-hidden="true">
+              <span>0</span><span>520</span><span>1,040 ms</span>
+            </div>
+            <div class="lanes" aria-hidden="true">
+              <div>
+                <b data-id="Preferensi">Preferences</b
+                ><i style="left: 0; width: 7.692%; background: #98acc6"></i>
+              </div>
+              <div>
+                <b data-id="Pesanan">Orders</b
+                ><i style="left: 7.692%; width: 49.038%"></i>
+              </div>
+              <div><b data-id="Stok">Stock</b><i id="stockBar"></i></div>
+              <div>
+                <b data-id="Respons">Response</b><i id="responseBar"></i>
+              </div>
+            </div>
+            <label for="delay"
+              ><span data-id="Mulai cek stok">Start stock lookup</span
+              ><output id="when" for="delay">80 ms</output></label
+            >
+            <input
+              type="range"
+              id="delay"
+              min="80"
+              max="590"
+              value="80"
+              step="10"
+              aria-describedby="reason"
+            />
+            <p id="reason"></p>
+          </figure>
+        </section>
+        <nav
+          class="shortcuts"
+          aria-label="Other tools"
+          data-id-aria-label="Alat lain"
+        >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#setup"
+            data-id="Pindai proyek"
+            >Scan a project</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#review"
+            data-id="Bandingkan tes"
+            >Compare tests</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#code"
+            data-id="Periksa kode"
+            >Inspect code</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#network"
+            data-id="Uji API"
+            >Test an API</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#usage"
+            data-id="Hitung biaya"
+            >Check costs</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#models"
+            data-id="Bandingkan model"
+            >Compare models</a
+          >
+        </nav>
+      </div>
+    </main>
+    <footer class="foot">
+      <span
+        >SpanPic ·
+        <a href="https://github.com/rubyxbtc">Langit Tahta Widodo</a> ·
+        MIT</span
+      ><a
+        href="https://github.com/rubyxbtc/spanpic/discussions"
+        data-id="Diskusi di GitHub"
+        >Discuss on GitHub</a
+      >
+    </footer>
+    <noscript
+      >Enable JavaScript to open the trace viewer. Aktifkan JavaScript untuk
+      membuka penampil trace.</noscript
+    >
+    <script type="application/json" id="data">
+      __SPANPIC_DATA__
+    </script>
+    <script>
+      @@JS@@
+    </script>
+  </body>
+</html>

@@ -47,8 +47,31 @@ function demo(parallel) {
 }
 
 function read(file) {
-  if (fs.statSync(file).size > 64000000) throw new Error("Expected a trace under 64 MB");
-  return JSON.parse(fs.readFileSync(file, "utf8"));
+  // Bound the read even if a recorder is still appending to this file.
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+  let bytes;
+  try {
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.size > 64_000_000)
+      throw new Error("Choose a regular trace file up to 64 MB");
+    bytes = Buffer.alloc(stat.size);
+    let offset = 0;
+    while (offset < bytes.length) {
+      const n = fs.readSync(fd, bytes, offset, bytes.length - offset);
+      if (!n) break;
+      offset += n;
+    }
+    if (offset !== bytes.length || fs.fstatSync(fd).size !== bytes.length)
+      throw new Error("The trace changed size while reading. Try again after recording ends.");
+  } finally {
+    fs.closeSync(fd);
+  }
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    // Some Node versions quote the offending input in JSON syntax errors.
+    throw new Error("Expected valid UTF-8 JSON. Check the file locally before retrying.");
+  }
 }
 
 function main(args) {
@@ -122,6 +145,8 @@ function main(args) {
   const expected = { demo: 0, view: 1, compare: 2 }[command];
   if (positionals.length !== expected || !output.toLowerCase().endsWith(".html"))
     throw new Error(help);
+  if (positionals.some((file) => path.resolve(file) === output))
+    throw new Error("Use a separate output file");
   const runs = command === "demo" ? [demo(false), demo(true)] : positionals.map(read);
   console.log(write(output, runs, { force }));
   if (command === "demo") console.log("Guide: https://rubyxbtc.github.io/spanpic/docs.html");

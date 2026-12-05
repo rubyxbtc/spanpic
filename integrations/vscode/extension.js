@@ -7,6 +7,10 @@ const { promisify } = require("node:util");
 
 const run = promisify(execFile);
 const english = (en) => en;
+const isLocalPath = (uri) =>
+  uri.scheme === "file" &&
+  typeof uri.fsPath === "string" &&
+  path.isAbsolute(uri.fsPath);
 
 function interpreterError(t) {
   return new Error(
@@ -115,7 +119,7 @@ function register(vscode, context) {
     if (
       files.some(
         (file) =>
-          file.scheme !== "file" || !/\.(?:jsonl?|ndjson)$/i.test(file.fsPath),
+          !isLocalPath(file) || !/\.(?:jsonl?|ndjson)$/i.test(file.fsPath),
       )
     ) {
       throw new Error(t("Choose a local JSON file.", "Pilih file JSON lokal."));
@@ -147,7 +151,7 @@ function register(vscode, context) {
             true,
           ));
     if (!uri) return;
-    if (uri.scheme !== "file" || !(await fs.stat(uri.fsPath)).isDirectory()) {
+    if (!isLocalPath(uri) || !(await fs.stat(uri.fsPath)).isDirectory()) {
       throw new Error(t("Choose a local folder.", "Pilih folder lokal."));
     }
     return uri.fsPath;

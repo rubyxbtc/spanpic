@@ -8,8 +8,7 @@ function label(value) {
   return value.trim();
 }
 function number(value, name, max = 1e12) {
-  if (!Number.isFinite(value) || value < 0 || value > max)
-    throw new RangeError("Invalid " + name);
+  if (!Number.isFinite(value) || value < 0 || value > max) throw new RangeError("Invalid " + name);
   return value;
 }
 function count(value, name, max = Number.MAX_SAFE_INTEGER) {
@@ -22,8 +21,7 @@ function metadata(fields) {
   const out = {};
   for (const k of ["service", "kind", "model", "source", "cache"])
     if (fields[k] !== undefined) out[k] = label(fields[k]);
-  for (const k of ["ttft_ms", "cpu_ms"])
-    if (fields[k] !== undefined) out[k] = number(fields[k], k);
+  for (const k of ["ttft_ms", "cpu_ms"]) if (fields[k] !== undefined) out[k] = number(fields[k], k);
   if (fields.memory_bytes !== undefined)
     out.memory_bytes = count(fields.memory_bytes, "memory_bytes");
   if (fields.retry !== undefined) {
@@ -40,7 +38,15 @@ function validate(trace) {
     trace.spans.length > 50000
   )
     throw new Error("Expected a SpanPic v1 JSON file with 1 to 50,000 spans");
-  label(trace.title);
+  // Reconstruct the v1 document before embedding it in a shareable HTML file.
+  // The original object can contain request bodies, headers or provider data.
+  const result = { version: 1, title: label(trace.title), spans: [] };
+  if (trace.language !== undefined) result.language = label(trace.language);
+  if (trace.example === true) result.example = true;
+  if (trace.warnings !== undefined) {
+    if (!Array.isArray(trace.warnings)) throw new Error("Expected a list of trace warnings");
+    result.warnings = trace.warnings.slice(0, 20).map(label);
+  }
   let previous = 0;
   trace.spans.forEach((s, i) => {
     if (
@@ -49,37 +55,60 @@ function validate(trace) {
       !(s.parent === null || (Number.isInteger(s.parent) && s.parent >= 0 && s.parent < i))
     )
       throw new Error("Invalid span or parent at row " + (i + 1));
-    label(s.name);
-    number(s.start, "start");
-    number(s.duration, "duration");
+    const row = {
+      name: label(s.name),
+      parent: s.parent,
+      start: number(s.start, "start"),
+      duration: number(s.duration, "duration"),
+      failed: s.failed,
+      ...metadata(s),
+    };
     if ((!i && s.start !== 0) || s.start < previous)
       throw new Error("Expected spans ordered from time zero");
     previous = s.start;
-    metadata(s);
     if (s.usage !== undefined) {
-      for (const k of ["input", "output", "unpriced"]) count(s.usage?.[k], k);
-      number(s.usage.usd, "usd", Number.MAX_VALUE);
+      row.usage = {
+        input: count(s.usage?.input, "input"),
+        output: count(s.usage.output, "output"),
+        usd: number(s.usage.usd, "usd", 1e290),
+        unpriced: count(s.usage.unpriced, "unpriced"),
+      };
     }
+    result.spans.push(row);
   });
-  return trace;
+  return result;
 }
 function viewerPath() {
   return path.join(__dirname, "viewer.html");
 }
+function replaceReport(output, body) {
+  const existing = fs.lstatSync(output, { throwIfNoEntry: false });
+  if (existing && !existing.isFile()) throw new Error("Choose a regular output file");
+  const folder = fs.mkdtempSync(path.join(path.dirname(output), ".spanpic-"));
+  const temporary = path.join(folder, "report");
+  try {
+    fs.writeFileSync(temporary, body, { flag: "wx", mode: 0o600 });
+    fs.renameSync(temporary, output);
+  } finally {
+    fs.rmSync(temporary, { force: true });
+    fs.rmdirSync(folder);
+  }
+}
 function write(output, traces, { force = false, demo = false } = {}) {
   const ext = path.extname(output).toLowerCase();
-  traces.forEach(validate);
+  const runs = traces.map(validate);
   let body;
-  if (ext === ".json" && traces.length === 1) {
-    body = JSON.stringify(traces[0], null, 2) + "\n";
+  if (ext === ".json" && runs.length === 1) {
+    body = JSON.stringify(runs[0], null, 2) + "\n";
   } else if (ext === ".html") {
     const template = fs.readFileSync(viewerPath(), "utf8");
     if (!template.includes("__SPANPIC_DATA__"))
       throw new Error("Missing report data slot in viewer.html");
-    const payload = JSON.stringify({ demo, traces }).replaceAll("<", "\\u003c");
+    const payload = JSON.stringify({ demo, traces: runs }).replaceAll("<", "\\u003c");
     body = template.replace("__SPANPIC_DATA__", () => payload);
   } else throw new Error("Use .html for comparisons or .html / .json for one run");
-  fs.writeFileSync(output, body, { flag: force ? "w" : "wx", mode: 0o600 });
+  if (force) replaceReport(output, body);
+  else fs.writeFileSync(output, body, { flag: "wx", mode: 0o600 });
   return output;
 }
 module.exports = { label, number, count, metadata, validate, viewerPath, write };

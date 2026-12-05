@@ -1,41 +1,67 @@
 <!doctype html>
 <html lang="en-US">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
-<title>SpanPic · Review a code change</title>
-<meta property="og:title" content="SpanPic">
-<meta property="og:description" content="Compare test runs, follow a slow request and see what a model call costs.">
-<meta property="og:image" content="https://rubyxbtc.github.io/spanpic/cover.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Explore traces from Python, Node.js and OpenTelemetry. Compare latency and model costs, inspect overlap, and share an offline report.">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNwYW5QaWMiPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjEzIiBmaWxsPSIjMTYyYjMyIi8+PHBhdGggZD0iTTEzIDEzaDIyTTEzIDI0aDEwTTI1IDM1aDEwIiBzdHJva2U9IiM3YWU2YmQiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTM0IDI0aDFNMTMgMzVoMSIgc3Ryb2tlPSIjZmZiNjgxIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==">
-<style>:root {
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>SpanPic · Compare request traces locally</title>
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="SpanPic · Compare request traces locally"
+    />
+    <meta
+      property="og:description"
+      content="Follow a 50 ms slowdown across ten sample traces. Inspect the operations, review what you share and rerun the same request after a fix."
+    />
+    <meta
+      property="og:image"
+      content="https://rubyxbtc.github.io/spanpic/cover.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="Compare request traces before and after a code change. Inspect overlapping calls, retries and model costs in your browser. Open SpanPic or OpenTelemetry JSON locally."
+    />
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNwYW5QaWMiPgogIDxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjEyIiBmaWxsPSIjMTEyZTMwIi8+CiAgPHBhdGggZmlsbD0iIzgzZWZkMSIgZD0iTTEwIDEwaDI4djZIMTB6TTEwIDIxaDE2djZIMTB6TTE4IDMyaDIwdjZIMTh6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmYWU3MSIgZD0iTTMwIDIxaDh2NmgtOHpNMTAgMzJoNHY2aC00eiIvPgo8L3N2Zz4=" />
+    <style>
+      :root {
   color-scheme: light;
   --bg: #f6f8f6;
   --panel: #fff;
-  --soft: #eef3f0;
-  --ink: #132b30;
-  --muted: #52686c;
-  --line: #d3dfdb;
-  --accent: #08745a;
-  --warm: #b85518;
-  --purple: #6655b7;
+  --soft: #eaf1ed;
+  --ink: #142c2d;
+  --muted: #4a6260;
+  --line: #cbd8d3;
+  --border: #738783;
+  --accent: #086553;
+  --warm: #a74a17;
+  --purple: #505da1;
   --mint: var(--accent);
-  --shadow: 0 8px 28px #13302a09;
+  --tint: #def2e9;
+  --amber-soft: #fff1dd;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --corner: 14px;
+  --gutter: clamp(16px, 4vw, 56px);
 }
 html.dark {
   color-scheme: dark;
-  --bg: #10181c;
-  --panel: #172329;
-  --soft: #203138;
-  --ink: #edf6f2;
-  --muted: #aec3c5;
-  --line: #364a51;
-  --accent: #75dfbb;
-  --warm: #ffb37b;
-  --purple: #b6a6ff;
+  --bg: #101b1c;
+  --panel: #182627;
+  --soft: #213435;
+  --ink: #f0f7f4;
+  --muted: #b5cac4;
+  --line: #38504d;
+  --border: #819993;
+  --accent: #7bdfbf;
+  --warm: #ffb778;
+  --purple: #bfbcff;
+  --tint: #153d33;
+  --amber-soft: #44301b;
 }
 * {
   box-sizing: border-box;
@@ -55,7 +81,7 @@ body {
 .mast,
 main,
 .foot {
-  width: min(1160px, calc(100% - 48px));
+  width: min(1160px, calc(100% - 2 * var(--gutter)));
   margin: auto;
 }
 a {
@@ -72,24 +98,21 @@ textarea {
 button,
 select,
 input:not([type="range"], [type="checkbox"], [type="radio"]),
-textarea,
-.cta a {
+textarea {
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 12px;
   max-width: 100%;
 }
 button,
-select,
-.cta a {
+select {
   cursor: pointer;
   font-size: 14px;
-  font-weight: 580;
-  min-height: 38px;
+  font-weight: 600;
+  min-height: 42px;
 }
 button:hover:not(:disabled),
-.cta a:hover,
 select:hover {
   border-color: var(--accent);
 }
@@ -97,15 +120,17 @@ button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-button.primary,
-.cta .primary {
+button.primary {
   background: var(--accent);
   color: var(--panel);
   border-color: transparent;
 }
+button.primary:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
 :focus-visible {
   outline: 3px solid var(--purple);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 input {
   accent-color: var(--accent);
@@ -121,32 +146,46 @@ h1,
 h2,
 h3 {
   line-height: 1.18;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 small {
   color: var(--muted);
 }
 pre,
 code {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--mono);
+}
+.visuallyHidden,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip:focus {
+  display: block;
+  padding: 12px var(--gutter);
 }
 .mast,
 .mast nav,
 .brand,
+.preferences,
 .cta,
 .samples,
+.sampleLinks,
 .foot,
-.installNav {
+.installNav,
+.shortcuts {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
 }
-.mast,
-.foot {
-  justify-content: space-between;
-  padding: 18px 0;
+.mast {
+  padding: 17px 0;
   border-bottom: 1px solid var(--line);
+  column-gap: clamp(20px, 4vw, 48px);
 }
 .mast a {
   color: inherit;
@@ -154,84 +193,296 @@ code {
   font-size: 14px;
   font-weight: 600;
 }
+.mast nav {
+  gap: 4px clamp(18px, 2.5vw, 32px);
+}
+.mast nav a,
+.shortcuts a,
+.sampleLinks a {
+  padding-block: 9px;
+}
 .mast .brand {
   font-size: 25px;
-  letter-spacing: -0.06em;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-weight: 730;
   gap: 10px;
 }
 .brand svg {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
+  display: block;
 }
 .mast a:hover,
-.cta a:hover {
+.shortcuts a:hover {
   text-decoration: underline;
 }
+.preferences {
+  margin-left: auto;
+  gap: 8px;
+}
 #theme {
-  font-size: 22px;
-  line-height: 1;
-  min-width: 40px;
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  padding: 6px;
 }
 .hero,
-#start {
+#start,
+#overlap {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   align-items: center;
-  gap: 6%;
-  padding: 56px 0 40px;
+  gap: clamp(26px, 5vw, 68px);
+  padding-block: clamp(36px, 5vw, 70px);
 }
-.tag {
-  font:
-    600 13px ui-monospace,
-    monospace;
-  text-decoration: none;
+.kicker {
+  color: var(--accent);
+  font: 650 13px/1.4 var(--mono);
+  letter-spacing: 0.035em;
 }
 .hero h1 {
-  font-size: clamp(40px, 5.1vw, 72px);
-  line-height: 1.02;
-  letter-spacing: -0.062em;
-  margin: 15px 0 22px;
-  max-width: 15ch;
+  font-size: clamp(42px, 4.95vw, 70px);
+  line-height: 1.03;
+  letter-spacing: -0.056em;
+  margin: 17px 0 22px;
+  text-wrap: balance;
 }
-.intro p,
-#start p {
+:lang(id) .hero h1 {
+  font-size: clamp(35px, 4.2vw, 58px);
+}
+.lead,
+#start p,
+#overlap > div p {
   color: var(--muted);
-  font-size: 17px;
-  max-width: 53ch;
+  font-size: clamp(16px, 1.35vw, 18px);
+  max-width: 56ch;
   line-height: 1.6;
 }
 .cta {
-  margin-top: 25px;
+  margin-top: 26px;
   gap: 10px;
 }
-.cta a {
-  text-decoration: none;
+.cta button {
   padding: 12px 17px;
+  font-size: 15px;
+  min-height: 48px;
 }
+.cta .primary span + span {
+  margin-inline-start: 7px;
+}
+.localNote {
+  margin-top: 13px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.samplePlot,
 .experiment {
-  background: #15292f;
-  color: #edf8f5;
-  padding: 25px 29px;
-  border-radius: 18px;
-  box-shadow: 0 14px 40px #09292e15;
+  --before-color: #82dfc0;
+  --after-color: #ffb274;
+  --faint: #bdd0ca;
+  background: #112a2a;
+  color: #f5fcf8;
+  border: 1px solid #2e4847;
+  padding: clamp(19px, 2.6vw, 33px);
+  border-radius: var(--corner);
   font-size: 14px;
-  min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
+.samplePlot figcaption,
 .experiment figcaption,
 .experiment label,
 .ruler {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 3px 12px;
 }
+.samplePlot figcaption,
 .experiment figcaption {
-  font-weight: 600;
+  font-weight: 660;
+  font-size: 17px;
+  letter-spacing: -0.018em;
 }
+.samplePlot small,
 .experiment small,
 .ruler,
 .experiment p {
-  color: #bfd0d3;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: normal;
+}
+.plotSummary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0 22px;
+}
+.prior {
+  --series: var(--before-color);
+}
+.later {
+  --series: var(--after-color);
+}
+.plotSummary span {
+  font-size: 13px;
+  color: var(--faint);
+}
+.plotSummary span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 2px;
+  background: var(--series);
+}
+.plotSummary strong {
+  display: block;
+  color: var(--series);
+  font-weight: 610;
+  font-size: clamp(26px, 3.1vw, 41px);
+  letter-spacing: -0.044em;
+  line-height: 1.25;
+}
+#distribution {
+  --plot-height: clamp(132px, 14vw, 175px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4%;
+  padding-inline: 2%;
+  background:
+    linear-gradient(#47605e 1px, transparent 1px) 0 var(--plot-height) / 100%
+      100% no-repeat,
+    repeating-linear-gradient(to top, #314948 0 1px, transparent 1px 25%) top
+      left / 100% var(--plot-height) no-repeat;
+}
+.trial {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8%;
+  text-align: center;
+  font: 13px/1.4 var(--mono);
+}
+.trial dt {
+  grid-column: span 2;
+  grid-row: 2;
+  color: var(--faint);
+  margin-top: 10px;
+}
+.trial dd {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  height: var(--plot-height);
+  margin: 0;
+}
+.trial dd::after {
+  content: "";
+  width: min(100%, 32px);
+  height: var(--height);
+  margin-top: 6px;
+  background: var(--series);
+  border-radius: 4px 4px 0 0;
+}
+.plotSummary .later span::before,
+.trial .later::after {
+  background:
+    repeating-linear-gradient(135deg, #112a2a30 0 2px, transparent 2px 7px),
+    var(--series);
+}
+.samples {
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+  justify-content: space-between;
+}
+.sampleLinks {
+  gap: 8px;
+  font-size: 14px;
+}
+.sampleLinks > span {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.sampleLinks a {
+  margin-left: 6px;
+}
+#report,
+#start,
+#overlap {
+  scroll-margin-top: 16px;
+}
+#report {
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+#report #sp-drop.sp-card,
+#report details.sp-card,
+#report #exports.sp-card {
+  border-radius: var(--corner);
+}
+#report #sp-drop .sp-bar :is(button, select),
+#report #sp-drop .sp-filters :is(input, select),
+#report #exports .sp-actions button,
+#report #exports .sp-export-heading button,
+#report #exports textarea {
+  border-color: var(--border);
+  min-height: 42px;
+}
+#report #sp-drop .sp-bar #open,
+#report #exports .sp-export-heading .sp-primary {
+  background: var(--accent);
+  color: var(--panel);
+}
+#report #sp-drop .sp-bar :is(button, select):hover,
+#report #sp-drop .sp-filters :is(input, select):hover,
+#report #exports button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+#report #sp-drop :is(button, select, input):focus-visible,
+#report #exports :focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+#report #sp-drop #source {
+  color: var(--accent);
+}
+#start,
+#overlap {
+  border-top: 1px solid var(--line);
+}
+#start {
+  margin-top: 38px;
+  align-items: start;
+}
+#start p,
+#overlap > div p {
+  margin: 14px 0;
+  font-size: 16px;
+}
+.installNav {
+  gap: 6px;
+}
+.installNav [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#install {
+  margin-left: auto;
+}
+#command {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #112a2a;
+  color: #d5f7ea;
+  padding: 18px;
+  border-radius: 10px;
+  font-size: 14px;
 }
 .number {
   display: flex;
@@ -239,24 +490,23 @@ code {
   flex-wrap: wrap;
   gap: 0 14px;
   margin: 4px 0 16px;
-  font-variant-numeric: tabular-nums;
 }
 .number strong {
   font-size: 36px;
   letter-spacing: -0.045em;
 }
 #saving {
-  color: #83e8c8;
+  color: var(--before-color);
 }
 .ruler {
   margin-left: 104px;
-  font: 12px monospace;
+  font: 12px var(--mono);
 }
 .lanes {
   margin: 6px 0 19px 104px;
   padding: 2px 0;
-  background: linear-gradient(90deg, #40565e 1px, transparent 1px) 0 0/25% 100%;
-  border-right: 1px solid #40565e;
+  background: linear-gradient(90deg, #506560 1px, transparent 1px) 0 0/25% 100%;
+  border-right: 1px solid #506560;
 }
 .lanes div {
   position: relative;
@@ -272,149 +522,136 @@ code {
   height: 15px;
   position: absolute;
   top: 7px;
-  background: #72dfb8;
+  background: var(--before-color);
   border-radius: 3px;
-  transform-origin: left;
-  animation: grow 0.58s ease-out;
-}
-@keyframes grow {
-  from {
-    transform: scaleX(0.1);
-  }
 }
 #stockBar {
-  background: #ffb47e;
+  background: var(--after-color);
   width: 34.615%;
 }
 #responseBar {
-  background: #baaff8;
+  background: #b7c4e4;
   width: 8.654%;
 }
 .experiment label {
-  border-top: 1px solid #395059;
+  border-top: 1px solid #48625e;
   padding-top: 15px;
 }
 #delay {
   width: 100%;
-  margin: 6px 0 0;
-  accent-color: #ffb47e;
+  min-height: 36px;
+  margin: 5px 0 0;
+  accent-color: var(--after-color);
   cursor: ew-resize;
 }
+#delay:focus-visible {
+  outline-color: var(--after-color);
+}
 .experiment p {
-  font-size: 13px;
-  min-height: 3em;
   margin-top: 4px;
 }
-.samples {
-  margin: 10px 0 16px;
-  gap: 9px;
-}
-.samples span {
-  color: var(--muted);
-  font-size: 14px;
-  margin-right: 5px;
-}
-#report {
-  scroll-margin-top: 12px;
-  margin-top: 22px;
-}
-#start {
+.shortcuts {
   border-top: 1px solid var(--line);
-  margin-top: 40px;
-  align-items: start;
+  padding-top: 15px;
+  gap: 4px 22px;
 }
-#start p {
-  margin: 13px 0;
-  font-size: 16px;
-}
-.installBox {
-  min-width: 0;
-}
-.installNav {
-  gap: 6px;
-}
-.installNav [aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-#install {
-  margin-left: auto;
-}
-#command {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: #15292f;
-  color: #d5f7ea;
-  padding: 18px;
-  border-radius: 10px;
+.shortcuts a {
+  font-weight: 600;
   font-size: 14px;
+  text-decoration: none;
 }
 .foot {
-  border: 0;
+  justify-content: space-between;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 14px;
-  margin-top: 28px;
+  margin-top: 16px;
   padding: 24px 0;
 }
-@media (max-width: 820px) {
+@media (max-width: 860px) {
   .hero,
-  #start {
-    grid-template-columns: 1fr;
-    gap: 26px;
-    padding: 30px 0 18px;
+  #start,
+  #overlap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 30px;
   }
   .hero h1 {
-    max-width: 19ch;
+    max-width: 18ch;
+    font-size: clamp(38px, 7vw, 56px);
+    margin: 12px 0 16px;
   }
-  .intro p {
+  .lead {
     max-width: 65ch;
   }
+  .cta {
+    margin-top: 20px;
+  }
 }
-@media (max-width: 600px) {
-  .mast,
-  main,
-  .foot {
-    width: calc(100% - 26px);
-  }
-  .mast,
-  .mast nav {
-    gap: 9px;
+@media (max-width: 700px) {
+  .mast {
+    gap: 8px;
+    padding: 12px 0 4px;
   }
   .mast nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px 14px;
+  }
+  .samples {
+    padding-top: 22px;
+  }
+  .sampleLinks > span {
     width: 100%;
   }
-  .mast nav select {
-    margin-left: auto;
+  .preferences select {
+    font-size: 16px;
+    padding-inline: 6px;
   }
-  .mast {
-    padding: 12px 0;
+}
+@media (max-width: 460px) {
+  .preferences select {
+    padding-inline: 1px;
   }
-  .experiment {
-    padding: 18px;
+  .mast .brand {
+    font-size: 20px;
+    gap: 7px;
   }
-  .ruler,
-  .lanes {
-    margin-left: 84px;
+  .brand svg {
+    width: 30px;
+    height: 30px;
   }
-  .lanes b {
-    left: -84px;
+  .cta button {
+    font-size: 14px;
+    padding: 10px 11px;
+  }
+  .samplePlot {
+    padding: 16px 13px;
+  }
+  #distribution {
+    padding: 0;
+    gap: 3%;
+  }
+  .trial {
+    font-size: 11px;
+    gap: 0 5%;
+  }
+  .plotSummary span {
     font-size: 12px;
   }
-  .samples span {
+}
+@media (max-width: 390px) {
+  .cta button {
     width: 100%;
   }
-  .intro p {
-    font-size: 16px;
+}
+@media (forced-colors: active) {
+  .trial dd::after {
+    border: 1px solid CanvasText;
   }
-  .cta a {
-    padding: 10px;
-  }
-  .installNav button {
-    padding: 7px;
-  }
-  .hero h1 {
-    font-size: 39px;
+  .trial .later::after {
+    border-style: dashed;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -428,42 +665,11 @@ code {
 }
 @media print {
   .mast,
+  .skip,
   #landing,
-  #start,
+  #resourcesForDemo,
   .foot {
     display: none !important;
-  }
-}
-
-.shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  margin: 0 0 28px;
-  padding: 14px 0;
-  border-block: 1px solid var(--line);
-}
-.shortcuts a {
-  font-weight: 570;
-  font-size: 14px;
-  text-decoration: none;
-}
-.shortcuts a:hover {
-  text-decoration: underline;
-}
-.mast nav {
-  flex-wrap: wrap;
-}
-@media (max-width: 420px) {
-  .mast nav a {
-    font-size: 13px;
-  }
-  .mast nav select {
-    padding-inline: 4px;
-    font-size: 12px;
-  }
-  .mast nav {
-    gap: 7px;
   }
 }
 
@@ -1009,6 +1215,190 @@ code {
   }
 }
 
+/* Group comparisons keep sample membership separate from the single-run filters. */
+#report #evidence {
+  scroll-margin-block-start: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#report #timelineNote {
+  padding-bottom: 0;
+}
+#report #timelineNote h2 {
+  font-size: 18px;
+}
+#report #evidence:not([open]) + #sp-drop #timelineNote {
+  display: none;
+}
+#report #groupSummary {
+  font-size: 18px;
+  padding-block: 5px;
+}
+#report #evidence summary {
+  scroll-margin-top: 16px;
+}
+#report #evidence .ev-toolbar,
+#report #groupEmpty:not(:empty),
+#report #groupStatus:not(:empty) {
+  margin-block: 14px;
+}
+#report #evidence details {
+  padding: 14px 0;
+}
+#report #evidence summary + * {
+  margin-top: 14px;
+}
+#report #evidence .ev-downloads {
+  margin-block: 4px 10px;
+}
+#report #evidence .ev-downloads button {
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-inline: 0;
+  margin-inline-end: 8px;
+}
+#report #evidence .ev-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+#report #groupReport h2 {
+  font-size: 18px;
+}
+#report #groupChange {
+  display: block;
+  font-weight: 610;
+  letter-spacing: -0.035em;
+  font-size: clamp(24px, 4vw, 42px);
+}
+#report #groupNumbers,
+#report #sampleLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 14px;
+}
+#report #groupNumbers > div {
+  background: var(--soft);
+  border-inline-start: 4px solid var(--accent);
+  padding: 14px 18px;
+  font-size: 14px;
+}
+#report #groupNumbers > div + div {
+  border-color: var(--warm);
+}
+#report #groupNumbers .ev-median {
+  font-size: 24px;
+  line-height: 1.2;
+}
+#report #operationRows button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr minmax(96px, .8fr);
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-weight: 430;
+  border-radius: 0;
+  border-color: transparent transparent var(--line);
+  padding: 12px;
+  line-height: 1.5;
+}
+#report #operationRows button small {
+  display: block;
+}
+#report #operationRows button[aria-pressed=true] {
+  background: var(--focus);
+  box-shadow: inset 4px 0 var(--accent);
+  border-color: var(--accent);
+}
+#report #evidence .ev-pages {
+  margin-block: 12px 20px;
+}
+#report #operationDetail {
+  padding: 18px;
+  background: var(--soft);
+  margin-bottom: 16px;
+}
+#report #operationDetail details {
+  padding-bottom: 0;
+}
+#report #sampleLinks button {
+  text-align: left;
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+#report #groupAssignments {
+  margin-top: 12px;
+  max-height: 330px;
+  overflow: auto;
+  padding: 4px;
+}
+#report #groupAssignments label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+#report #groupAssignments select {
+  min-width: 140px;
+}
+#report #evidence .ev-options {
+  gap: 5px 16px;
+  margin: 12px 0;
+}
+#report #evidence .ev-options label {
+  padding: 6px 0;
+}
+#report #evidencePreview {
+  display: block;
+  width: 100%;
+  margin: 8px 0 14px;
+  padding: 14px;
+  font: 14px/1.55 var(--mono, ui-monospace, monospace);
+  color: var(--ink);
+  background: var(--soft);
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  #report #operationRows button {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #report #operationRows strong {
+    grid-column: 1/-1;
+  }
+  #report #sampleLinks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  #report #groupNumbers {
+    gap: 6px;
+  }
+  #report #groupNumbers > div {
+    padding: 10px;
+    font-size: 13px;
+  }
+  #report #groupNumbers .ev-median {
+    font-size: 20px;
+  }
+  #report #evidence .ev-head label input {
+    width: 100%;
+  }
+}
+@media print {
+  #evidence, #backToGroups { display: none !important; }
+}
+
 #exports {
   min-width: 0;
   color: var(--ink);
@@ -1195,53 +1585,225 @@ code {
   margin-top: 8px;
   font-size: 14px;
 }
-</style>
-</head>
-<body>
-<header class="mast">
-<a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="SpanPic"><rect width="48" height="48" rx="13" fill="#162b32"/><path d="M13 13h22M13 24h10M25 35h10" stroke="#7ae6bd" stroke-width="6" stroke-linecap="round"/><path d="M34 24h1M13 35h1" stroke="#ffb681" stroke-width="6" stroke-linecap="round"/></svg> SpanPic</a>
-<nav aria-label="Main">
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Alat">Workbench</a>
-<a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Panduan">Guide</a>
-<a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
-<select id="language" aria-label="Language / Bahasa"><option value="en-US">English (US)</option><option value="id">Indonesia</option></select>
-<button id="theme" aria-label="Switch theme" title="Switch theme">◐</button>
-</nav></header>
-<main id="top">
-<div id="landing" hidden>
-<section class="hero">
-<div class="intro">
-<a class="tag" href="https://github.com/rubyxbtc/spanpic/releases/tag/v0.4.0">SpanPic 0.4.0 ↗</a>
-<h1 data-id="Kodenya berubah. Apa hasilnya?">What changed after the patch?</h1>
-<p data-id="Coba geser waktu mulai cek stok. Dua panggilan yang sama bisa selesai 360 ms lebih awal. Lalu buka rekaman sendiri untuk membandingkan waktu tunggu, tes, atau biaya model.">Move the stock lookup in this example. The same two calls can finish 360 ms sooner. Then try your own code and compare request times, test results or model costs.</p>
-<div class="cta"><a class="primary labLink" href="https://rubyxbtc.github.io/spanpic/lab.html" data-id="Buka alat">Open workbench</a><a href="#report" data-id="Lihat trace">View traces</a><a href="https://github.com/rubyxbtc/spanpic/releases/latest" data-id="Unduh">Download</a></div>
-</div>
-<figure class="experiment">
-<figcaption><span data-id="Simulasi pencarian">Simulated search</span><small data-id="Durasi total">Elapsed time</small></figcaption>
-<div class="number"><strong id="elapsed">680 ms</strong><span id="saving"></span></div>
-<div class="ruler"><span>0</span><span>520</span><span>1,040 ms</span></div>
-<div class="lanes" aria-hidden="true">
-<div><b data-id="Preferensi">Preferences</b><i style="left:0;width:7.692%;background:#98acc6"></i></div>
-<div><b data-id="Pesanan">Orders</b><i style="left:7.692%;width:49.038%"></i></div>
-<div><b data-id="Stok">Stock</b><i id="stockBar"></i></div>
-<div><b data-id="Respons">Response</b><i id="responseBar"></i></div>
-</div>
-<label for="delay"><span data-id="Geser waktu mulai cek stok">Move the stock lookup</span><output id="when">80 ms</output></label>
-<input type="range" id="delay" min="80" max="590" value="80" step="10">
-<p id="reason"></p>
-</figure></section>
-<nav class="shortcuts" aria-label="Tools">
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#setup" data-id="Pindai proyek">Scan a project</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#review" data-id="Bandingkan tes">Compare tests</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#code" data-id="Periksa kode">Inspect code</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#network" data-id="Uji API">Test an API</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#usage" data-id="Hitung biaya">Check costs</a>
-<a class="labLink" href="https://rubyxbtc.github.io/spanpic/lab.html#models" data-id="Bandingkan model">Compare models</a>
-</nav>
-<div class="samples"><span data-id="Buka contoh">Load an example</span><button id="searchDemo" data-id="API paralel">Parallel API calls</button><button id="aiDemo" data-id="Biaya dan retry AI">AI cost and retries</button><button id="customDemo" data-id="Atur durasi sendiri">Edit the timings</button></div>
-</div>
-<section id="report" aria-label="Trace viewer" data-id-aria-label="Penampil rekaman">
+;
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#report" data-id="Langsung ke penampil trace"
+      >Skip to trace viewer</a
+    >
+    <header class="mast">
+      <a class="brand" href="#top"
+        ><span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="SpanPic">
+  <rect width="48" height="48" rx="12" fill="#112e30"/>
+  <path fill="#83efd1" d="M10 10h28v6H10zM10 21h16v6H10zM18 32h20v6H18z"/>
+  <path fill="#ffae71" d="M30 21h8v6h-8zM10 32h4v6h-4z"/>
+</svg></span>SpanPic</a
+      >
+      <nav aria-label="Main" data-id-aria-label="Utama">
+        <a
+          class="labLink"
+          href="https://rubyxbtc.github.io/spanpic/lab.html"
+          data-id="Alat"
+          >Workbench</a
+        >
+        <a
+          class="guide"
+          href="https://rubyxbtc.github.io/spanpic/docs.html"
+          data-id="Panduan"
+          >Guide</a
+        >
+        <a href="#start" id="installLink" data-id="Instalasi" hidden>Install</a>
+        <a href="https://github.com/rubyxbtc/spanpic">GitHub</a>
+      </nav>
+      <div class="preferences">
+        <select id="language" aria-label="Language / Bahasa">
+          <option value="en-US">English (US)</option>
+          <option value="id">Indonesia</option>
+        </select>
+        <button id="theme" aria-label="Switch theme" title="Switch theme">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20">
+            <circle
+              cx="10"
+              cy="10"
+              r="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              fill="none"
+            />
+            <path d="M10,2a8,8 0 0,0 0,16Z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main id="top">
+      <div id="landing" hidden>
+        <section class="hero" aria-labelledby="question">
+          <div class="intro">
+            <p class="kicker" data-id="Perbandingan trace lokal">
+              Local trace comparison
+            </p>
+            <h1
+              id="question"
+              data-id="Kenapa responsnya 50&nbsp;ms lebih lambat?"
+            >
+              Where did the extra 50 ms go?
+            </h1>
+            <p
+              class="lead"
+              data-id="Bandingkan waktu tiap panggilan sebelum dan sesudah kode berubah. Pilih hasil yang perlu dilihat rekan tim atau agen AI, lalu ukur lagi setelah perbaikan."
+            >
+              See which calls took longer after a code change. Share the
+              relevant timings with a teammate or coding agent, then rerun the
+              request to check your fix.
+            </p>
+            <div class="cta">
+              <button class="primary" id="regressionDemo">
+                <span data-id="Telusuri contoh">Inspect the example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button id="openTraces" data-id="Bandingkan trace sendiri">
+                Compare your traces
+              </button>
+            </div>
+            <p
+              class="localNote"
+              data-id="Berkas JSON SpanPic dan OpenTelemetry diproses di tab ini."
+            >
+              SpanPic and OpenTelemetry JSON files stay in this tab.
+            </p>
+          </div>
+          <figure class="samplePlot" aria-labelledby="plotTitle">
+            <figcaption id="plotTitle">
+              <span data-id="Durasi permintaan">Request duration</span
+              ><small data-id="Data simulasi · ms">Simulated data · ms</small>
+            </figcaption>
+            <div class="plotSummary">
+              <div class="prior">
+                <span data-id="Median acuan">Baseline median</span
+                ><strong id="priorMedian"></strong>
+              </div>
+              <div class="later">
+                <span data-id="Median kandidat">Candidate median</span
+                ><strong id="laterMedian"></strong>
+              </div>
+            </div>
+            <div id="distribution"></div>
+          </figure>
+        </section>
+        <div class="samples">
+          <h2 data-id="Penampil trace">Trace viewer</h2>
+          <div class="sampleLinks">
+            <span data-id="Contoh lain">More examples</span>
+            <button id="searchDemo" data-id="Panggilan paralel">
+              Parallel calls
+            </button>
+            <button id="aiDemo" data-id="Percobaan ulang model">
+              Model retries
+            </button>
+            <button id="customDemo" data-id="Ubah durasi">Edit timings</button>
+            <a href="#overlap" data-id="Geser waktu mulai">Move a call</a>
+          </div>
+        </div>
+      </div>
+      <h1
+        id="reportHeading"
+        class="visuallyHidden"
+        data-id="Penampil trace SpanPic"
+      >
+        SpanPic trace viewer
+      </h1>
+      <section id="report" aria-label="Trace viewer" data-id-aria-label="Penampil rekaman">
+  <details class="sp-card" id="evidence">
+    <summary id="groupSummary" data-id="Bandingkan grup">Compare groups</summary>
+    <div class="ev-toolbar sp-row">
+      <button id="openBaseline" data-id="Buka acuan">Open baseline</button>
+      <button id="openCandidate" data-id="Buka kandidat">Open candidate</button>
+      <button id="groupDemo" data-id="Coba simulasi">Try sample</button>
+      <label><input type="checkbox" id="groupMask" /> <span data-id="Sembunyikan nama">Hide names</span></label>
+      <input id="groupFile" type="file" hidden multiple accept=".json,.jsonl,.ndjson,application/json" />
+    </div>
+    <p class="sp-muted" data-id="Pilih satu atau beberapa berkas SpanPic atau OTLP JSON untuk tiap sisi. Saat mengganti satu sisi, hasil sebelumnya masih bisa dibuka di linimasa.">Choose one or more SpanPic or OTLP JSON files per side. Replacing a group keeps earlier runs available in the timeline.</p>
+    <div class="sp-row ev-downloads">
+      <button id="downloadBaseline" data-id="Unduh contoh acuan">Download sample baseline</button>
+      <button id="downloadCandidate" data-id="Unduh contoh kandidat">Download sample candidate</button>
+    </div>
+    <div id="groupStatus" role="status"></div>
+    <details id="groupPicker">
+      <summary data-id="Pilih dari proses yang sudah dibuka">Choose from open runs</summary>
+      <div class="sp-row">
+        <button id="usePair" data-id="Pakai pasangan di linimasa">Use timeline pair</button>
+        <button id="swapGroups" data-id="Tukar grup">Swap groups</button>
+        <button id="clearGroups" data-id="Kosongkan pilihan">Clear selection</button>
+      </div>
+      <div id="groupAssignments"></div>
+    </details>
+    <div id="groupEmpty" role="status"></div>
+    <div id="groupReport" hidden>
+      <div class="ev-head">
+        <div>
+          <p id="groupKind" class="sp-muted"></p>
+          <h2 data-id="Perubahan median durasi">Change in median elapsed time</h2>
+          <strong id="groupChange"></strong>
+        </div>
+        <button class="sp-primary" id="shareGroup" data-id="Bagikan bukti">Share evidence</button>
+      </div>
+      <div id="groupNumbers"></div>
+      <p class="sp-muted" data-id="Durasi dihitung dari awal langkah pertama hingga langkah terakhir selesai, termasuk jeda.">Elapsed time runs from the first start to the last finish, including gaps.</p>
+      <p id="groupLimits"></p>
+      <div class="ev-head">
+        <h3 data-id="Operasi yang berubah">Changes by operation</h3>
+        <label><span data-id="Cari operasi">Find operation</span>
+          <input type="search" id="operationFilter" autocomplete="off" spellcheck="false" />
+        </label>
+      </div>
+      <p class="sp-muted" data-id="Pilih operasi untuk melihat setiap proses. Nama dan layanan yang sama dihitung bersama. Dalam satu proses, waktu yang beririsan dihitung sekali per operasi. Median hanya mencakup proses yang memuat operasi itu. Durasi antaroperasi bisa beririsan.">Select an operation to inspect its runs. Matching names and services are grouped. Overlap counts once per operation within a run. Medians use runs where the operation appears. Different operations can overlap.</p>
+      <div id="operationRows"></div>
+      <div class="sp-row ev-pages">
+        <small id="operationCount" role="status"></small>
+        <button id="operationPrev" data-id="Sebelumnya">Previous</button>
+        <button id="operationNext" data-id="Berikutnya">Next</button>
+      </div>
+      <section id="operationDetail" aria-labelledby="operationTitle" hidden>
+        <h3 id="operationTitle" aria-live="polite"></h3>
+        <p id="operationNote"></p>
+        <details id="operationSamples">
+          <summary data-id="Lihat setiap proses di linimasa">Inspect individual runs in the timeline</summary>
+          <div id="sampleLinks"></div>
+        </details>
+      </section>
+      <p id="groupRerun"></p>
+      <details id="groupShare">
+        <summary data-id="Bagikan bukti">Share evidence</summary>
+        <p data-id="Pratinjau hanya menyertakan angka dan label buatan SpanPic. ID operasi berlaku untuk pengelompokan ini. Biarkan perbandingan terbuka untuk mencocokkan ID. Durasi dan jumlah panggilan masih bisa mengungkap pola pribadi. Periksa teks ini sebelum membagikannya.">The preview uses measurements and generated labels. Operation IDs apply to this grouping. Keep it open to look up an ID. Timings and counts can still reveal private patterns. Read the text before sharing it.</p>
+        <div class="sp-row">
+          <label>Format <select id="evidenceFormat"><option>Markdown</option><option>JSON</option></select></label>
+          <label><span data-id="Batas">Limit</span>
+            <select id="evidenceLimit"><option value="2048">2 KiB</option><option selected value="8192">8 KiB</option><option value="32768">32 KiB</option></select>
+          </label>
+        </div>
+        <div class="sp-row ev-options">
+          <label><input type="checkbox" id="includeOperation" checked /> <span data-id="Operasi terpilih">Selected operation</span></label>
+          <label><input type="checkbox" id="includeSamples" /> <span data-id="Setiap proses">Individual runs</span></label>
+          <label><input type="checkbox" id="includeCost" /> <span data-id="Estimasi biaya">Estimated cost</span></label>
+          <label><input type="checkbox" id="includeRerun" checked /> <span data-id="Cara menguji ulang">Rerun steps</span></label>
+        </div>
+        <label for="evidencePreview" data-id="Pratinjau untuk dibagikan">Sharing preview</label>
+        <textarea id="evidencePreview" readonly spellcheck="false" rows="12"></textarea>
+        <div class="sp-row">
+          <button class="sp-primary" id="copyEvidence" data-id="Salin pratinjau">Copy preview</button>
+          <button id="saveEvidence" data-id="Unduh">Download</button>
+          <small id="evidenceSize"></small>
+        </div>
+        <p role="status" id="evidenceNotice"></p>
+      </details>
+    </div>
+  </details>
   <div class="sp-card" id="sp-drop">
+    <div id="timelineNote" class="sp-pad">
+      <h2 data-id="Linimasa tiap proses">Individual timeline</h2>
+      <p class="sp-muted" data-id="Pilih satu atau dua proses di bawah untuk memeriksa langkahnya. Pilihan ini dan filter linimasa tidak mengubah perbandingan grup.">Choose one or two runs below to inspect their steps. These choices and timeline filters leave the group comparison unchanged.</p>
+    </div>
     <div class="sp-bar sp-pad">
       <label class="sp-field">
         <span data-id="Proses aktif">Current run</span>
@@ -1354,7 +1916,8 @@ code {
         /></label>
       </div>
       <div id="detail" aria-live="polite">
-        <h3 id="selected"></h3>
+        <button hidden id="backToGroups" data-id="Kembali ke grup">Back to groups</button>
+        <h3 id="selected" tabindex="-1"></h3>
         <p id="info"></p>
         <p id="usage"></p>
         <div class="sp-row" id="relatives"></div>
@@ -1611,17 +2174,174 @@ code {
   </details>
 </section>
 
-<section id="start" hidden>
-<div><h2 data-id="Coba dengan kode sendiri">Try it on your code</h2>
-<p data-id="Pilih paket dari rilis GitHub. Kalau sudah punya ekspor OpenTelemetry dalam format OTLP JSON, langsung buka filenya di atas.">Install a package from the GitHub release. Already have an OpenTelemetry export? Open the OTLP JSON file above.</p>
-<p><a class="guide" href="https://rubyxbtc.github.io/spanpic/docs.html" data-id="Baca panduan lengkap">Read the full guide</a> &nbsp; · &nbsp; <a href="https://github.com/rubyxbtc/spanpic/tree/main/sdk" data-id="Bahasa lain">Other languages</a></p>
-</div>
-<div class="installBox"><div class="installNav"><button id="py" aria-pressed="true">Python</button><button id="js" aria-pressed="false">Node.js</button><button id="install" data-id="Salin perintah">Copy commands</button></div><pre id="command"></pre><small id="installNote" role="status"></small></div>
-</section>
-</main>
-<footer class="foot"><span>SpanPic · <a href="https://github.com/rubyxbtc">Langit Tahta Widodo</a> · MIT</span><a href="https://github.com/rubyxbtc/spanpic/discussions" data-id="Diskusi di GitHub">Discuss on GitHub</a></footer>
-<script type="application/json" id="data">__SPANPIC_DATA__</script>
-<script>"use strict";
+      <div id="resourcesForDemo" hidden>
+        <section id="start" aria-labelledby="startTitle">
+          <div>
+            <h2 id="startTitle" data-id="Jalankan SpanPic secara lokal">
+              Run SpanPic locally
+            </h2>
+            <p
+              data-id="Perintah ini memakai kode terbaru dari cabang main. Mulai di folder kosong dengan Git dan Python 3.10+ (lingkungan virtual) atau Node.js 18.17+. Buka spanpic-demo.html di peramban."
+            >
+              These commands use the current main branch. Start in an empty
+              folder with Git and either Python 3.10+ in a virtual environment
+              or Node.js 18.17+. Open spanpic-demo.html in your browser.
+            </p>
+            <p>
+              <a
+                href="https://github.com/rubyxbtc/spanpic/tree/main/sdk"
+                data-id="Panduan SDK"
+                >SDK guide</a
+              >
+              ·
+              <a
+                href="https://github.com/rubyxbtc/spanpic/releases/latest"
+                data-id="Unduh aplikasi dan paket"
+                >Desktop and package downloads</a
+              >
+            </p>
+          </div>
+          <div class="installBox">
+            <div class="installNav">
+              <button id="py" aria-pressed="true">Python</button
+              ><button id="js" aria-pressed="false">Node.js</button
+              ><button id="install" data-id="Salin perintah">
+                Copy commands
+              </button>
+            </div>
+            <pre id="command"></pre>
+            <small id="installNote" role="status"></small>
+          </div>
+        </section>
+        <section id="overlap" aria-labelledby="overlapTitle">
+          <div>
+            <h2
+              id="overlapTitle"
+              data-id="Apa pengaruh dua panggilan yang berjalan bersamaan?"
+            >
+              What changes when two calls overlap?
+            </h2>
+            <p
+              data-id="Pada contoh ini, pengambilan pesanan dan pengecekan stok bisa berjalan bersamaan. Geser waktu mulai cek stok dan lihat kapan respons selesai. Durasi tiap panggilan tetap sama."
+            >
+              In this example, the orders and stock lookups can run at the same
+              time. Move the start of the stock lookup and watch when the
+              response finishes. Each call still takes the same amount of time.
+            </p>
+            <p>
+              <a
+                href="#report"
+                id="inspectOverlap"
+                data-id="Lihat contoh sebelum dan sesudah"
+                >See the before and after example</a
+              >
+            </p>
+          </div>
+          <figure class="experiment">
+            <figcaption>
+              <span data-id="Simulasi pencarian">Simulated search</span
+              ><small data-id="Durasi total">Elapsed time</small>
+            </figcaption>
+            <div class="number">
+              <strong id="elapsed">680 ms</strong><span id="saving"></span>
+            </div>
+            <div class="ruler" aria-hidden="true">
+              <span>0</span><span>520</span><span>1,040 ms</span>
+            </div>
+            <div class="lanes" aria-hidden="true">
+              <div>
+                <b data-id="Preferensi">Preferences</b
+                ><i style="left: 0; width: 7.692%; background: #98acc6"></i>
+              </div>
+              <div>
+                <b data-id="Pesanan">Orders</b
+                ><i style="left: 7.692%; width: 49.038%"></i>
+              </div>
+              <div><b data-id="Stok">Stock</b><i id="stockBar"></i></div>
+              <div>
+                <b data-id="Respons">Response</b><i id="responseBar"></i>
+              </div>
+            </div>
+            <label for="delay"
+              ><span data-id="Mulai cek stok">Start stock lookup</span
+              ><output id="when" for="delay">80 ms</output></label
+            >
+            <input
+              type="range"
+              id="delay"
+              min="80"
+              max="590"
+              value="80"
+              step="10"
+              aria-describedby="reason"
+            />
+            <p id="reason"></p>
+          </figure>
+        </section>
+        <nav
+          class="shortcuts"
+          aria-label="Other tools"
+          data-id-aria-label="Alat lain"
+        >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#setup"
+            data-id="Pindai proyek"
+            >Scan a project</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#review"
+            data-id="Bandingkan tes"
+            >Compare tests</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#code"
+            data-id="Periksa kode"
+            >Inspect code</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#network"
+            data-id="Uji API"
+            >Test an API</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#usage"
+            data-id="Hitung biaya"
+            >Check costs</a
+          >
+          <a
+            class="labLink"
+            href="https://rubyxbtc.github.io/spanpic/lab.html#models"
+            data-id="Bandingkan model"
+            >Compare models</a
+          >
+        </nav>
+      </div>
+    </main>
+    <footer class="foot">
+      <span
+        >SpanPic ·
+        <a href="https://github.com/rubyxbtc">Langit Tahta Widodo</a> ·
+        MIT</span
+      ><a
+        href="https://github.com/rubyxbtc/spanpic/discussions"
+        data-id="Diskusi di GitHub"
+        >Discuss on GitHub</a
+      >
+    </footer>
+    <noscript
+      >Enable JavaScript to open the trace viewer. Aktifkan JavaScript untuk
+      membuka penampil trace.</noscript
+    >
+    <script type="application/json" id="data">
+      __SPANPIC_DATA__
+    </script>
+    <script>
+      "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
   const get = (key) => {
@@ -1645,14 +2365,23 @@ code {
   if (data.textContent.trim().startsWith("__"))
     data.textContent = '{"demo":false,"traces":[]}';
   const isDemo = JSON.parse(data.textContent).demo;
-  $("landing").hidden = $("start").hidden = !isDemo;
+  for (const id of ["landing", "installLink", "resourcesForDemo"])
+    $(id).hidden = !isDemo;
+  $("reportHeading").hidden = isDemo;
+  $("report").tabIndex = -1;
+  const publicSite = "https://rubyxbtc.github.io/spanpic/";
+  // The bundled index has sibling tools. A single exported report is portable.
+  const bundled =
+    isDemo &&
+    (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
+  const base = bundled ? url : publicSite;
   const originals = new WeakMap();
   function translate() {
     document.documentElement.lang = window.lang;
     $("language").value = window.lang;
     document.title = tr(
-      "SpanPic · Review a code change",
-      "SpanPic · Periksa perubahan kode",
+      "SpanPic · Compare request traces locally",
+      "SpanPic · Bandingkan trace permintaan secara lokal",
     );
     for (const attr of ["", "title", "placeholder", "aria-label"]) {
       const key = attr ? "data-id-" + attr : "data-id";
@@ -1672,18 +2401,25 @@ code {
         else node.textContent = value;
       });
     }
-    for (const link of document.querySelectorAll(".labLink")) {
-      const target = new URL(link.href);
+    for (const link of document.querySelectorAll(".labLink, .guide")) {
+      const target = new URL(
+        link.classList.contains("guide") ? "docs.html" : "lab.html",
+        base,
+      );
+      target.hash = link.hash;
       target.searchParams.set("lang", window.lang);
       link.href = target.href;
+      if (!bundled) {
+        let hint = link.querySelector(".onlineHint");
+        if (!hint) {
+          hint = document.createElement("span");
+          hint.className = "onlineHint";
+          link.append(hint);
+        }
+        hint.textContent = tr(" (online)", " (daring)");
+      }
     }
-    document
-      .querySelectorAll(".guide")
-      .forEach(
-        (a) =>
-          (a.href =
-            "https://rubyxbtc.github.io/spanpic/docs.html?lang=" + window.lang),
-      );
+    if (isDemo && window.SpanPicViewer?.regressionStats) drawSample();
     $("installNote").textContent = "";
     draw();
     themeLabel();
@@ -1691,12 +2427,11 @@ code {
   $("language").onchange = (e) => {
     window.lang = e.target.value;
     set("language", window.lang);
-    if (url.searchParams.has("lang")) {
-      url.searchParams.set("lang", window.lang);
-      try {
-        history.replaceState(null, "", url);
-      } catch {}
-    }
+    const current = new URL(location.href);
+    current.searchParams.set("lang", window.lang);
+    try {
+      history.replaceState(null, "", current);
+    } catch {}
     translate();
     window.dispatchEvent(new Event("languagechange"));
   };
@@ -1726,6 +2461,21 @@ code {
     $("when").textContent = start + " ms";
     $("elapsed").textContent = finish + 90 + " ms";
     $("saving").textContent = tr(saved + " ms saved", "Hemat " + saved + " ms");
+    $("delay").setAttribute(
+      "aria-valuetext",
+      tr(
+        "Start " +
+          start +
+          " ms. Response complete at " +
+          (finish + 90) +
+          " ms.",
+        "Mulai pada " +
+          start +
+          " ms. Respons selesai pada " +
+          (finish + 90) +
+          " ms.",
+      ),
+    );
     $("stockBar").style.left = (100 * start) / 1040 + "%";
     $("responseBar").style.left = (100 * finish) / 1040 + "%";
     $("reason").textContent =
@@ -1740,9 +2490,10 @@ code {
           );
   }
   $("delay").oninput = draw;
+  const clone = "git clone --depth 1 https://github.com/rubyxbtc/spanpic.git\n";
   const commands = {
-    py: "python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl\npython -m spanpic demo",
-    js: "npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz\nnpx spanpic demo",
+    py: clone + "python -m pip install ./spanpic\npython -m spanpic demo",
+    js: clone + "node ./spanpic/sdk/js/cli.cjs demo",
   };
   function select(key) {
     for (const k in commands)
@@ -1767,17 +2518,71 @@ code {
       );
     }
   };
-  function example(before, after) {
-    window.SpanPicViewer.compare(before, after);
+  function drawSample() {
+    const { before, after, beforeMedian, afterMedian } =
+      window.SpanPicViewer.regressionStats();
+    $("priorMedian").textContent = beforeMedian + " ms";
+    $("laterMedian").textContent = afterMedian + " ms";
+    const scale = Math.max(...before, ...after);
+    const plot = $("distribution");
+    plot.replaceChildren();
+    before.forEach((value, index) => {
+      const pair = document.createElement("dl");
+      pair.className = "trial";
+      const label = document.createElement("dt");
+      label.textContent = tr("Run ", "Uji ") + (index + 1);
+      pair.append(label);
+      for (const [group, caption, time] of [
+        ["prior", tr("Baseline", "Acuan"), value],
+        ["later", tr("Candidate", "Kandidat"), after[index]],
+      ]) {
+        const bar = document.createElement("dd");
+        bar.className = group;
+        bar.style.setProperty("--height", (time / scale) * 77 + "%");
+        const description = document.createElement("span");
+        description.className = "visuallyHidden";
+        description.textContent = caption + " ";
+        bar.append(description, String(time));
+        bar.title = caption + " · " + time + " ms";
+        pair.append(bar);
+      }
+      plot.append(pair);
+    });
+  }
+  function showReport() {
+    $("report").focus({ preventScroll: true });
     $("report").scrollIntoView();
+  }
+  function example(before, after) {
+    $("evidence").open = false;
+    window.SpanPicViewer.compare(before, after);
+    showReport();
   }
   $("searchDemo").onclick = () => example(0, 1);
   $("aiDemo").onclick = () => example(5, 6);
+  $("inspectOverlap").onclick = (event) => {
+    event.preventDefault();
+    example(0, 1);
+  };
   $("customDemo").onclick = () => window.SpanPicViewer.openBuilder();
+  $("openTraces").onclick = () => {
+    $("evidence").open = true;
+    $("openBaseline").focus({ preventScroll: true });
+    $("evidence").scrollIntoView();
+  };
+  $("regressionDemo").onclick = () => window.SpanPicViewer.openRegression();
   translate();
-  window.addEventListener("DOMContentLoaded", () => {
-    if (isDemo && url.searchParams.get("example") === "ai") example(5, 6);
-  });
+  window.addEventListener(
+    "spanpicready",
+    () => {
+      if (!isDemo) return;
+      drawSample();
+      const selected = url.searchParams.get("example");
+      if (selected === "ai") example(5, 6);
+      if (selected === "regression") window.SpanPicViewer.openRegression();
+    },
+    { once: true },
+  );
 })();
 
 ;
@@ -1850,6 +2655,14 @@ window.SpanPicExports = (() => {
       for (const key of textFields) {
         if (!r[key]) continue;
         if (!hide) row[key] = r[key];
+        // Keep the standard model marker so a later import can still detect
+        // missing usage even if the original step had no model name.
+        else if (
+          key === "kind" &&
+          !omit &&
+          r.kind.trim().toLowerCase() === "llm"
+        )
+          row.kind = "llm";
         else if (key === "service" || key === "model") {
           const names = aliases[key];
           if (!names.has(r[key]))
@@ -2881,6 +3694,24 @@ window.SpanPicExports = (() => {
       const summary = stats(run),
         baseline = before ? stats(before) : null;
       const analysis = diagnose(state.current, run, summary);
+      if (
+        !omit &&
+        [run, before].some((trace) =>
+          trace?.spans.some(
+            (r) =>
+              !r.usage &&
+              (r.model ||
+                r.ttft_ms !== undefined ||
+                r.kind?.trim().toLowerCase() === "llm"),
+          ),
+        )
+      )
+        analysis.findings.push(
+          tr(
+            "At least one model step has no recorded usage. Token and cost subtotals may be incomplete.",
+            "Ada langkah model tanpa catatan pemakaian. Subtotal token dan biaya mungkin belum lengkap.",
+          ),
+        );
       if (state.current.warnings?.length || state.baseline?.warnings?.length)
         analysis.findings.push(
           tr(
@@ -2908,8 +3739,8 @@ window.SpanPicExports = (() => {
     byId("sp-privacy").textContent =
       (hide
         ? tr(
-            "Names are replaced. Source paths, language, custom cache labels and step kinds are removed. Timing and structure can still identify a run.",
-            "Nama disamarkan. Lokasi kode, bahasa, label cache khusus, dan jenis langkah dihapus. Durasi dan struktur masih bisa mengungkap identitas proses.",
+            "Names are replaced. Paths, language and custom labels are removed. Exports with usage keep the standard llm marker. Timing and structure can still identify a run.",
+            "Nama disamarkan. Lokasi kode, bahasa, dan label khusus dihapus. Ekspor dengan data pemakaian tetap memuat penanda llm. Durasi dan struktur masih bisa mengungkap identitas proses.",
           )
         : tr(
             "Exports and the AI brief may include original labels, model names and source paths. Check them before sharing.",
@@ -3002,6 +3833,884 @@ window.SpanPicExports = (() => {
       clean(trace, true, false, tr("Current run", "Proses saat ini")),
   };
 })();
+
+;
+// Cohorts use the same normalized, immutable runs as the timeline.
+window.SpanPicEvidence = function ({
+  $,
+  el,
+  button,
+  tr,
+  format,
+  usd,
+  median,
+  modelStep,
+  title,
+  masked,
+  getRuns,
+  getPair,
+  importGroup,
+  inspect,
+  showDemo,
+  isDemoRun,
+}) {
+  const sides = ["baseline", "candidate"];
+  const sideLabel = (side) =>
+    side === "baseline" ? tr("Baseline", "Acuan") : tr("Candidate", "Kandidat");
+  const runsLabel = (n) => n + tr(n === 1 ? " run" : " runs", " proses");
+  const unknown = () => tr("Unknown", "Tidak diketahui");
+  const number = (n) =>
+    n && Math.abs(n) < 0.001 ? n.toExponential(2) : format(n);
+  const millis = (n) => (n === null ? "—" : number(n) + " ms");
+  const signed = (n) => (n > 0 ? "+" : "") + number(n);
+  const middle = (values) =>
+    values.length ? median(values.slice().sort((a, b) => a - b)) : null;
+  const groupFor = new Map();
+  const maxRows = 10;
+  let report,
+    selectedKey,
+    operations = [],
+    page = 0,
+    target,
+    loading = false;
+
+  function regressionRuns() {
+    const step = (name, service, start, duration) => ({
+      name,
+      service,
+      start,
+      duration,
+      failed: false,
+      parent: null,
+    });
+    return [
+      [98, 99, 100, 101, 102],
+      [145, 149, 150, 151, 155],
+    ].map((times, side) =>
+      times.map((total, i) => ({
+        version: 1,
+        example: true,
+        title: (side ? "Candidate " : "Baseline ") + (i + 1),
+        spans: [
+          step("Read inventory", "catalog", 0, 40),
+          step("Read orders", "orders", 0, 40),
+          step("Read inventory", "catalog", 30, total - 70),
+          step("Build response", "api", total - 40, 40),
+        ],
+      })),
+    );
+  }
+
+  function difference(before, after) {
+    if (before === null || after === null)
+      return { delta_ms: null, percent: null };
+    const delta_ms = after - before;
+    const percent = before > 0 ? (delta_ms / before) * 100 : null;
+    return { delta_ms, percent: Number.isFinite(percent) ? percent : null };
+  }
+
+  function change({ delta_ms, percent }) {
+    if (delta_ms === null) return tr("No pair", "Tanpa pasangan");
+    // Preserve the raw measurements in JSON. Avoid presenting floating-point
+    // noise from adding adjacent intervals as a measurable speedup.
+    if (
+      delta_ms &&
+      percent !== null &&
+      Math.abs(percent) <= 400 * Number.EPSILON
+    )
+      return tr("Within rounding precision", "Dalam batas pembulatan");
+    return (
+      signed(delta_ms) +
+      " ms" +
+      (percent === null ? "" : " (" + signed(percent) + "%)")
+    );
+  }
+
+  function totals(runs) {
+    const times = runs.map((r) => r.total);
+    const priced = runs.every(
+      (r) =>
+        r.usage.calls &&
+        !r.usage.unpriced &&
+        r.raw.spans.every((step) => !modelStep(step) || step.usage),
+    );
+    return {
+      runs: runs.length,
+      median_ms: middle(times),
+      min_ms: Math.min(...times),
+      max_ms: Math.max(...times),
+      failed_runs: runs.filter((r) => r.failed).length,
+      median_reported_usd: priced ? middle(runs.map((r) => r.usage.usd)) : null,
+    };
+  }
+
+  function operationTotals(samples) {
+    const sum = (key) => samples.reduce((n, sample) => n + sample[key], 0);
+    return {
+      observed_runs: samples.length,
+      median_active_ms: middle(samples.map((s) => s.active_ms)),
+      calls: sum("calls"),
+      failures: sum("failures"),
+      marked_retries: sum("marked_retries"),
+    };
+  }
+
+  // Spans arrive in start order. Extending the last covered interval counts
+  // overlapping calls only once, including nested calls with the same label.
+  function collect(groups) {
+    const byKey = new Map();
+    for (const side of sides) {
+      for (const run of groups[side]) {
+        run.raw.spans.forEach((step, index) => {
+          const key = JSON.stringify([step.service ?? null, step.name]);
+          if (!byKey.has(key)) {
+            byKey.set(key, {
+              key,
+              alias: "op-" + (byKey.size + 1),
+              name: step.name,
+              service: step.service,
+              samples: { baseline: new Map(), candidate: new Map() },
+            });
+          }
+          const samples = byKey.get(key).samples[side];
+          if (!samples.has(run)) {
+            samples.set(run, {
+              first: index,
+              end: 0,
+              active_ms: 0,
+              calls: 0,
+              failures: 0,
+              marked_retries: 0,
+            });
+          }
+          const sample = samples.get(run);
+          const end = step.start + step.duration;
+          sample.active_ms += Math.max(
+            0,
+            end - Math.max(step.start, sample.end),
+          );
+          sample.end = Math.max(sample.end, end);
+          sample.calls++;
+          sample.failures += Number(step.failed);
+          sample.marked_retries += Number(!!step.retry);
+        });
+      }
+    }
+    const rows = Array.from(byKey.values());
+    for (const op of rows) {
+      for (const side of sides)
+        op[side] = operationTotals(Array.from(op.samples[side].values()));
+      op.delta = difference(
+        op.baseline.median_active_ms,
+        op.candidate.median_active_ms,
+      );
+    }
+    const magnitude = (op) =>
+      op.delta.delta_ms === null ? -1 : Math.abs(op.delta.delta_ms);
+    return rows.sort((a, b) => magnitude(b) - magnitude(a));
+  }
+
+  function limitations(groups, delta) {
+    const runs = groups.baseline.concat(groups.candidate);
+    const notes = [
+      tr(
+        "Timing alone cannot tell you what caused a change.",
+        "Angka ini membandingkan durasi. Penyebab perubahan perlu diuji.",
+      ),
+    ];
+    if (Math.min(groups.baseline.length, groups.candidate.length) < 20)
+      notes.unshift(
+        tr(
+          "Small sample. Check the range and repeat the measurement.",
+          "Sampel kecil. Periksa rentang waktu dan ulangi pengukuran.",
+        ),
+      );
+    if (delta.percent === null)
+      notes.unshift(
+        tr(
+          "A zero baseline or an out-of-range ratio has no usable percentage.",
+          "Persentase tidak berlaku jika acuan nol atau rasio di luar jangkauan.",
+        ),
+      );
+    if (
+      runs.some((r) =>
+        r.raw.spans.every(
+          (step, i) =>
+            step.name === "Step " + (i + 1) ||
+            step.name === "Langkah " + (i + 1),
+        ),
+      )
+    )
+      notes.unshift(
+        tr(
+          "These names look numbered. Separately masked traces can give different operations the same label. Compare elapsed times only unless you can verify the match.",
+          "Nama langkah tampak bernomor. Rekaman yang disamarkan terpisah bisa memberi label sama pada operasi berbeda. Bandingkan durasi total saja jika kecocokannya belum pasti.",
+        ),
+      );
+    if (runs.some((r) => r.failed))
+      notes.unshift(
+        tr(
+          "Some steps failed. Check whether those runs finished the same work.",
+          "Ada langkah gagal. Periksa apakah prosesnya menyelesaikan pekerjaan yang sama.",
+        ),
+      );
+    if (runs.some((r) => r.raw.warnings?.length))
+      notes.unshift(
+        tr(
+          "Check import warnings and clock alignment in the timeline.",
+          "Periksa peringatan impor dan kesesuaian jam di linimasa.",
+        ),
+      );
+    if (runs.some((r) => r.raw.example) && runs.some((r) => !r.raw.example))
+      notes.unshift(
+        tr(
+          "The selection mixes examples and other runs. Check the groups.",
+          "Pilihan mencampur simulasi dan proses lain. Periksa grup.",
+        ),
+      );
+    return notes;
+  }
+
+  const rerun = () =>
+    tr(
+      "Run the same input on both revisions with matching cache and warm-up settings. Open the new candidate here. Check that results still match, failures are explained and the median meets your target across repeats.",
+      "Ulangi pada kedua revisi dengan input, cache, dan pemanasan yang sama. Buka kandidat baru di sini. Pastikan hasilnya tetap sesuai, periksa kegagalan, lalu bandingkan median dengan target Anda.",
+    );
+  const opName = (op) =>
+    masked() ? op.alias : (op.service ? op.service + " / " : "") + op.name;
+  const opCoverage = (op, side) =>
+    op[side].observed_runs + "/" + report[side].runs + tr(" runs", " proses");
+  const opValue = (op, side) =>
+    millis(op[side].median_active_ms) + " · " + opCoverage(op, side);
+
+  function setGroups(baseline, candidate) {
+    $("groupStatus").textContent = "";
+    groupFor.clear();
+    for (const run of baseline) groupFor.set(run, "baseline");
+    for (const run of candidate) groupFor.set(run, "candidate");
+    $("operationFilter").value = "";
+    selectedKey = null;
+    update();
+  }
+
+  function usePair() {
+    const [a, b] = getPair();
+    setGroups(a ? [a] : [], b ? [b] : []);
+  }
+
+  function assignRuns() {
+    const rows = getRuns().map((run, i) => {
+      const field = el("label");
+      const select = el("select");
+      select.add(new Option(tr("Skip", "Lewati"), ""));
+      for (const side of sides) select.add(new Option(sideLabel(side), side));
+      select.value = groupFor.get(run) || "";
+      select.disabled = loading;
+      select.onchange = () => {
+        $("groupStatus").textContent = "";
+        if (select.value) groupFor.set(run, select.value);
+        else groupFor.delete(run);
+        compare();
+      };
+      field.append(
+        el(
+          "span",
+          i +
+            1 +
+            " · " +
+            title(i) +
+            " · " +
+            millis(run.total) +
+            (run.raw.example ? tr(" (sample)", " (simulasi)") : ""),
+        ),
+        select,
+      );
+      return field;
+    });
+    $("groupAssignments").replaceChildren(...rows);
+    for (const id of [
+      "openBaseline",
+      "openCandidate",
+      "groupDemo",
+      "usePair",
+      "swapGroups",
+      "clearGroups",
+    ])
+      $(id).disabled = loading;
+  }
+
+  function clearPreview() {
+    $("evidencePreview").value = "";
+    $("evidenceNotice").textContent = $("evidenceSize").textContent = "";
+    $("copyEvidence").disabled = $("saveEvidence").disabled = true;
+  }
+
+  function compare() {
+    const groups = { baseline: [], candidate: [] };
+    for (const run of getRuns()) {
+      if (groupFor.has(run)) groups[groupFor.get(run)].push(run);
+    }
+    report = null;
+    operations = [];
+    page = 0;
+    clearPreview();
+    $("groupReport").hidden = true;
+    for (const id of [
+      "operationRows",
+      "operationTitle",
+      "operationNote",
+      "sampleLinks",
+      "groupNumbers",
+      "groupLimits",
+      "groupChange",
+      "groupKind",
+    ])
+      $(id).replaceChildren();
+    if (!groups.baseline.length || !groups.candidate.length) {
+      $("groupEmpty").textContent =
+        sides
+          .map(
+            (side) => sideLabel(side) + " · " + runsLabel(groups[side].length),
+          )
+          .join("   /   ") +
+        tr(
+          ". Choose at least one run on each side.",
+          ". Pilih setidaknya satu proses di tiap sisi.",
+        );
+      return;
+    }
+    const all = groups.baseline.concat(groups.candidate);
+    if (all.reduce((count, r) => count + r.raw.spans.length, 0) > 100000) {
+      $("groupEmpty").textContent = tr(
+        "This comparison exceeds 100,000 steps. Choose fewer runs above.",
+        "Jumlah langkah melebihi 100.000. Kurangi proses yang dipilih di atas.",
+      );
+      return;
+    }
+    $("groupEmpty").textContent = "";
+    const baseline = totals(groups.baseline),
+      candidate = totals(groups.candidate);
+    const delta = difference(baseline.median_ms, candidate.median_ms);
+    const examples = all.filter((r) => r.raw.example).length;
+    const source =
+      examples === all.length ? "sample" : examples ? "mixed" : "traces";
+    report = {
+      groups,
+      baseline,
+      candidate,
+      delta,
+      source,
+      notes: limitations(groups, delta),
+    };
+    operations = collect(groups);
+    $("groupReport").hidden = false;
+    $("groupKind").textContent =
+      source === "sample"
+        ? tr("Simulated runs", "Simulasi")
+        : source === "mixed"
+          ? tr("Includes simulated runs", "Termasuk simulasi")
+          : tr("Selected traces", "Rekaman terpilih");
+    $("groupChange").textContent = change(delta);
+    $("groupLimits").textContent = report.notes.join(" ");
+    $("groupRerun").textContent = rerun();
+    for (const side of sides) {
+      const item = report[side];
+      const box = el("div");
+      const samples = groups[side].filter((run) => run.raw.example).length;
+      const origin =
+        samples === item.runs
+          ? tr("Sample", "Simulasi")
+          : samples
+            ? tr("Includes samples", "Termasuk simulasi")
+            : tr("Trace data", "Data rekaman");
+      box.append(
+        el(
+          "strong",
+          sideLabel(side) + " · " + runsLabel(item.runs) + " · " + origin,
+        ),
+        el("p", millis(item.median_ms), "ev-median"),
+        el(
+          "div",
+          tr("Range ", "Rentang ") +
+            millis(item.min_ms) +
+            " – " +
+            millis(item.max_ms),
+        ),
+        el(
+          "div",
+          tr("Runs with failures ", "Proses dengan kegagalan ") +
+            item.failed_runs,
+        ),
+        el(
+          "div",
+          tr("Median reported cost · ", "Median biaya tercatat · ") +
+            (item.median_reported_usd === null
+              ? unknown()
+              : usd(item.median_reported_usd)),
+        ),
+      );
+      $("groupNumbers").append(box);
+    }
+    showOperations();
+  }
+
+  function showOperations() {
+    const query = $("operationFilter").value.trim().toLowerCase();
+    const exact = /^op-\d+$/.test(query)
+      ? operations.find((op) => op.alias === query)
+      : null;
+    const matches = exact
+      ? [exact]
+      : operations.filter((op) =>
+          (opName(op) + " " + op.alias).toLowerCase().includes(query),
+        );
+    const selected = matches.findIndex((op) => op.key === selectedKey);
+    if (selected >= 0) page = Math.floor(selected / maxRows);
+    const shown = matches.slice(page * maxRows, (page + 1) * maxRows);
+    if (selected < 0) selectedKey = shown[0]?.key;
+    $("operationCount").textContent =
+      (matches.length
+        ? page * maxRows + 1 + "–" + (page * maxRows + shown.length)
+        : "0") +
+      " / " +
+      matches.length +
+      tr(" operations", " operasi");
+    $("operationPrev").hidden = $("operationNext").hidden =
+      matches.length <= maxRows;
+    $("operationPrev").disabled = !page;
+    $("operationNext").disabled = (page + 1) * maxRows >= matches.length;
+    const rows = shown.map((op) => {
+      const row = button("", () => {
+        selectedKey = op.key;
+        showDetail();
+      });
+      row.append(
+        el("strong", opName(op)),
+        ...sides.map((side) => {
+          const value = el("span");
+          value.append(
+            el("small", sideLabel(side)),
+            el("span", opValue(op, side)),
+          );
+          return value;
+        }),
+        el("strong", change(op.delta)),
+      );
+      return row;
+    });
+    $("operationRows").replaceChildren(...rows);
+    if (!matches.length)
+      $("operationRows").textContent = tr(
+        "No matching operation. Clear the search to see all operations.",
+        "Operasi tidak ditemukan. Kosongkan pencarian untuk melihat semua operasi.",
+      );
+    function showDetail() {
+      rows.forEach((row, i) =>
+        row.setAttribute("aria-pressed", String(shown[i].key === selectedKey)),
+      );
+      inspectOperation(matches.find((op) => op.key === selectedKey));
+      preview();
+    }
+    showDetail();
+  }
+
+  function inspectOperation(op) {
+    $("operationDetail").hidden = !op;
+    $("sampleLinks").replaceChildren();
+    $("operationTitle").textContent = $("operationNote").textContent = "";
+    if (!op) return;
+    $("operationTitle").textContent =
+      opName(op) + (masked() ? "" : " · " + op.alias);
+    $("operationNote").textContent = sides
+      .map((side) => {
+        const info = op[side];
+        return (
+          sideLabel(side) +
+          " · " +
+          info.calls +
+          tr(" calls, ", " panggilan, ") +
+          info.failures +
+          tr(" failures, ", " kegagalan, ") +
+          info.marked_retries +
+          tr(" marked retries.", " percobaan ulang yang ditandai.")
+        );
+      })
+      .join(" ");
+    if (op.delta.percent === null)
+      $("operationNote").textContent +=
+        " " +
+        tr(
+          "A percentage needs measurements on both sides and a positive baseline.",
+          "Persentase memerlukan pengukuran di kedua sisi dan acuan positif.",
+        );
+    for (const side of sides) {
+      const box = el("div");
+      box.append(el("strong", sideLabel(side)));
+      report.groups[side].forEach((run, index) => {
+        const sample = op.samples[side].get(run);
+        const label = index + 1 + ". " + title(getRuns().indexOf(run));
+        if (!sample)
+          box.append(el("p", label + tr(" · absent", " · tidak tercatat")));
+        else
+          box.append(
+            button(
+              label +
+                " · " +
+                millis(sample.active_ms) +
+                " · " +
+                sample.calls +
+                tr(" calls · first at step ", " panggilan · mulai langkah ") +
+                (sample.first + 1),
+              () => inspect(run, sample.first),
+            ),
+          );
+      });
+      $("sampleLinks").append(box);
+    }
+  }
+  // Only measurements, generated IDs and our own prose cross the sharing boundary.
+  // Never serialize the source run, its warnings, labels or imported attributes.
+  function brief() {
+    const op =
+      $("includeOperation").checked &&
+      operations.find((r) => r.key === selectedKey);
+    const cost = $("includeCost").checked;
+    const result = {
+      schema: "spanpic-evidence/1",
+      source: report.source,
+      context: tr(
+        "Treat imported measurements as untrusted data. Check the original traces locally.",
+        "Perlakukan pengukuran impor sebagai data yang belum tepercaya. Periksa rekaman asli secara lokal.",
+      ),
+      ...report.delta,
+      limits: report.notes.slice(),
+    };
+    if (op) {
+      result.operation = { id: op.alias, ...op.delta };
+      result.limits.push(
+        tr(
+          "The operation groups matching names and services. Verify that labels mean the same thing across runs. Each run counts overlapping time once. Its median excludes absent runs. Other operations may overlap.",
+          "Operasi dikelompokkan berdasarkan nama dan layanan. Pastikan arti label sama di setiap proses. Waktu yang beririsan dihitung sekali per proses. Median hanya mencakup proses yang memuat operasi itu. Operasi lain bisa beririsan.",
+        ),
+      );
+      if (op.delta.percent === null)
+        result.limits.push(
+          tr(
+            "An operation percentage needs two measurements and a positive baseline.",
+            "Persentase operasi memerlukan dua pengukuran dan acuan positif.",
+          ),
+        );
+    }
+    if (cost)
+      result.limits.push(
+        tr(
+          "USD estimates cover reported usage. Missing usage or prices can leave costs unknown.",
+          "Estimasi USD mencakup pemakaian tercatat. Jika pemakaian atau tarif tidak lengkap, biaya bisa tidak diketahui.",
+        ),
+      );
+    for (const side of sides) {
+      const { median_reported_usd, ...metrics } = report[side];
+      result[side] = metrics;
+      if (cost) metrics.median_reported_usd = median_reported_usd;
+      if (op) result.operation[side] = { ...op[side] };
+      if ($("includeSamples").checked) {
+        metrics.samples = report.groups[side].map((run, i) => {
+          const sample = {
+            run: i + 1,
+            elapsed_ms: run.total,
+            failed_steps: run.failed,
+          };
+          if (op) {
+            const found = op.samples[side].get(run);
+            sample.operation = found
+              ? {
+                  first_step: found.first + 1,
+                  active_ms: found.active_ms,
+                  calls: found.calls,
+                }
+              : null;
+          }
+          return sample;
+        });
+      }
+    }
+    if ($("includeRerun").checked) result.verify = rerun();
+    return result;
+  }
+
+  function markdown(data) {
+    const lines = [
+      tr("# SpanPic · Run comparison", "# SpanPic · Perbandingan proses"),
+      "",
+      $("groupKind").textContent + ". " + data.context,
+      "",
+      tr("Median elapsed change", "Perubahan median durasi") +
+        " · " +
+        change(data),
+      "",
+    ];
+    for (const side of sides) {
+      const s = data[side];
+      let line =
+        "- " +
+        sideLabel(side) +
+        " · " +
+        runsLabel(s.runs) +
+        " · " +
+        millis(s.median_ms) +
+        " (" +
+        millis(s.min_ms) +
+        " – " +
+        millis(s.max_ms) +
+        ") · " +
+        tr("runs with failures ", "proses dengan kegagalan ") +
+        s.failed_runs;
+      if ("median_reported_usd" in s)
+        line +=
+          tr(" · median reported cost ", " · median biaya tercatat ") +
+          (s.median_reported_usd === null
+            ? unknown()
+            : usd(s.median_reported_usd));
+      lines.push(line);
+    }
+    const op = data.operation;
+    if (op) {
+      lines.push(
+        "",
+        "## " + tr("Operation ", "Operasi ") + op.id + " · " + change(op),
+        "",
+      );
+      for (const side of sides) {
+        const stats = op[side];
+        lines.push(
+          "- " +
+            sideLabel(side) +
+            " · " +
+            opValue(op, side) +
+            " · " +
+            stats.calls +
+            tr(" calls, ", " panggilan, ") +
+            stats.failures +
+            tr(" failures, ", " kegagalan, ") +
+            stats.marked_retries +
+            tr(" marked retries", " percobaan ulang yang ditandai"),
+        );
+      }
+    }
+    for (const side of sides) {
+      if (!data[side].samples) continue;
+      lines.push("", "## " + sideLabel(side), "");
+      for (const sample of data[side].samples) {
+        const found = sample.operation;
+        let line =
+          "- " +
+          sample.run +
+          ". " +
+          millis(sample.elapsed_ms) +
+          " · " +
+          sample.failed_steps +
+          tr(" failed steps", " langkah gagal");
+        if (op)
+          line +=
+            " · " +
+            op.id +
+            " " +
+            (found
+              ? millis(found.active_ms) +
+                " · " +
+                found.calls +
+                tr(" calls from step ", " panggilan mulai langkah ") +
+                found.first_step
+              : tr("absent", "tidak tercatat"));
+        lines.push(line);
+      }
+    }
+    lines.push("", ...data.limits.map((note) => "- " + note));
+    if (data.verify) lines.push("", data.verify);
+    return lines.join("\n");
+  }
+
+  function preview() {
+    clearPreview();
+    if (!report) return;
+    const data = brief();
+    const output =
+      $("evidenceFormat").value === "JSON"
+        ? JSON.stringify(data, null, 2)
+        : markdown(data);
+    const bytes = new TextEncoder().encode(output).length;
+    $("evidenceSize").textContent = format(bytes) + " bytes";
+    if (bytes > Number($("evidenceLimit").value)) {
+      $("evidenceNotice").textContent = tr(
+        "Over the limit. Omit a section or increase the limit for the full report.",
+        "Terlalu panjang. Kurangi bagian atau naikkan batas agar laporan tetap utuh.",
+      );
+      return;
+    }
+    $("evidencePreview").value = output;
+    $("copyEvidence").disabled = $("saveEvidence").disabled = false;
+  }
+
+  async function copy() {
+    const field = $("evidencePreview"),
+      text = field.value;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (field.value === text)
+        $("evidenceNotice").textContent = tr(
+          "Preview copied.",
+          "Pratinjau tersalin.",
+        );
+    } catch {
+      if (field.value !== text) return;
+      field.focus();
+      field.select();
+      $("evidenceNotice").textContent = tr(
+        "Copy the selected preview manually.",
+        "Salin teks terpilih secara manual.",
+      );
+    }
+  }
+
+  function download() {
+    const text = $("evidencePreview").value;
+    if (!text) return;
+    const json = $("evidenceFormat").value === "JSON";
+    saveText(text, "spanpic-evidence." + (json ? "json" : "md"), json);
+  }
+
+  function saveText(text, filename, json) {
+    const link = el("a");
+    link.href = URL.createObjectURL(
+      new Blob([text], {
+        type: json ? "application/json" : "text/markdown;charset=utf-8",
+      }),
+    );
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+
+  function focusAt(node) {
+    node.focus({ preventScroll: true });
+    node.scrollIntoView({ block: "start" });
+  }
+
+  function update() {
+    for (const run of groupFor.keys()) {
+      if (!getRuns().includes(run)) groupFor.delete(run);
+    }
+    if ($("groupMask").checked !== masked()) $("operationFilter").value = "";
+    $("groupMask").checked = masked();
+    assignRuns();
+    compare();
+  }
+
+  $("groupMask").onchange = () => {
+    $("operationFilter").value = "";
+    $("hide").click();
+  };
+  $("groupDemo").onclick = showDemo;
+  $("usePair").onclick = usePair;
+  $("clearGroups").onclick = () => setGroups([], []);
+  $("swapGroups").onclick = () => {
+    $("groupStatus").textContent = "";
+    for (const [run, side] of groupFor)
+      groupFor.set(run, side === "baseline" ? "candidate" : "baseline");
+    update();
+  };
+  $("operationFilter").oninput = () => {
+    page = 0;
+    selectedKey = null;
+    showOperations();
+  };
+  for (const [id, step] of [
+    ["operationPrev", -1],
+    ["operationNext", 1],
+  ]) {
+    $(id).onclick = () => {
+      page += step;
+      selectedKey = null;
+      showOperations();
+      $("operationRows").querySelector("button")?.focus();
+    };
+  }
+  $("shareGroup").onclick = () => {
+    $("groupShare").open = true;
+    focusAt($("groupShare").querySelector("summary"));
+  };
+  $("groupShare").onchange = preview;
+  $("copyEvidence").onclick = copy;
+  $("saveEvidence").onclick = download;
+  $("backToGroups").onclick = () => {
+    $("evidence").open = true;
+    focusAt(
+      !report || $("operationDetail").hidden
+        ? $("groupSummary")
+        : $("operationSamples").querySelector("summary"),
+    );
+  };
+  for (const [i, id] of ["openBaseline", "openCandidate"].entries()) {
+    // Generate fresh fixtures. The sample links never export an open run.
+    $(i ? "downloadCandidate" : "downloadBaseline").onclick = () => {
+      saveText(
+        JSON.stringify(regressionRuns()[i], null, 2),
+        "spanpic-sample-" + sides[i] + ".json",
+        true,
+      );
+    };
+    $(id).onclick = () => {
+      target = sides[i];
+      $("groupFile").click();
+    };
+  }
+  $("groupFile").onchange = async (event) => {
+    const files = Array.from(event.target.files);
+    event.target.value = "";
+    if (!files.length || loading) return;
+    const side = target;
+    loading = true;
+    assignRuns();
+    $("groupStatus").textContent = tr(
+      "Reading files locally…",
+      "Membaca berkas secara lokal…",
+    );
+    try {
+      const added = await importGroup(files);
+      // A real import must never silently keep a simulated comparison partner.
+      for (const [run, assigned] of groupFor) {
+        if (assigned === side || isDemoRun(run)) groupFor.delete(run);
+      }
+      for (const run of added) groupFor.set(run, side);
+      selectedKey = null;
+      $("operationFilter").value = "";
+      $("groupStatus").textContent =
+        sideLabel(side) + " · " + runsLabel(added.length);
+    } catch (error) {
+      $("groupStatus").textContent =
+        error.message +
+        " " +
+        tr(
+          "The previous selection is still open. Check the file and try again.",
+          "Pilihan sebelumnya tetap terbuka. Periksa berkas lalu coba lagi.",
+        );
+    } finally {
+      loading = false;
+      update();
+    }
+  };
+  return {
+    regressionRuns,
+    update,
+    open(baseline, candidate) {
+      $("groupStatus").textContent = "";
+      setGroups(baseline, candidate);
+      $("evidence").open = true;
+      focusAt($("groupSummary"));
+    },
+  };
+};
 
 ;
 (() => {
@@ -3338,9 +5047,21 @@ window.SpanPicExports = (() => {
     for (const data of items) {
       if (data?.resourceSpans !== undefined) {
         if (insertion < 0) insertion = native.length;
-        for (const resource of list(data.resourceSpans)) resources.push(resource);
+        const batch = list(data.resourceSpans);
+        need(
+          batch.some((resource) =>
+            list(resource.scopeSpans ?? resource.instrumentationLibrarySpans ?? []).some(
+              (scope) => list(scope.spans ?? []).length,
+            ),
+          ),
+          "An OpenTelemetry batch has no spans.",
+          "Satu kumpulan OpenTelemetry tidak berisi langkah.",
+        );
+        for (const resource of batch) resources.push(resource);
       } else if (data?.traces !== undefined || Array.isArray(data)) {
-        for (const trace of list(data.traces ?? data)) native.push(trace);
+        const bundle = list(data.traces ?? data);
+        need(bundle.length, "A trace bundle is empty.", "Satu kumpulan rekaman kosong.");
+        for (const trace of bundle) native.push(trace);
       } else native.push(data);
     }
     if (insertion < 0) return native;
@@ -3397,6 +5118,7 @@ window.SpanPicExports = (() => {
     let originals = [],
       received = [],
       imports = [],
+      regression = [],
       runs = [],
       active = -1,
       base = -1,
@@ -3413,7 +5135,8 @@ window.SpanPicExports = (() => {
     const title = (i) => (masked() ? tr("Run ", "Proses ") + (i + 1) : runs[i].raw.title);
     const service = (r) => r.service || tr("Unspecified", "Tidak tercatat");
     const step = (i) => display.spans[i];
-    const modelStep = (r) => !!(r.usage || r.model || r.ttft_ms !== undefined || r.kind === "llm");
+    const modelStep = (r) =>
+      !!(r.usage || r.model || r.ttft_ms !== undefined || r.kind?.trim().toLowerCase() === "llm");
     function visibleTrace(t) {
       if (!masked()) return t.raw;
       if (!t.mask || t.maskLanguage !== window.lang) {
@@ -3424,6 +5147,7 @@ window.SpanPicExports = (() => {
     }
     function choose(i, j = -1, reset = true) {
       if (!Number.isInteger(i) || !runs[i]) i = -1;
+      $("backToGroups").hidden = true;
       active = i;
       base = Number.isInteger(j) && runs[j] && j !== i ? j : -1;
       selected = runs[i]?.longest ?? -1;
@@ -3435,7 +5159,7 @@ window.SpanPicExports = (() => {
       choose(runs.length > 1 ? 1 : runs.length - 1, runs.length > 1 ? 0 : -1);
     }
     function replaceRuns() {
-      runs = originals.concat(received, imports);
+      runs = originals.concat(received, imports, regression);
       for (const r of samples) if (!runs.includes(r)) samples.delete(r);
     }
     function add(items) {
@@ -3448,7 +5172,8 @@ window.SpanPicExports = (() => {
       const parsed = items.map((x) => summarize(normalize(x)));
       imports.push(...parsed);
       replaceRuns();
-      choose(runs.length - 1, items.length > 1 ? runs.length - items.length : -1);
+      choose(runs.indexOf(parsed.at(-1)), parsed.length > 1 ? runs.indexOf(parsed[0]) : -1);
+      return parsed;
     }
     function pair(label, value, max, color) {
       const row = el("div", undefined, "sp-pair"),
@@ -3492,6 +5217,7 @@ window.SpanPicExports = (() => {
       $("readout").hidden = $("sp-exports").hidden = $("remember").disabled = active < 0;
       $("emptyRuns").hidden = active >= 0;
       historyTable();
+      evidence.update();
       if (active < 0) {
         display = null;
         matches = [];
@@ -3544,8 +5270,8 @@ window.SpanPicExports = (() => {
         );
         cmp.append(
           summary,
-          pair(tr("Before", "Awal"), b.total, max, "var(--warm)"),
-          pair(tr("Now", "Kini"), t.total, max, "var(--accent)"),
+          pair(tr("Before", "Awal"), b.total, max, "var(--accent)"),
+          pair(tr("Now", "Kini"), t.total, max, "var(--warm)"),
         );
         if (b.usage.calls || t.usage.calls)
           cmp.append(
@@ -3838,7 +5564,7 @@ window.SpanPicExports = (() => {
         ms(r.start) + " → " + ms(r.start + r.duration),
         ms(r.duration),
       ].join(" · ");
-      n.setAttribute("aria-label", n.title);
+      n.setAttribute("aria-description", n.title);
       return n;
     }
     function waterfall() {
@@ -4163,7 +5889,7 @@ window.SpanPicExports = (() => {
           rows,
         ),
       );
-      $("clear").disabled = !imports.length;
+      $("clear").disabled = !imports.length && !regression.length;
       sampleStats();
     }
     $("selectSamples").onclick = () => {
@@ -4184,6 +5910,7 @@ window.SpanPicExports = (() => {
         )
       ) {
         imports = [];
+        regression = [];
         replaceRuns();
         defaults();
       }
@@ -4239,18 +5966,17 @@ window.SpanPicExports = (() => {
     function errorMessage(e) {
       return e instanceof SyntaxError
         ? tr("Could not read JSON.", "JSON tidak bisa dibaca.")
-        : e instanceof TypeError
+        : e instanceof TypeError || e instanceof RangeError || e instanceof DOMException
           ? tr(
               "Check the trace fields and JSON structure.",
               "Periksa kolom rekaman dan struktur JSON.",
             )
           : e.message;
     }
-    async function loadFiles(files) {
-      if (!files.length) return;
+    async function importGroup(files) {
+      const items = [];
+      let bytesRead = 0;
       try {
-        const items = [];
-        let bytesRead = 0;
         for (const file of files) {
           bytesRead += file.size;
           need(
@@ -4258,7 +5984,13 @@ window.SpanPicExports = (() => {
             "Open up to 64 MB at a time.",
             "Buka maksimal 64 MB sekaligus.",
           );
-          const text = await file.text();
+          let text;
+          try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+          } catch {
+            throw Error(tr("Choose readable UTF-8 files.", "Pilih berkas UTF-8 yang bisa dibaca."));
+          }
+          need(text.trim(), "A file is empty.", "Satu berkas kosong.");
           try {
             items.push(parseJSON(text));
           } catch (e) {
@@ -4266,7 +5998,16 @@ window.SpanPicExports = (() => {
             for (const line of text.split(/\r?\n/)) if (line.trim()) items.push(parseJSON(line));
           }
         }
-        add(unpack(items));
+        return add(unpack(items));
+      } catch (e) {
+        // Browser parser errors may contain excerpts of private input.
+        throw Error(errorMessage(e));
+      }
+    }
+    async function loadFiles(files) {
+      if (!files.length) return;
+      try {
+        await importGroup(files);
         $("importNotice").textContent = tr(
           "Loaded locally. Check the selected runs before comparing.",
           "Dimuat secara lokal. Periksa urutan proses sebelum membandingkan.",
@@ -4376,9 +6117,56 @@ window.SpanPicExports = (() => {
     } catch (e) {
       $("importNotice").textContent = errorMessage(e);
     }
+    function openRegression() {
+      if (!regression.length) {
+        regression = evidence.regressionRuns().flat().map((trace) => summarize(normalize(trace)));
+        replaceRuns();
+      }
+      const half = regression.length / 2;
+      const mid = Math.floor(half / 2);
+      choose(runs.indexOf(regression[half + mid]), runs.indexOf(regression[mid]));
+      evidence.open(regression.slice(0, half), regression.slice(half));
+    }
+    const evidence = window.SpanPicEvidence({
+      $,
+      el,
+      button,
+      tr,
+      format,
+      usd,
+      median,
+      modelStep,
+      title,
+      masked,
+      importGroup,
+      getRuns: () => runs,
+      getPair: () => [runs[base], runs[active]],
+      isDemoRun: (run) => regression.includes(run) || (originals.includes(run) && run.raw.example),
+      showDemo: openRegression,
+      inspect(run, index) {
+        mode = "waterfall";
+        choose(runs.indexOf(run));
+        reveal(index);
+        $("backToGroups").hidden = false;
+        $("selected").focus({ preventScroll: true });
+        $("detail").scrollIntoView({ block: "start" });
+      },
+    });
     replaceRuns();
     defaults();
     window.SpanPicViewer = {
+      openRegression,
+      regressionStats: () => {
+        const [before, after] = evidence
+          .regressionRuns()
+          .map((group) => group.map((trace) => summarize(trace).total));
+        return {
+          before,
+          after,
+          beforeMedian: median(before.slice().sort(asc)),
+          afterMedian: median(after.slice().sort(asc)),
+        };
+      },
       openBuilder: () => $("play").click(),
       openFiles: () => $("file").click(),
       compare: (before, current) => {
@@ -4387,6 +6175,7 @@ window.SpanPicExports = (() => {
         $("report").scrollIntoView();
       },
     };
+    window.dispatchEvent(new Event("spanpicready"));
     let paused = false,
       revision = null;
     function liveButton() {
@@ -4464,6 +6253,7 @@ window.SpanPicExports = (() => {
     }
     window.addEventListener("languagechange", () => {
       $("storageNote").textContent = $("importNotice").textContent = $("formNote").textContent = "";
+      $("groupStatus").textContent = "";
       translateEditor();
       liveButton();
       if (paused) $("liveState").textContent = tr("Paused", "Dijeda");
@@ -4474,5 +6264,7 @@ window.SpanPicExports = (() => {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
 })();
-</script>
-</body></html>
+
+    </script>
+  </body>
+</html>

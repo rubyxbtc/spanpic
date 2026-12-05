@@ -204,6 +204,12 @@ class CommandTests(unittest.TestCase):
         (run,) = read_traces(self.root / "combined.json")
         self.assertEqual([s["parent"] for s in run["spans"]], [None, 0, 1])
 
+    def test_empty_otlp_batch_cannot_hide_behind_valid_input(self):
+        self.write("valid.json", batch("api", otel_span(1)))
+        self.write("empty.json", batch("api"))
+        self.cli("view", "valid.json", "empty.json", "-o", "combined.json", status=2)
+        self.assertFalse((self.root / "combined.json").exists())
+
     def test_check_cost_and_rounding(self):
         self.write("a.json", sample(100))
         after = sample(113)

@@ -43,9 +43,11 @@ from spanpic import Trace
 
 trace = Trace("Answer a support question", service="api")
 
+
 @trace.track("Read FAQ", kind="db")
 def lookup():
     return ["Shipping takes two days."]
+
 
 with trace.span("Request", kind="http"):
     lookup()

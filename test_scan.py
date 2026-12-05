@@ -185,6 +185,8 @@ class ProjectTests(unittest.TestCase):
         failed = sp.measure(command, self.root)
         self.assertFalse(failed["ok"])
         self.assertEqual(failed["failed"], 1)
+        self.assertEqual(failed["findings"][0]["path"], "test_work.py")
+        self.assertEqual(failed["findings"][0]["line"], 3)
         self.assertNotIn("private-text", json.dumps(failed))
         self.assertFalse(sp.compare(data, failed)["ok"])
         self.assertFalse(sp.compare(failed, data, 10)["ok"])
@@ -237,6 +239,26 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(len(timeline["entries"]), 2)
         self.assertEqual(timeline["skipped"], 1)
         self.assertEqual(timeline["findings"][0]["rule"], "history-slowdown")
+
+    def test_history_and_verify_agree_at_decimal_limit(self):
+        before = {
+            "schema": sp.SCHEMA,
+            "kind": "test",
+            "command": "same-command",
+            "ok": True,
+            "count": 1,
+            "median_ms": 0.03,
+            "p95_ms": 0.03,
+            "findings": [],
+        }
+        after = dict(before, median_ms=0.0339, p95_ms=0.0339)
+        self.assertTrue(sp.compare(before, after, 13)["ok"])
+        for i, report in enumerate((before, after)):
+            self.put(f".spanpic/history/{i}.json", json.dumps(report))
+        self.assertEqual(sp.history(self.root, 13)["findings"], [])
+        self.assertEqual(
+            sp.history(self.root, 12)["findings"][0]["rule"], "history-slowdown"
+        )
 
     def test_zero_baseline_and_summary_only_compatibility(self):
         before = {

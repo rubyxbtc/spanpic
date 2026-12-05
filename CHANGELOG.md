@@ -8,6 +8,7 @@ Check [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases) for publis
 - See elapsed changes in milliseconds when a zero baseline makes percentages undefined. Missing prices stay visible. An operation median covers only runs where it appeared.
 - Follow the same example from the English and Indonesian guides. The workbench now checks test summaries before comparing them and lets you swap sides.
 - Review the exact group evidence before sharing. Names become aliases in that export. Full reports, raw downloads and other tools can still contain sensitive details.
+- Refresh workbench assets when their contents change. Decimal results at a regression budget no longer fail due to rounding. Empty telemetry batches now stop an import so the report cannot silently omit a file.
 - Recorders check inputs and protect files during saves. The CLI and agent server share trace statistics. Packaging checks cover fresh installations and the desktop upload waits for all platform builds.
 
 ### Updating from 0.4

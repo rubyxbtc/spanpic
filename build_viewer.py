@@ -2,6 +2,8 @@
 
 import argparse
 import base64
+import hashlib
+import re
 import runpy
 from pathlib import Path
 
@@ -16,15 +18,17 @@ def render():
     logo = read("logo.svg").strip()
     panel = read("web/panel.html").replace("<!-- EXPORTS -->", read("web/exports.html"))
     css = "\n".join(read(f"web/{n}.css") for n in ("shell", "panel", "exports"))
-    script = "\n;\n".join(read(f"web/{n}.js") for n in ("shell", "exports", "evidence", "viewer"))
+    script = "\n;\n".join(
+        read(f"web/{n}.js") for n in ("shell", "exports", "evidence", "viewer")
+    )
     page = read("web/shell.html")
-    for key, value in dict(
-        ICON=base64.b64encode(logo.encode()).decode(),
-        LOGO=logo,
-        CSS=css,
-        PANEL=panel,
-        JS=script,
-    ).items():
+    for key, value in {
+        "ICON": base64.b64encode(logo.encode()).decode(),
+        "LOGO": logo,
+        "CSS": css,
+        "PANEL": panel,
+        "JS": script,
+    }.items():
         if page.count("@@" + key + "@@") != 1:
             raise ValueError(key)
         page = page.replace("@@" + key + "@@", value)
@@ -49,9 +53,22 @@ def main():
         else:
             (ROOT / name).write_text(text, encoding="utf-8", newline="\n")
 
+    # A fresh Pages shell can otherwise run an older cached script. Keep the
+    # URLs deterministic across releases and strip queries for packaged files.
+    asset = re.compile(r'"(logo\.svg|web/[\w.-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?"')
+
+    def versioned(match):
+        name = match[1]
+        digest = hashlib.sha256(read(name).encode()).hexdigest()[:12]
+        return f'"{name}?v={digest}"'
+
+    source_lab = read("lab.html")
+    lab = asset.sub(versioned, source_lab)
+    if lab != source_lab:
+        emit("lab.html", lab)
     icon = base64.b64encode(read("logo.svg").encode()).decode()
     local = (
-        read("lab.html")
+        asset.sub(r'"\1"', lab)
         .replace('"web/', '"')
         .replace('"logo.svg"', f'"data:image/svg+xml;base64,{icon}"')
     )

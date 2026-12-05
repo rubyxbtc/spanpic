@@ -22,6 +22,7 @@ from functools import wraps
 from pathlib import Path
 from threading import Lock
 from time import perf_counter_ns
+from types import FrameType
 from urllib.parse import parse_qs, urlsplit
 
 __version__ = "0.5.0"
@@ -67,7 +68,9 @@ class Trace:
     def __init__(self, title="Python trace", *, service=None):
         self.service = _label(service) if service is not None else None
         self.title = _label(title)
-        self._current = ContextVar("spanpic_parent", default=None)
+        self._current: ContextVar[int | None] = ContextVar(
+            "spanpic_parent", default=None
+        )
         self._lock = Lock()
         self._rows = []
         self._origin = None
@@ -147,7 +150,11 @@ class Trace:
         now = perf_counter_ns()
         index = self._current.get()
         with self._lock:
-            if index is None or self._rows[index]["duration"] is not None:
+            if (
+                self._origin is None
+                or index is None
+                or self._rows[index]["duration"] is not None
+            ):
                 raise RuntimeError("Mark the first token inside an active span")
             row = self._rows[index]
             return row.setdefault(
@@ -256,7 +263,7 @@ class Trace:
         return path
 
 
-_request = ContextVar("spanpic_request", default=None)
+_request: ContextVar[Trace | None] = ContextVar("spanpic_request", default=None)
 
 
 def current_trace():
@@ -495,7 +502,7 @@ def _validate(data):
             raise ValueError(f"Invalid parent at step {i + 1}")
         for field in ("start", "duration"):
             n = row.get(field)
-            if type(n) not in (int, float) or not 0 <= n <= 1e12:
+            if (type(n) is not int and type(n) is not float) or not 0 <= n <= 1e12:
                 raise ValueError(f"Invalid {field} at step {i + 1}")
         previous_start, previous = previous, row["start"]
         if previous < previous_start or (i == 0 and previous != 0):
@@ -628,9 +635,14 @@ def _otlp_metadata(obj):
     return row
 
 
-def _groups(data):
+_SpanGroups = dict[str, dict[str, tuple[int, str | None, str | None, dict]]]
+
+
+def _groups(data, groups: _SpanGroups | None = None) -> _SpanGroups:
     """Preserve integer nanoseconds and ancestry until all resources have arrived."""
-    groups = {}
+    if groups is None:
+        groups = {}
+    found = False
     for resource in _array(data["resourceSpans"], "resourceSpans"):
         attrs = _attributes(
             _obj(_obj(resource, "resourceSpans entry").get("resource", {}), "resource")
@@ -670,9 +682,10 @@ def _groups(data):
                 if ident in group and record != group[ident]:
                     raise ValueError("Conflicting spans share an OTLP span ID")
                 group[ident] = record
+                found = True
                 if len(group) > MAX_SPANS:
                     raise ValueError("Too many spans in one OTLP trace")
-    if not groups:
+    if not found:
         raise ValueError("No spans found in OTLP export")
     return groups
 
@@ -680,9 +693,9 @@ def _groups(data):
 def _from_group(group):
     # Sorting by timestamp alone can put a child before a parent at the same instant.
     # Calculate ancestry depth iteratively so long traces do not exhaust recursion.
-    depth = {}
+    depth: dict[str, int] = {}
     for ident in group:
-        path = {}
+        path: dict[str, None] = {}
         cursor = ident
         while cursor in group and cursor not in depth:
             if cursor in path:
@@ -696,9 +709,9 @@ def _from_group(group):
     ids = sorted(group, key=lambda k: (group[k][0], depth[k]))
     origin = group[ids[0]][0]
     rows = []
-    index = {}
+    index: dict[str, int] = {}
     warnings = set()
-    languages = {}
+    languages: dict[str, None] = {}
     for key in ids:
         start, parent, language, row = group[key]
         if language:
@@ -762,8 +775,8 @@ def _documents(path):
 
 
 def _read_files(paths):
-    resources = []
-    runs = []
+    groups: _SpanGroups = {}
+    runs: list[dict] = []
     position = None
     for path in paths:
         found = False
@@ -772,13 +785,13 @@ def _read_files(paths):
             if isinstance(data, dict) and "resourceSpans" in data:
                 if position is None:
                     position = len(runs)
-                resources.extend(_array(data["resourceSpans"], "resourceSpans"))
+                _groups(data, groups)
             else:
                 runs.extend(load_traces(data))
         if not found:
             raise ValueError(f"No traces in {path}")
     if position is not None:
-        runs[position:position] = load_traces({"resourceSpans": resources})
+        runs[position:position] = [_from_group(group) for group in groups.values()]
     return runs
 
 
@@ -1007,6 +1020,8 @@ def _server(port):
     page = _render([], live=True).encode()
 
     class Handler(BaseHTTPRequestHandler):
+        server: ThreadingHTTPServer
+
         def log_message(self, *args):
             pass
 
@@ -1084,9 +1099,9 @@ def _profile_script(destination, argv):
     folder = script.parent
     sys.argv = argv
     sys.path[0] = str(folder)
-    files = {}
-    stack = []
-    rows = []
+    files: dict[str, Path | None] = {}
+    stack: list[tuple[FrameType, int, int]] = []
+    rows: list[dict] = []
     truncated = False
     skip = inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENERATOR
 
@@ -1101,9 +1116,11 @@ def _profile_script(destination, argv):
             if filename.startswith("<") or code.co_name.startswith("<"):
                 return
             if filename not in files:
-                path = Path(filename).resolve()
+                source = Path(filename).resolve()
                 files[filename] = (
-                    path.relative_to(folder) if path.is_relative_to(folder) else None
+                    source.relative_to(folder)
+                    if source.is_relative_to(folder)
+                    else None
                 )
             path = files[filename]
             if path is None:
@@ -1238,7 +1255,10 @@ _TOOLS = {
     "git-diff": ("Inspect changed files", "Periksa perubahan file"),
     "report": ("Export a project report", "Ekspor laporan proyek"),
     "history": ("Read saved summaries", "Buka riwayat ringkasan"),
-    "bench": ("Measure a command across Git revisions", "Ukur perintah di beberapa revisi Git"),
+    "bench": (
+        "Measure a command across Git revisions",
+        "Ukur perintah di beberapa revisi Git",
+    ),
     "bench-report": ("Export benchmark results", "Ekspor hasil benchmark"),
     "desktop": ("Open the project scanner window", "Buka aplikasi pemindai proyek"),
     "lab": ("Open the local browser tools", "Buka alat lokal di browser"),
@@ -1248,8 +1268,13 @@ _TOOLS = {
 
 def _open_lab(argv, lang):
     import webbrowser
+
     parser = argparse.ArgumentParser(prog="spanpic lab")
-    parser.add_argument("--print", action="store_true", help="Print the local URL without launching a browser")
+    parser.add_argument(
+        "--print",
+        action="store_true",
+        help="Print the local URL without launching a browser",
+    )
     args = parser.parse_args(argv)
     base = Path(__file__).resolve().parent
     page = base / "spanpic_web" / "workspace.html"
@@ -1270,11 +1295,14 @@ def _extra(argv, lang, explicit):
         return _open_lab(argv[1:], lang)
     if name == "desktop":
         import spanpic_desktop
+
         return spanpic_desktop.main((["--lang", lang] if explicit else []) + argv[1:])
     if name in ("bench", "bench-report"):
         import spanpic_bench
+
         return spanpic_bench.main(argv, lang=lang)
     import spanpic_scan
+
     return spanpic_scan.main(argv, lang=lang)
 
 
@@ -1538,7 +1566,11 @@ def main():
     elif argv and argv[0].startswith("--lang="):
         lang = argv[0][7:]
     parser = _parser(lang)
-    offset = 2 if argv[:1] == ["--lang"] else int(bool(argv and argv[0].startswith("--lang=")))
+    offset = (
+        2
+        if argv[:1] == ["--lang"]
+        else int(bool(argv and argv[0].startswith("--lang=")))
+    )
     rest = argv[offset:]
     if lang not in ("id", "en"):
         parser.error("--lang must be en or id")
@@ -7683,7 +7715,10 @@ window.SpanPicEvidence = function ({
     }
     function openRegression() {
       if (!regression.length) {
-        regression = evidence.regressionRuns().flat().map((trace) => summarize(normalize(trace)));
+        regression = evidence
+          .regressionRuns()
+          .flat()
+          .map((trace) => summarize(normalize(trace)));
         replaceRuns();
       }
       const half = regression.length / 2;

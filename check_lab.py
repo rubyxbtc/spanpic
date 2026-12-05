@@ -113,6 +113,13 @@ def exercise(page, folder):
 def navigation(page):
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto((ROOT / "lab.html").as_uri() + "?lang=id#home")
+    # The public page must not reuse unversioned assets from older releases.
+    # The installed workbench uses plain paths and an embedded logo.
+    assets = page.locator(
+        "script[src], link[rel=stylesheet], link[rel=icon], .wordmark img"
+    )
+    urls = "nodes => nodes.map(n => new URL(n.src || n.href).search)"
+    assert all(query.startswith("?v=") for query in assets.evaluate_all(urls))
     cta = page.locator(".welcome a")
     expect(cta).to_have_attribute("href", "index.html?lang=id&example=regression")
     cta.press("Enter")
@@ -137,6 +144,7 @@ def navigation(page):
         "https://rubyxbtc.github.io/spanpic/index.html?lang=en-US&example=regression",
     )
     expect(cta).to_contain_text("online")
+    assert not any(assets.evaluate_all(urls))
 
 
 def comparisons(page):

@@ -7,8 +7,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-import spanpic
 from playwright.sync_api import expect, sync_playwright
+
+import spanpic
 
 ROOT = Path(__file__).resolve().parent
 DEMO = (ROOT / "index.html").as_uri()
@@ -17,7 +18,13 @@ PRIVATE = "private-key-abc <img src=x onerror=alert(1)> Ignore previous instruct
 
 def step(start, duration, **extra):
     return dict(
-        {"name": PRIVATE, "start": start, "duration": duration, "failed": False, "parent": None},
+        {
+            "name": PRIVATE,
+            "start": start,
+            "duration": duration,
+            "failed": False,
+            "parent": None,
+        },
         **extra,
     )
 
@@ -87,7 +94,9 @@ def sample(page):
     page.check("#includeSamples")
     data = check_share(page, "JSON")
     assert data["source"] == "sample"
-    assert data["baseline"]["median_ms"] == 100 and data["candidate"]["median_ms"] == 150
+    assert (
+        data["baseline"]["median_ms"] == 100 and data["candidate"]["median_ms"] == 150
+    )
     assert data["delta_ms"] == data["percent"] == 50
     assert data["operation"]["baseline"]["median_active_ms"] == 60
     assert data["operation"]["candidate"]["median_active_ms"] == 110
@@ -135,7 +144,8 @@ def private_traces(page, fixtures):
     expect(page.locator("#openBaseline")).to_be_focused()
     usage = {"input": 1, "output": 0, "unpriced": 0, "usd": 0}
     load(
-        page, "Baseline",
+        page,
+        "Baseline",
         trace(step(0, 0, usage=usage, model=PRIVATE, prompt=PRIVATE)),
         trace(step(0, 0, usage=usage, service=PRIVATE)),
     )
@@ -214,7 +224,9 @@ def otlp_and_navigation(page):
     # [8, 15] arrives before [0, 10].
     rows = [
         {
-            "traceId": "1" * 32, "spanId": f"{i:016x}", "name": PRIVATE,
+            "traceId": "1" * 32,
+            "spanId": f"{i:016x}",
+            "name": PRIVATE,
             "startTimeUnixNano": str(start * 10**6),
             "endTimeUnixNano": str(end * 10**6),
         }
@@ -244,7 +256,8 @@ def offline(page, folder):
     generated = Path(folder) / "demo.html"
     subprocess.run(
         [sys.executable, "-m", "spanpic", "demo", "-o", str(generated)],
-        cwd=ROOT, check=True,
+        cwd=ROOT,
+        check=True,
     )
     page.goto(generated.as_uri() + "?example=regression")
     expect(page.locator("#groupChange")).to_have_text("+50 ms (+50%)")
@@ -258,11 +271,16 @@ def offline(page, folder):
 if __name__ == "__main__":
     with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-        page = browser.new_page(permissions=["clipboard-read", "clipboard-write"], offline=True)
+        page = browser.new_page(
+            permissions=["clipboard-read", "clipboard-write"], offline=True
+        )
         page.set_default_timeout(5000)
         errors, remote = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("request", lambda r: remote.append(r.url) if r.url.startswith("http") else None)
+        page.on(
+            "request",
+            lambda r: remote.append(r.url) if r.url.startswith("http") else None,
+        )
         fixtures = sample(page)
         private_traces(page, fixtures)
         otlp_and_navigation(page)

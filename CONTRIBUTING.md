@@ -45,3 +45,14 @@ Commit changed outputs alongside their sources. The builder updates the template
 For an interface change, try the [comparison walkthrough](https://rubyxbtc.github.io/spanpic/docs.html#evidence) with the keyboard and at a narrow width. Check the saved HTML with networking off. Attach a narrow and a desktop screenshot to your pull request. For a calculation change, include a regression test with numbers a reviewer can check by hand.
 
 See the [release guide](RELEASING.md) for package tests and artwork sources.
+
+## Static checks
+
+The viewer CI job lists the exact Python checks and tool versions. It checks function bodies even where the public API has no annotations. For JavaScript and TypeScript, use Prettier 3.10.2 with the existing line widths. From a POSIX shell with Prettier on your path, run
+
+```sh
+prettier --check 'web/*.js' '!web/viewer.js' 'integrations/vscode/*.{js,cjs}'
+prettier --print-width 100 --check web/viewer.js 'sdk/js/*.{cjs,mjs,ts,mts}'
+```
+
+After formatting browser sources, regenerate the viewer. The builder also updates content hashes in workbench asset URLs so a new page can load the matching scripts in a returning browser.

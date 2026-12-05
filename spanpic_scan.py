@@ -348,7 +348,7 @@ class _Python(ast.NodeVisitor):
 
 
 def _duplicates(text, path, seen, issue, t):
-    block = collections.deque(maxlen=8)
+    block: collections.deque[tuple[int, str]] = collections.deque(maxlen=8)
     for n, line in enumerate(text.splitlines(), 1):
         line = line.strip()
         if len(line) < 4 or line.startswith(("#", "//", "*", "<!--")):
@@ -391,8 +391,10 @@ def scan_project(path, lang="en"):
         truncated=False,
         coverage=None,
     )
-    languages = collections.Counter()
-    frameworks, deps, seen = set(), set(), {}
+    languages: collections.Counter[str] = collections.Counter()
+    frameworks: set[str] = set()
+    deps: set[str] = set()
+    seen: dict[bytes, tuple[str, int]] = {}
     findings = result["findings"]
     budget = MAX_TOTAL
 
@@ -783,7 +785,8 @@ def _sample(command, root):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     ) as child:
-        for raw in iter(lambda: child.stdout.readline(16384), b""):
+        assert child.stdout is not None  # stdout is piped above.
+        while raw := child.stdout.readline(16384):
             parsed.feed(raw.decode("utf-8", "replace"))
         if hasattr(os, "wait4"):
             _, status, usage = os.wait4(child.pid, 0)
@@ -831,11 +834,13 @@ def measure(command, path=".", repeat=1, lang="en"):
         sample, location = _sample(command, root)
         samples.append(sample)
         if sample["exit_code"] != 0 or sample["failed"]:
+            filename, line = location or (".", 1)
             findings.append(
                 _issue(
                     "command-failed",
                     "high",
-                    *(location or (".", 1)),
+                    filename,
+                    line,
                     t(f"Run {i + 1} failed", f"Pengukuran {i + 1} gagal"),
                     t(
                         f"Exit {sample['exit_code']}. Rerun the command in your terminal to inspect the output. Any filename shown is the last Python traceback frame seen.",
@@ -975,6 +980,11 @@ def _load(path):
     return _check_shape(json.loads(_regular(Path(path), 16 << 20)))
 
 
+def _over_budget(before, after, percent):
+    limit = before * (1 + percent / 100)
+    return after > limit and not math.isclose(after, limit, rel_tol=1e-12)
+
+
 def compare(before, after, max_regression=None, lang="en"):
     _check_shape(before)
     _check_shape(after)
@@ -1021,13 +1031,8 @@ def compare(before, after, max_regression=None, lang="en"):
                 ),
             )
             findings.extend(after["findings"])
-        limit = (
-            before["median_ms"] * (1 + max_regression / 100)
-            if max_regression is not None
-            else math.inf
-        )
-        if after["median_ms"] > limit and not math.isclose(
-            after["median_ms"], limit, rel_tol=1e-12
+        if max_regression is not None and _over_budget(
+            before["median_ms"], after["median_ms"], max_regression
         ):
             note(
                 "slower",
@@ -1146,7 +1151,7 @@ def history(path=".", max_regression=None, lang="en"):
         raise ValueError("History cannot follow symlinks")
     entries = []
     issues = []
-    previous = {}
+    previous: dict[str, dict] = {}
     files = sorted(folder.glob("*.json")) if folder.is_dir() else []
     skipped = 0
     for file in files[-200:]:
@@ -1164,8 +1169,8 @@ def history(path=".", max_regression=None, lang="en"):
         if not isinstance(key, str) or not key:
             continue
         prior = previous.get(key)
-        if prior and data["median_ms"] > prior["median_ms"] * (
-            1 + max_regression / 100
+        if prior and _over_budget(
+            prior["median_ms"], data["median_ms"], max_regression
         ):
             a, b = (
                 str(prior.get("commit") or "?")[:12],
@@ -1197,7 +1202,7 @@ def history(path=".", max_regression=None, lang="en"):
 def _masked(data, lang):
     """Rebuild a shareable subset. Never copy arbitrary strings from imported JSON."""
     t = _tr(lang)
-    paths = {}
+    paths: dict[str, str] = {}
     numbers = set(
         "files sources test_files skipped truncated count median_ms p95_ms cpu_ms peak_bytes passed failed ok issues elapsed_ms exit_code delta_ms delta_pct max_regression dirty added removed".split()
     )

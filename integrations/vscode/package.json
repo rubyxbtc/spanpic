@@ -1,8 +1,9 @@
 {
   "name": "spanpic",
   "displayName": "SpanPic",
+  "icon": "icon.png",
   "publisher": "rubyxbtc",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Scan a local project, inspect findings in SpanPic Desktop, and compare Python, Node or OpenTelemetry traces offline.",
   "license": "MIT",
   "repository": {
@@ -23,6 +24,7 @@
   ],
   "main": "./extension.js",
   "files": [
+    "icon.png",
     "extension.js",
     "README.md",
     "LICENSE",

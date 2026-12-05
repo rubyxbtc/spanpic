@@ -59,6 +59,8 @@ test("registers commands, handles cancellation and rejects remote files", async 
   assert.deepEqual(h.errors, []);
   await h.calls["spanpic.view"]({ scheme: "https", fsPath: "other.json" });
   assert.match(h.errors[0], /local JSON/);
+  await h.calls["spanpic.view"](h.file("relative.json"));
+  assert.match(h.errors[1], /local JSON/);
   assert.deepEqual(h.opened, []);
 });
 
@@ -111,7 +113,8 @@ test("project scans require a local folder and respect the language setting", as
   const h = harness(os.tmpdir(), undefined, undefined, "id");
   await h.calls["spanpic.scan"]();
   await h.calls["spanpic.scan"]({ scheme: "https", fsPath: "remote" });
-  assert.deepEqual(h.errors, ["SpanPic: Pilih folder lokal."]);
+  await h.calls["spanpic.scan"](h.file("."));
+  assert.deepEqual(h.errors, Array(2).fill("SpanPic: Pilih folder lokal."));
   assert.deepEqual(h.opened, []);
 });
 

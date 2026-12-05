@@ -1404,7 +1404,10 @@
     }
     function openRegression() {
       if (!regression.length) {
-        regression = evidence.regressionRuns().flat().map((trace) => summarize(normalize(trace)));
+        regression = evidence
+          .regressionRuns()
+          .flat()
+          .map((trace) => summarize(normalize(trace)));
         replaceRuns();
       }
       const half = regression.length / 2;

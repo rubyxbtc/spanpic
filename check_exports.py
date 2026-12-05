@@ -9,6 +9,8 @@ from xml.etree import ElementTree
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
+import spanpic
+
 WEB = Path(__file__).resolve().parent / "web"
 
 
@@ -40,7 +42,6 @@ def sample():
                 "failed": i == 2,
                 "retry": i == 3,
                 "service": "private",
-                "model": "private",
                 "kind": "private",
                 "source": "private",
                 "cache": "hit" if i else "miss",
@@ -48,6 +49,7 @@ def sample():
             }
         )
     rows[1].update(
+        model="private",
         ttft_ms=5,
         usage={
             "input": 1,
@@ -57,6 +59,9 @@ def sample():
             "extra": "internal",
         },
     )
+    # This step has no model label or token counts. A second reader must
+    # still recognize that the priced subtotal omits a model call.
+    rows[2]["kind"] = "LLM"
     return {
         "version": 1,
         "title": 'private </script> & "test" <tag>',
@@ -113,6 +118,13 @@ def check(browser, folder):
     assert sample()["title"] in reader.inner_text("#run")
     reader.close()
     page.check("#sp-mask")
+    masked = json.loads(save("json").read_text(encoding="utf-8"))
+    assert "private" not in str(masked)
+    assert masked["spans"][2]["kind"] == "llm"
+    stats = spanpic.trace_statistics(spanpic.load_traces(masked))
+    assert stats["incomplete_cost_runs"] == 1
+    assert stats["max_recorded_usd"] == 0.025
+    assert "no recorded usage" in page.input_value("#sp-brief")
     page.check("#sp-omit")
     page.click("#sp-data summary")
     expect(page.locator("#sp-preview")).not_to_have_value("")
@@ -130,6 +142,7 @@ def check(browser, folder):
     data = json.loads(save("json").read_text(encoding="utf-8"))
     assert data["spans"][1]["name"] == "Step 2"
     assert data["spans"][1]["service"] == data["spans"][2]["service"] == "Service 1"
+    assert "kind" not in data["spans"][2]
     assert "private" not in str(data) and "usage" not in str(data)
     svg = save("svg")
     ElementTree.parse(svg)

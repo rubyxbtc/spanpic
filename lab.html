@@ -16,6 +16,12 @@
       property="og:image"
       content="https://rubyxbtc.github.io/spanpic/cover.jpg"
     />
+    <meta property="og:title" content="SpanPic workbench" />
+    <meta
+      property="og:description"
+      content="Compare test runs, inspect requests and review model usage locally. Try a five-run example in the trace viewer."
+    />
+    <meta property="og:type" content="website" />
     <title>SpanPic · Workbench</title>
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="web/lab.css" />
@@ -45,8 +51,15 @@
     </header>
     <div id="layout">
       <aside id="rail">
-        <nav id="tools" aria-label="Tools"></nav>
-        <nav id="links" aria-label="Resources"></nav>
+        <button
+          id="menu"
+          aria-controls="navigation"
+          aria-expanded="false"
+        ></button>
+        <div id="navigation">
+          <nav id="tools" aria-label="Tools"></nav>
+          <nav id="links" aria-label="Resources"></nav>
+        </div>
       </aside>
       <main id="main" tabindex="-1">
         <div class="eyebrow" id="crumb"></div>
@@ -59,7 +72,7 @@
         </footer>
       </main>
     </div>
-    <dialog id="palette">
+    <dialog id="palette" aria-label="Find a tool">
       <div class="row">
         <input
           id="query"

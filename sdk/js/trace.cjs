@@ -20,8 +20,7 @@ function currentRow(trace) {
 function begin(trace, name, fields = {}, parent = active.getStore()) {
   const data = state.get(trace);
   if (data.rows.length >= 50000) throw new RangeError("Trace is full. Start a new Trace.");
-  while (parent && (parent.trace !== trace || parent.row.duration !== null))
-    parent = parent.parent;
+  while (parent && (parent.trace !== trace || parent.row.duration !== null)) parent = parent.parent;
   const row = {
     name: label(name),
     parent: parent?.index ?? null,

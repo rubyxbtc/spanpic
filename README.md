@@ -1,65 +1,51 @@
-[![SpanPic](https://rubyxbtc.github.io/spanpic/cover.jpg)](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US)
+# SpanPic
 
 English (US) · [Bahasa Indonesia](README.id.md)
 
-# SpanPic
+Compare request traces before and after a code change. Find which operations took longer, inspect the individual calls and share the measurements with a reviewer or coding assistant. Files open locally in your browser.
 
-A patch cuts the median test time from 820 ms to 310 ms. Would you merge it? In the sample below, memory also goes up and two tests fail on every run.
+This example uses the 0.5 source. If the site or latest download still shows 0.4, [open it locally](#run-locally).
 
-SpanPic helps you check what changed after a patch. Scan a folder, run the same tests twice, then take the measurements back to your editor. The browser tools include examples you can try without signing in.
+**[Investigate a 50 ms slowdown](https://rubyxbtc.github.io/spanpic/?lang=en-US&example=regression)** · [Guide](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US#evidence) · [Downloads](https://github.com/rubyxbtc/spanpic/releases/latest)
 
-**[Try the comparison](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#review)** · [Open workbench](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US) · [Downloads](https://github.com/rubyxbtc/spanpic/releases/latest) · [Guide](https://rubyxbtc.github.io/spanpic/docs.html?lang=en-US)
+[![Comparison of five simulated requests on each side. Median duration increases from 100 to 150 ms.](assets/review.png)](https://rubyxbtc.github.io/spanpic/?lang=en-US&example=regression)
 
-## What do you want to check?
+## Follow the change
 
-| Task | Start here | What you can do |
-| --- | --- | --- |
-| Check a folder | [Desktop scanner](DESKTOP.md) · [CLI](SCAN.md) | Find large files, duplicate blocks and complex functions. Open the flagged lines and check the context. |
-| Review a patch | [Compare tests](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#review) · [Git](BENCH.md) | Check failures, timing and available CPU and memory counters. Benchmark trusted revisions and export a trend or badge. |
-| Ask a coding assistant | [Code and logs](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#code) · [MCP](integrations/agent) · [VS Code](integrations/vscode) | Compare snippets, inspect SQL or prepare a focused question using selected evidence. Review the text before sharing. |
-| Follow a slow request | [Timeline](https://rubyxbtc.github.io/spanpic/?lang=en-US&example=ai) · [OpenTelemetry](CLI.md) | Look for retries, overlap and gaps across services. Save an offline HTML report or a chart. |
-| Inspect a website or API | [HAR / HTTP](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#network) · [Guide](INSPECT.md) | Compare browser network captures or send an individual request and check its JSON response. |
-| Review AI spending | [Usage](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#usage) · [Formats](MODELS.md) | Import supported usage logs, supply prices and check a budget. Estimates can differ from your bill. |
-| Choose a model | [Compare answers](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#models) | Score two answers against your criteria. Paste them or explicitly send a prompt to a compatible endpoint. |
+1. Select **Read inventory**, then expand **Inspect individual runs in the timeline**. Open the third baseline request. The two calls run from 0 to 40 ms and from 30 to 60 ms. Together they cover 60 ms.
+2. Choose **Back to groups** and inspect the third candidate request. The calls cover 110 ms. The extra 50 ms is worth investigating. Five runs per side give little information about rare slow requests.
+3. Return to the groups and choose **Share evidence**. Review the Markdown or JSON, then copy or download it. The group summary uses aliases. Check whether timings, counts and optional costs are appropriate to share.
+4. After a fix, keep the baseline and open fresh candidate traces. Repeat the same input and warm-up. Check the response and failures alongside the median.
 
-## Run it locally
+For your own data, use **Open baseline** and **Open candidate** with SpanPic v1 or OpenTelemetry trace JSON. Keep service and operation names consistent. Each row reports the runs where that operation appeared. Different rows can overlap.
 
-For a folder scan, download the [desktop app](DESKTOP.md). For the browser tools, unpack the workbench ZIP and open `lab.html`. For the full CLI, use Python 3.10 or newer in a virtual environment.
+## Run locally
 
-```sh
-python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl
-python -m spanpic scan . -o scan.html
-python -m spanpic lab
-```
+Check [Releases](https://github.com/rubyxbtc/spanpic/releases) for published packages. The 0.4 release lacks group comparison.
 
-In a Python project with unittest, try this around your next change. Substitute your own trusted test command after `--`. Use fresh output paths.
+On GitHub, select the branch or tag containing this guide, choose **Code → Download ZIP** and extract it. Open `index.html` and choose **Inspect the example**. This works offline.
+
+To record your own requests, install the [Python CLI](CLI.md) in a fresh Python 3.10+ virtual environment. Run these commands in the extracted repository.
 
 ```sh
-python -m spanpic test --repeat 5 -o before.json -- python -m unittest
-# Edit the code, then run the same tests again.
-python -m spanpic test --repeat 5 -o after.json -- python -m unittest
-python -m spanpic verify before.json after.json
+python -m pip install .
+python -I -m spanpic demo
 ```
 
-Open both files under **Verify changes**. For the separate request timeline, record spans with an SDK or import OTLP trace JSON. The animation uses simulated data.
+Or use Node.js 18.17+ and run `node sdk/js/cli.cjs demo` there. Both demos create `spanpic-demo.html`. Use a fresh folder for a second demo. The [recorder guide](sdk/README.md) covers JavaScript, TypeScript and other languages.
 
-[![SpanPic workbench](https://rubyxbtc.github.io/spanpic/preview.gif)](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US)
+## Other ways to review a patch
 
-## Record a request
+| What you have | Where to start |
+| --- | --- |
+| Test results or two Git revisions | [Compare tests](https://rubyxbtc.github.io/spanpic/lab.html?lang=en-US#review) · [Benchmark commits](BENCH.md) |
+| A project folder or an error log | [Desktop scanner](DESKTOP.md) · [CLI](SCAN.md) · [Inspect code](INSPECT.md) |
+| A slow endpoint | [Request timeline](https://rubyxbtc.github.io/spanpic/?example=ai) · [Network captures and HTTP](INSPECT.md) |
+| Model responses or usage logs | [Compare answers and estimate costs](MODELS.md) |
+| An editor or coding agent | [VS Code](integrations/vscode) · [Read-only MCP and agent skill](integrations/agent) · [GitHub Action](action.yml) |
 
-[Python](CLI.md) · [Node.js / TypeScript](sdk/js) · [Go](sdk/go) · [PHP](sdk/php) · [Rust](sdk/rust) · [Java, Kotlin, C#, Ruby](sdk/examples) · [C, C++, Swift, Dart](sdk/native)
+Full reports can contain original labels and paths. Review exports and treat imported text as untrusted. Run commands and revisions you trust. Live HTTP and model requests send data to the endpoint you select and may cost money. Your coding assistant may forward shared results to its provider.
 
-```sh
-npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz
-npx spanpic demo
-```
+[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
-The [language guide](sdk/README.md) explains what each recorder captures. Python and Node include a report viewer. The smaller recorders write compatible JSON.
-
-## Before sharing
-
-Scans and file analysis run locally. Findings are leads to investigate. A test command runs with your permissions, including when benchmarking older commits. Only run trusted code. Review reports for paths, prompts and secrets. Masking can miss sensitive text. API tests and live model requests send data to the endpoint you select, may cost money and depend on browser CORS rules. Your coding assistant may send MCP results to its provider.
-
-[MIT](LICENSE) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Panduan Indonesia](INTEGRASI.md) · [Discussions](https://github.com/rubyxbtc/spanpic/discussions)
-
-[Langit Tahta Widodo](https://github.com/rubyxbtc) · Work and collaboration · [elangblogwp@gmail.com](mailto:elangblogwp@gmail.com)
+[Langit Tahta Widodo](https://github.com/rubyxbtc) · [Work and collaboration](mailto:elangblogwp@gmail.com)

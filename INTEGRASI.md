@@ -1,6 +1,8 @@
 # Memakai SpanPic di proyek Anda
 
-Mulai dari [alat browser](https://rubyxbtc.github.io/spanpic/lab.html?lang=id), [aplikasi desktop](DESKTOP.md), atau [panduan pemindai dan tes](SCAN.md). Untuk membaca JSON saja, buka [penampil](https://rubyxbtc.github.io/spanpic/) atau berkas `index.html` lokal. Seret hasil rekaman ke sana. Untuk membandingkan dua versi kode, usahakan input, beban, dan kondisi cache sama.
+Panduan ini mengikuti kode sumber 0.5. Lihat [rilis GitHub](https://github.com/rubyxbtc/spanpic/releases) untuk memeriksa paket yang sudah tersedia. Jika Anda masih memakai 0.4 dan ingin membandingkan grup rekaman, buka `index.html` dari cabang atau tag yang memuat panduan ini.
+
+Mulai dari [alat browser](https://rubyxbtc.github.io/spanpic/lab.html?lang=id), [aplikasi desktop](DESKTOP.md), atau [panduan pemindai dan tes](SCAN.md). Untuk membaca JSON saja, buka [penampil](https://rubyxbtc.github.io/spanpic/?lang=id) atau berkas `index.html` lokal. Seret hasil rekaman ke sana. Untuk membandingkan dua versi kode, usahakan input, beban, dan kondisi cache sama.
 
 - [Mencoba satu request](#mencoba-satu-request)
 - [Memilih SDK](#memilih-sdk)
@@ -48,9 +50,11 @@ node sdk/js/example.mjs
 python -m spanpic compare before.json after.json -o review.html
 ```
 
+Buka `review.html` untuk melihat satu pasangan. Untuk beberapa pengulangan, simpan setiap pasangan ke lokasi baru. Di penampil 0.5, pilih **Bandingkan grup**, lalu masukkan seluruh rekaman awal lewat **Buka acuan** dan hasil baru lewat **Buka kandidat**. Periksa apakah hasil aplikasi masih benar sebelum membandingkan durasinya.
+
 ## Membuka laporan di VS Code
 
-1. Gunakan VS Code desktop 1.85+ dan buka folder lokal yang Anda percaya. Unduh berkas VSIX dari [rilis](https://github.com/rubyxbtc/spanpic/releases) jika tersedia. Untuk membuatnya sendiri, jalankan `npx @vscode/vsce package --no-dependencies` di folder [integrations/vscode](integrations/vscode/README.md).
+1. Gunakan VS Code desktop 1.85+ dan buka folder lokal yang Anda percaya. Unduh berkas VSIX dari [rilis](https://github.com/rubyxbtc/spanpic/releases) jika tersedia. Untuk membuatnya dari kode sumber dengan Node.js 24+, ikuti [langkah pengemasan](integrations/vscode/README.md#development).
 2. Buka Command Palette, pilih **Extensions: Install from VSIX...**, lalu pilih berkas tadi.
 3. Di pengaturan pengguna, isi `spanpic.python` dengan jalur lengkap interpreter. Jalankan `python -c "import sys; print(sys.executable)"` saat lingkungan tadi aktif untuk melihat jalurnya.
 4. Klik kanan `search.json` di Explorer dan pilih **SpanPic: Open Trace**. Laporan akan terbuka di peramban.

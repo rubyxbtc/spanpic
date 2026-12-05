@@ -1,5 +1,21 @@
 # Changes
 
+## 0.5.0
+
+Check [GitHub Releases](https://github.com/rubyxbtc/spanpic/releases) for published builds. The source tree can be ahead of the downloads.
+
+- Compare two groups of recorded requests in the viewer. Try ten simulated runs, inspect an operation in its original timeline and export the measurements as Markdown or JSON. Overlapping calls to the same operation count once per run.
+- See elapsed changes in milliseconds when a zero baseline makes percentages undefined. Missing prices stay visible. An operation median covers only runs where it appeared.
+- Follow the same example from the English and Indonesian guides. The workbench now checks test summaries before comparing them and lets you swap sides.
+- Review the exact group evidence before sharing. Names become aliases in that export. Full reports, raw downloads and other tools can still contain sensitive details.
+- Recorders check inputs and protect files during saves. The CLI and agent server share trace statistics. Packaging checks cover fresh installations and the desktop upload waits for all platform builds.
+
+### Updating from 0.4
+
+Existing v1 traces still open. Keep stable operation and service names across runs. Aliases from separately masked reports may refer to different calls. Older HTML files keep their embedded viewer. Open the original JSON in a new viewer to use groups. Malformed or inconsistent inputs may now be rejected. Keep originals and regenerate reports from the recorder when possible. Use a new output path if a recording already exists.
+
+To roll back, install the previous release in a separate environment and reopen the originals. Older readers may ignore newer summary fields.
+
 ## 0.4.0
 
 - Open the workbench online, from the offline ZIP, or with `spanpic lab`. Review code, errors, SQL snippets, HAR files, test results and model usage in English or Indonesian.

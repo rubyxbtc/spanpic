@@ -34,7 +34,7 @@ spanpic run --python-functions -o calls.html -- python job.py
 
 This mode runs a `.py` file through `runpy` with a profiling hook. It times named synchronous calls on the main thread under the script directory, including locally installed modules there. It skips coroutine and generator frames, limits capture to 49,999 calls and includes relative filenames and line numbers. The exit status tells you whether the process failed. Function rows do not infer exceptions. Profiling affects timings and can change script behavior. For async work or more repeatable benchmarks, time the relevant blocks directly.
 
-File-writing CLI commands print the output path and refuse to replace existing files unless you add `--force`. Defaults are `run.html`, `report.html`, `comparison.html` and `spanpic-demo.html`. Use a new filename for each measurement.
+File-writing CLI commands print the output path and refuse to replace existing files unless you add `--force`. Defaults are `run.html`, `report.html`, `comparison.html` and `spanpic-demo.html`. Use a new filename for each measurement. Both Python and Node create trace reports with owner-only permissions on POSIX systems. Forced writes replace a regular file after the new report has been written and refuse symbolic links. Review labels, source paths and warnings before sharing. These fields can contain private details even when the importer drops unrelated properties.
 
 ## Record an operation in Python
 
@@ -131,7 +131,7 @@ curl http://127.0.0.1:4318/runs -o recent.json
 
 Use uncompressed JSON with a content length. The receiver handles one JSON document per request, up to 64 MB. Check your exporter settings since many SDKs default to protobuf. For gRPC or protobuf, export JSON through a collector first.
 
-Native runs append to the history. OTLP batches update matching trace IDs, including parents that arrive later. `GET /runs` returns `revision` and `traces`. Send `?since=N` to receive HTTP 204 if revision N is still current. The server retains at most 30 recent runs and 100,000 spans in memory. It rejects updates if the retained JSON would exceed 64 MB. Save important runs before they roll out or you stop the process.
+Native runs append to the history. OTLP batches update matching trace IDs, including parents that arrive later. Resending the same span is safe. If a retained span ID arrives with different data for that trace, the receiver rejects the batch and keeps the previous history. `GET /runs` returns `revision` and `traces`. Send `?since=N` to receive HTTP 204 if revision N is still current. The server retains at most 30 recent runs and 100,000 spans in memory. It rejects updates if the retained JSON would exceed 64 MB. Save important runs before they roll out or you stop the process.
 
 The server binds to `127.0.0.1` and has no login. Other local processes can read and submit runs. Use it on a trusted machine and keep the port private. Use port zero to choose a free port.
 
@@ -155,4 +155,12 @@ The report includes sample count, minimum, median, nearest-rank p95, maximum, fa
 
 The price check requires usage in each candidate run. It also rejects unpriced calls and spans with a model, `kind="llm"` or first-token timing but no usage. It cannot detect calls omitted from the trace. Count each charge once, on the span that incurred it. Avoid duplicating the same charge on a parent.
 
-Use `--json` for machine-readable output. Add `--github-summary` in GitHub Actions to append aggregate Markdown to `GITHUB_STEP_SUMMARY` even if a budget fails. The repository also includes a [composite action](action.yml) for file lists. Exit code 0 means all configured checks passed, 1 means a limit failed and 2 means invalid input or configuration. Without limits, `check` only reports measurements.
+For the same summary in Python, pass normalized runs to `trace_statistics`. Check `incomplete_cost_runs` before interpreting `max_recorded_usd`. A zero subtotal can mean no prices were recorded.
+
+```python
+from spanpic import read_traces, trace_statistics
+
+print(trace_statistics(read_traces("request.json")))
+```
+
+Use `--json` for machine-readable output. The comparison includes the median change in milliseconds (`delta_ms`, after minus before). With a zero baseline, `delta_pct` is `null`. Add `--github-summary` in GitHub Actions to append aggregate Markdown to `GITHUB_STEP_SUMMARY` even if a budget fails. The repository also includes a [composite action](action.yml) for file lists. Exit code 0 means all configured checks passed, 1 means a limit failed and 2 means invalid input or configuration. Without limits, `check` only reports measurements.

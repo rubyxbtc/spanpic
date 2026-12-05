@@ -110,7 +110,7 @@ def inspect_run(run, show_labels):
     parents = {r["parent"] for r in rows}
     leaves = [i for i in range(len(rows)) if i not in parents]
     order = sorted(leaves, key=lambda i: rows[i]["duration"], reverse=True)
-    labels = {}
+    labels: dict[str, int] = {}
 
     def detail(i):
         row = rows[i]
@@ -401,6 +401,7 @@ class Session:
         params = msg.get("params", {})
         if not isinstance(params, dict):
             return error(rid, -32602, "Expected an object")
+        result: dict[str, object]
         if method == "initialize":
             offered = params.get("protocolVersion")
             if not isinstance(offered, str):

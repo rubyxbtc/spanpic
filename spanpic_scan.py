@@ -711,7 +711,10 @@ class _TestCounts:
         if match:
             self.ran = int(match[1])
         if self.ran is not None and re.fullmatch(r"(OK|FAILED)( \(.*\))?", line):
-            vals = {key: int(n) for key, n in re.findall(r"([a-z ]+)=(\d{1,9})", line)}
+            vals = {
+                key.strip(): int(n)
+                for key, n in re.findall(r"([a-z ]+)=(\d{1,9})", line)
+            }
             failed = sum(
                 vals.get(k, 0) for k in ("failures", "errors", "unexpected successes")
             )
@@ -840,12 +843,6 @@ def measure(command, path=".", repeat=1, lang="en"):
                     ),
                 )
             )
-    elapsed = sorted(s["elapsed_ms"] for s in samples)
-
-    def aggregate(key, fn):
-        vals = [s[key] for s in samples]
-        return None if None in vals else fn(vals)
-
     return _record(
         "test",
         commit=commit,
@@ -855,12 +852,23 @@ def measure(command, path=".", repeat=1, lang="en"):
         samples=samples,
         findings=findings,
         ok=not findings,
-        median_ms=aggregate("elapsed_ms", statistics.median),
-        p95_ms=elapsed[math.ceil(0.95 * repeat) - 1],
-        cpu_ms=aggregate("cpu_ms", statistics.median),
-        peak_bytes=aggregate("peak_bytes", max),
-        **{key: aggregate(key, sum) for key in ("passed", "failed", "skipped")},
+        **_measurements(samples),
     )
+
+
+def _measurements(samples):
+    def aggregate(key, fn):
+        values = [s.get(key) for s in samples]
+        return None if None in values else fn(values)
+
+    elapsed = sorted(s["elapsed_ms"] for s in samples)
+    return {
+        "median_ms": statistics.median(elapsed),
+        "p95_ms": elapsed[math.ceil(0.95 * len(elapsed)) - 1],
+        "cpu_ms": aggregate("cpu_ms", statistics.median),
+        "peak_bytes": aggregate("peak_bytes", max),
+        **{key: aggregate(key, sum) for key in ("passed", "failed", "skipped")},
+    }
 
 
 SUMMARY = {
@@ -891,6 +899,60 @@ def _summary(data):
     )
 
 
+def _check_measurements(data):
+    def timing(value):
+        return type(value) in (float, int) and 0 <= value < 1e15
+
+    def counter(value):
+        return type(value) is int and 0 <= value < 2**53
+
+    def check_counts(row):
+        if row.get("cpu_ms") is not None and not timing(row["cpu_ms"]):
+            raise ValueError("Invalid CPU time")
+        for key in ("passed", "failed", "skipped", "peak_bytes"):
+            if row.get(key) is not None and not counter(row[key]):
+                raise ValueError(f"Invalid {key} count")
+        if data["ok"] and row.get("failed"):
+            raise ValueError("A passing report contains failed tests")
+
+    if (
+        type(data.get("ok")) is not bool
+        or not counter(data.get("count"))
+        or data["count"] < 1
+        or not timing(data.get("median_ms"))
+        or not timing(data.get("p95_ms"))
+        or data["p95_ms"] < data["median_ms"]
+    ):
+        raise ValueError("Invalid measurement summary")
+    check_counts(data)
+    if "samples" not in data:
+        return
+    samples = data["samples"]
+    if not isinstance(samples, list) or len(samples) != data["count"]:
+        raise ValueError("Sample count does not match the report")
+    for sample in samples:
+        if not isinstance(sample, dict) or not timing(sample.get("elapsed_ms")):
+            raise ValueError("Invalid sample timing")
+        code = sample.get("exit_code")
+        if type(code) is not int or abs(code) >= 2**53:
+            raise ValueError("Invalid sample exit code")
+        if data["ok"] and code:
+            raise ValueError("A passing report contains a failed command")
+        check_counts(sample)
+    for key, expected in _measurements(samples).items():
+        actual = data.get(key)
+        if actual is None:
+            continue
+        if (
+            expected is not None
+            and key.endswith("_ms")
+            and math.isclose(actual, expected, rel_tol=1e-12)
+        ):
+            continue
+        if actual != expected:
+            raise ValueError(f"The {key} summary disagrees with the samples")
+
+
 def _check_shape(data):
     if (
         not isinstance(data, dict)
@@ -905,16 +967,7 @@ def _check_shape(data):
     ):
         raise ValueError("Invalid findings")
     if data["kind"] == "test":
-        for k in ("median_ms", "p95_ms"):
-            v = data.get(k)
-            if type(v) not in (float, int) or not 0 < v < 1e15:
-                raise ValueError("Invalid timing")
-        if (
-            type(data.get("ok")) is not bool
-            or type(data.get("count")) is not int
-            or data["count"] < 1
-        ):
-            raise ValueError("Invalid measurement summary")
+        _check_measurements(data)
     return data
 
 
@@ -940,9 +993,13 @@ def compare(before, after, max_regression=None, lang="en"):
     def note(rule, severity, title, detail):
         findings.append(_issue(rule, severity, ".", 1, title, detail))
 
-    delta = None
+    delta = delta_ms = None
     if kind == "test":
-        delta = 100 * (after["median_ms"] / before["median_ms"] - 1)
+        delta_ms = after["median_ms"] - before["median_ms"]
+        if before["median_ms"]:
+            delta = 100 * delta_ms / before["median_ms"]
+            if not math.isfinite(delta):
+                delta = None
         if not before["ok"]:
             note(
                 "baseline-failed",
@@ -964,10 +1021,13 @@ def compare(before, after, max_regression=None, lang="en"):
                 ),
             )
             findings.extend(after["findings"])
-        if (
-            max_regression is not None
-            and after["median_ms"] > before["median_ms"] * (1 + max_regression / 100)
-            and not math.isclose(delta, max_regression, abs_tol=1e-9)
+        limit = (
+            before["median_ms"] * (1 + max_regression / 100)
+            if max_regression is not None
+            else math.inf
+        )
+        if after["median_ms"] > limit and not math.isclose(
+            after["median_ms"], limit, rel_tol=1e-12
         ):
             note(
                 "slower",
@@ -978,9 +1038,11 @@ def compare(before, after, max_regression=None, lang="en"):
                     f"Kenaikan yang diizinkan {max_regression:g}%.",
                 ),
             )
-        if (after.get("peak_bytes") or 0) > (
-            before.get("peak_bytes") or 0
-        ) and before.get("peak_bytes"):
+        if (
+            before.get("peak_bytes") is not None
+            and after.get("peak_bytes") is not None
+            and after["peak_bytes"] > before["peak_bytes"]
+        ):
             note(
                 "higher-peak",
                 "low",
@@ -1048,6 +1110,7 @@ def compare(before, after, max_regression=None, lang="en"):
         before=_summary(before),
         after=_summary(after),
         findings=findings,
+        delta_ms=delta_ms,
         delta_pct=round(delta, 4) if delta is not None else None,
         ok=not any(f.get("severity") == "high" for f in findings),
         max_regression=max_regression,
@@ -1136,7 +1199,7 @@ def _masked(data, lang):
     t = _tr(lang)
     paths = {}
     numbers = set(
-        "files sources test_files skipped truncated count median_ms p95_ms cpu_ms peak_bytes passed failed ok issues elapsed_ms exit_code delta_pct max_regression dirty added removed".split()
+        "files sources test_files skipped truncated count median_ms p95_ms cpu_ms peak_bytes passed failed ok issues elapsed_ms exit_code delta_ms delta_pct max_regression dirty added removed".split()
     )
     rules = set(
         "unknown-command coverage-gap async-foreach higher-peak shared-default large-function loop-io duplicate syntax large-file sql-columns tests-not-seen command-failed baseline-failed candidate-failed slower different-command small-sample fewer-passes history-slowdown".split()
@@ -1308,13 +1371,21 @@ def _body(data, fmt, lang):
                 )
         rows.append("")
         delta = data.get("delta_pct")
-        if delta is not None:
+        if a.get("kind") == "test" or delta is not None:
+            change = b["median_ms"] - a["median_ms"]
+            if delta is not None:
+                relative = f"{delta:+.2f}%"
+            elif not a["median_ms"]:
+                relative = t(
+                    "percentage undefined for a zero baseline",
+                    "persentase tidak berlaku karena median awal nol",
+                )
+            else:
+                relative = t("percentage unavailable", "persentase tidak tersedia")
             rows.extend(
                 [
-                    t(
-                        f"Median change {delta:+.2f}%. Lower is faster.",
-                        f"Perubahan median {delta:+.2f}%. Lebih rendah berarti lebih cepat.",
-                    ),
+                    t("Median change", "Perubahan median")
+                    + f" {change:+g} ms ({relative}).",
                     "",
                 ]
             )

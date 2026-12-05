@@ -16,7 +16,7 @@ def render():
     logo = read("logo.svg").strip()
     panel = read("web/panel.html").replace("<!-- EXPORTS -->", read("web/exports.html"))
     css = "\n".join(read(f"web/{n}.css") for n in ("shell", "panel", "exports"))
-    script = "\n;\n".join(read(f"web/{n}.js") for n in ("shell", "exports", "viewer"))
+    script = "\n;\n".join(read(f"web/{n}.js") for n in ("shell", "exports", "evidence", "viewer"))
     page = read("web/shell.html")
     for key, value in dict(
         ICON=base64.b64encode(logo.encode()).decode(),

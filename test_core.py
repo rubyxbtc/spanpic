@@ -10,7 +10,7 @@ from http.client import HTTPConnection
 from pathlib import Path
 from threading import Thread
 
-from spanpic import Trace, _demo, _server, load_traces, read_traces
+from spanpic import Trace, _demo, _server, load_traces, read_traces, trace_statistics
 
 MODULE = Path(__file__).resolve().with_name("spanpic.py")
 EPOCH = 1700000000000000001
@@ -57,6 +57,25 @@ def sample(ms):
 
 
 class FormatTests(unittest.TestCase):
+    def test_concurrent_usage_and_missing_prices(self):
+        run = sample(100)
+        run["spans"].extend(
+            [
+                dict(
+                    sample(90)["spans"][0],
+                    parent=0,
+                    usage={"input": 10, "output": 1, "usd": 0.01, "unpriced": 0},
+                ),
+                dict(sample(100)["spans"][0], start=5, kind="LLM"),
+            ]
+        )
+        stats = trace_statistics(iter([run]))
+        self.assertEqual(stats["median_ms"], 105)
+        self.assertEqual(stats["max_recorded_usd"], 0.01)
+        self.assertEqual(stats["incomplete_cost_runs"], 1)
+        with self.assertRaises(ValueError):
+            trace_statistics([])
+
     def test_examples_and_native_fields(self):
         self.assertEqual(load_traces({"traces": _demo()}), _demo())
         t = Trace("Request", service="app")
@@ -230,6 +249,41 @@ class CommandTests(unittest.TestCase):
             self.assertFalse(json.loads(self.cli(*cmd, *option, status=1))["passed"])
         self.cli(*cmd, "--max-p95", "nan", status=2)
 
+    def test_median_delta_and_zero_baseline(self):
+        cmd = ("check", "--before", "a.json", "--after", "b.json")
+        self.write("a.json", [sample(ms) for ms in [98, 99, 100, 101, 102]])
+        self.write("b.json", [sample(ms) for ms in [145, 149, 150, 151, 155]])
+        result = json.loads(self.cli(*cmd, "--json", "--max-regression", "50"))
+        self.assertEqual(result["delta_ms"], 50)
+        self.assertEqual(result["delta_pct"], 50)
+        self.assertEqual(result["before"]["samples"], 5)
+        self.assertIn("Total cost is unknown", self.cli(*cmd))
+        self.write("a.json", sample(0))
+        result = json.loads(
+            self.cli(*cmd, "--json", "--max-regression", "50", status=1)
+        )
+        self.assertEqual(result["delta_ms"], 150)
+        self.assertIsNone(result["delta_pct"])
+        self.assertIn("zero baseline", self.cli(*cmd))
+        self.write("b.json", sample(0))
+        self.cli(*cmd, "--max-regression", "0")
+
+    def test_run_respects_an_output_created_during_measurement(self):
+        self.cli(
+            "run",
+            "-o",
+            "out.json",
+            "--",
+            sys.executable,
+            "-c",
+            "from pathlib import Path; Path('out.json').write_text('keep')",
+            status=2,
+        )
+        self.assertEqual((self.root / "out.json").read_text(), "keep")
+        self.cli("run", "--force", "-o", "out.json", "--", sys.executable, "-c", "pass")
+        if os.name == "posix":
+            self.assertEqual((self.root / "out.json").stat().st_mode & 0o077, 0)
+
     def test_process_exit_and_no_arguments_in_report(self):
         self.cli(
             "run",
@@ -315,3 +369,13 @@ class LiveTests(unittest.TestCase):
         self.request("/runs", [sample(2), {}], 400)
         self.assertEqual(json.loads(self.request("/runs"))["traces"], [sample(1)])
         self.request("/runs", sample(2), 415, **{"Content-Type": "text/plain"})
+
+    def test_conflicting_live_duplicate_is_rejected_atomically(self):
+        original = batch("api", otel_span(1))
+        self.request("/v1/traces", original)
+        self.request("/v1/traces", original)
+        previous = self.request("/runs")
+        self.request(
+            "/v1/traces", batch("api", otel_span(3, trace=2), otel_span(1, 5)), 400
+        )
+        self.assertEqual(self.request("/runs"), previous)

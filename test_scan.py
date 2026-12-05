@@ -191,6 +191,10 @@ class ProjectTests(unittest.TestCase):
 
     def test_known_and_unrecognized_counts(self):
         for lines, expected in [
+            (
+                ["Ran 6 tests in 0.01s", "FAILED (failures=1, errors=2, skipped=1)"],
+                (2, 3, 1),
+            ),
             (["2 failed, 4 passed, 1 skipped in 0.3s"], (4, 2, 1)),
             (["# pass 7", "# fail 0", "# skipped 1"], (7, 0, 1)),
             (
@@ -209,12 +213,17 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(parser.counts, expected)
 
     def test_timing_threshold_and_history(self):
-        first = sp.measure([sys.executable, "-c", "pass"], self.root)
-        self.assertIsNone(first["passed"])
-        first["median_ms"] = 100
-        second = dict(first, median_ms=110)
+        original = sp.measure([sys.executable, "-c", "pass"], self.root)
+        self.assertIsNone(original["passed"])
+
+        def timed(ms):
+            sample = dict(original["samples"][0], elapsed_ms=ms)
+            return dict(original, samples=[sample], median_ms=ms, p95_ms=ms)
+
+        first = timed(100)
+        second = timed(110)
         self.assertTrue(sp.compare(first, second, 10)["ok"])
-        second["median_ms"] = 111
+        second = timed(111)
         result = sp.compare(first, second, 10)
         self.assertFalse(result["ok"])
         self.assertEqual(result["delta_pct"], 11)
@@ -228,6 +237,55 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(len(timeline["entries"]), 2)
         self.assertEqual(timeline["skipped"], 1)
         self.assertEqual(timeline["findings"][0]["rule"], "history-slowdown")
+
+    def test_zero_baseline_and_summary_only_compatibility(self):
+        before = {
+            "schema": sp.SCHEMA,
+            "kind": "test",
+            "ok": True,
+            "count": 1,
+            "median_ms": 0,
+            "p95_ms": 0,
+            "findings": [],
+        }
+        self.assertTrue(sp.compare(before, before, 0)["ok"])
+        after = dict(before, median_ms=10, p95_ms=10)
+        result = sp.compare(before, after, 50)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["delta_ms"], 10)
+        self.assertIsNone(result["delta_pct"])
+        self.assertIn("zero baseline", sp.render_report(result))
+        self.assertIn("median awal nol", sp.render_report(result, lang="id", mask=True))
+
+    def test_verify_rejects_inconsistent_measurements(self):
+        sample = {"elapsed_ms": 50, "exit_code": 0, "passed": 1, "failed": 0}
+        report = {
+            "schema": sp.SCHEMA,
+            "kind": "test",
+            "ok": True,
+            "count": 1,
+            "samples": [sample],
+            "median_ms": 50,
+            "p95_ms": 50,
+            "passed": 1,
+            "failed": 0,
+            "findings": [],
+        }
+        self.assertTrue(sp.compare(report, report)["ok"])
+        for change in (
+            {"failed": 1},
+            {"passed": True},
+            {"count": 2},
+            {"median_ms": 1},
+            {"p95_ms": 49},
+            {"peak_bytes": -1},
+            {"cpu_ms": float("nan")},
+            {"samples": [dict(sample, exit_code=1)]},
+            {"samples": [dict(sample, failed=1)]},
+            {"samples": [dict(sample, passed=0)]},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                sp.compare(report, dict(report, **change))
 
     def test_cli_files_cannot_be_overwritten(self):
         dest = self.root / "scan.json"

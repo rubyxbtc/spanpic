@@ -72,12 +72,7 @@ def save_preferences(path, lang, remember, paths):
         "remember": remember,
         "paths": paths[:10] if remember else [],
     }
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
-        out.write(json.dumps(payload).encode())
-    try:
-        os.replace(out.name, path)
-    finally:
-        Path(out.name).unlink(missing_ok=True)
+    spanpic._save_text(path, json.dumps(payload), replace=True)
 
 
 def trace_page(paths):
@@ -303,7 +298,7 @@ class Desktop:
     def persist(self):
         try:
             save_preferences(self.config, self.lang, self.remember.get(), self.recent)
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             self.error(exc)
 
     def history_changed(self):
@@ -501,8 +496,8 @@ class Desktop:
             )
             return
         try:
-            path.write_text(html, encoding="utf-8")
-        except OSError as exc:
+            spanpic._save_text(path, html, replace=True)
+        except (OSError, ValueError) as exc:
             self.error(exc)
             return
         self.status.set(self.tr("Saved ", "Tersimpan di ") + str(path))

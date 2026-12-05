@@ -109,5 +109,10 @@ class RequestTests(unittest.IsolatedAsyncioTestCase):
 
         middleware = SpanPicMiddleware(app, broken)
         self.assertEqual(await middleware({"type": "lifespan"}, None, None), "ok")
-        with self.assertLogs("spanpic"), self.assertRaisesRegex(RuntimeError, "app"):
+        with (
+            self.assertLogs("spanpic") as logs,
+            self.assertRaisesRegex(RuntimeError, "app"),
+        ):
             await middleware({"type": "http"}, None, None)
+        self.assertNotIn("sink", str(logs.output))
+        self.assertNotIn("RuntimeError: app", str(logs.output))

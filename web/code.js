@@ -10,14 +10,55 @@
       "",
     );
   const short = (s, n = 360) => clean(s).slice(0, n);
+  const sensitive =
+    /(?:authorization|headers?|cookies?|credentials?|api[_-]?key|password|passwd|secret|token|private[_-]?key)$/i;
+
+  // Keep line numbers intact in excerpts and diffs. Learn which values belong
+  // to private fields, then replace their JSON tokens in the original text.
+  function maskJSON(text) {
+    if (!/^[^\S\n]*[\[{]/m.test(text)) return text;
+    let document;
+    try {
+      document = JSON.parse(text);
+    } catch {
+      // A pasted log can contain one JSON record per line.
+      return text.includes("\n")
+        ? text.split("\n").map(maskJSON).join("\n")
+        : text;
+    }
+    const hidden = new Set();
+    const pending = [[document, false]];
+    while (pending.length) {
+      const [value, hide] = pending.pop();
+      const named =
+        typeof value.name === "string" && sensitive.test(value.name);
+      for (const key of Object.keys(value)) {
+        const child = value[key];
+        const privateField =
+          hide || sensitive.test(key) || (named && key === "value");
+        if (child !== null && typeof child === "object")
+          pending.push([child, privateField]);
+        else if (
+          privateField &&
+          (typeof child === "string" || typeof child === "number")
+        )
+          hidden.add(child);
+      }
+    }
+    if (!hidden.size) return text;
+    return text.replace(
+      /"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+      (token) => (hidden.has(JSON.parse(token)) ? '"[hidden]"' : token),
+    );
+  }
   function scrub(s) {
-    return clean(s)
+    return maskJSON(clean(s))
       .replace(
         /-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|$)/g,
         (block) => "[private key]" + "\n".repeat(block.split("\n").length - 1),
       )
       .replace(
-        /(["']?\b(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key|api[_-]?key|password|passwd|secret|(?:access[_-]?|refresh[_-]?|id[_-]?|auth[_-]?)?token|client[_-]?secret)\b["']?\s*[:=]\s*)(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\n]+)/gi,
+        /(["']?\b(?:[\w-]{1,64}[_-])?(?:authorization|cookie|api[_-]?key|password|passwd|secret|(?:access|refresh|id|auth)?token|clientsecret)\b["']?\s*[:=]\s*)(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\n]+)/gi,
         "$1[hidden]",
       )
       .replace(/\b(?:Bearer|Basic)\s+[^\s,"']+/gi, "[credential]")
@@ -143,13 +184,21 @@
         );
       for (const f of report.findings.slice(0, 501)) {
         if (!f || typeof f.title !== "string") continue;
-        add(
-          Number.isSafeInteger(f.line) && f.line > 0 ? f.line : 0,
-          ["high", "medium", "low"].includes(f.severity) ? f.severity : "low",
-          short(f.title),
-          short(f.detail, 1400),
-          short(f.path),
-        );
+        // Mask each field before clipping. A cut inside a value can obscure
+        // the surrounding JSON structure or the end of a credential.
+        const fields = (filter) => ({
+          title: short(filter(f.title)),
+          detail: short(filter(f.detail), 1400),
+          path: short(filter(f.path)),
+        });
+        found.push({
+          line: Number.isSafeInteger(f.line) && f.line > 0 ? f.line : 0,
+          severity: ["high", "medium", "low"].includes(f.severity)
+            ? f.severity
+            : "low",
+          ...fields(clean),
+          masked: fields(scrub),
+        });
       }
       const summary = {},
         keys = {
@@ -163,7 +212,7 @@
             "truncated",
           ],
           test: ["median_ms", "p95_ms", "ok", "commit", "samples"],
-          verify: ["ok", "delta_pct", "before", "after"],
+          verify: ["ok", "delta_ms", "delta_pct", "before", "after"],
           history: ["entries"],
           "git-diff": ["changes"],
         };
@@ -364,7 +413,7 @@
  <pre id="ix-summary" hidden></pre>
  <label id="ix-list" hidden><span data-en="Inspect a finding" data-id="Pilih temuan"></span><select id="ix-findings"></select></label>
  <div id="ix-hint"></div><pre id="ix-context" hidden></pre>
- <div id="ix-changes" hidden><h3 id="ix-stats"></h3><p class="muted" id="ix-diff-note"></p><pre id="ix-diff"></pre><button id="ix-diff-save" data-en="Download full diff" data-id="Unduh seluruh perbedaan"></button></div>
+ <div id="ix-changes" hidden><h3 id="ix-stats"></h3><p class="muted" id="ix-diff-note"></p><pre id="ix-diff"></pre><button id="ix-diff-save" data-en="Download unmasked diff" data-id="Unduh perbedaan tanpa penyamaran"></button></div>
  </section>
  <section class="card stack">
  <h2 data-en="Prepare a handoff" data-id="Siapkan ringkasan"></h2>
@@ -700,7 +749,10 @@
           ),
         );
       parts.push($("count").textContent);
-      if (f) parts.push(block(heading(f) + "\n" + f.detail));
+      if (f) {
+        const finding = mask && f.masked ? { ...f, ...f.masked } : f;
+        parts.push(block(heading(finding) + "\n" + finding.detail));
+      }
       if ($("include").checked) {
         const context = d.summary || excerpt(mask);
         if (context) parts.push(clip(block(context)));

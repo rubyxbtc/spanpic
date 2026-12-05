@@ -1,5 +1,94 @@
 <section id="report" aria-label="Trace viewer" data-id-aria-label="Penampil rekaman">
+  <details class="sp-card" id="evidence">
+    <summary id="groupSummary" data-id="Bandingkan grup">Compare groups</summary>
+    <div class="ev-toolbar sp-row">
+      <button id="openBaseline" data-id="Buka acuan">Open baseline</button>
+      <button id="openCandidate" data-id="Buka kandidat">Open candidate</button>
+      <button id="groupDemo" data-id="Coba simulasi">Try sample</button>
+      <label><input type="checkbox" id="groupMask" /> <span data-id="Sembunyikan nama">Hide names</span></label>
+      <input id="groupFile" type="file" hidden multiple accept=".json,.jsonl,.ndjson,application/json" />
+    </div>
+    <p class="sp-muted" data-id="Pilih satu atau beberapa berkas SpanPic atau OTLP JSON untuk tiap sisi. Saat mengganti satu sisi, hasil sebelumnya masih bisa dibuka di linimasa.">Choose one or more SpanPic or OTLP JSON files per side. Replacing a group keeps earlier runs available in the timeline.</p>
+    <div class="sp-row ev-downloads">
+      <button id="downloadBaseline" data-id="Unduh contoh acuan">Download sample baseline</button>
+      <button id="downloadCandidate" data-id="Unduh contoh kandidat">Download sample candidate</button>
+    </div>
+    <div id="groupStatus" role="status"></div>
+    <details id="groupPicker">
+      <summary data-id="Pilih dari proses yang sudah dibuka">Choose from open runs</summary>
+      <div class="sp-row">
+        <button id="usePair" data-id="Pakai pasangan di linimasa">Use timeline pair</button>
+        <button id="swapGroups" data-id="Tukar grup">Swap groups</button>
+        <button id="clearGroups" data-id="Kosongkan pilihan">Clear selection</button>
+      </div>
+      <div id="groupAssignments"></div>
+    </details>
+    <div id="groupEmpty" role="status"></div>
+    <div id="groupReport" hidden>
+      <div class="ev-head">
+        <div>
+          <p id="groupKind" class="sp-muted"></p>
+          <h2 data-id="Perubahan median durasi">Change in median elapsed time</h2>
+          <strong id="groupChange"></strong>
+        </div>
+        <button class="sp-primary" id="shareGroup" data-id="Bagikan bukti">Share evidence</button>
+      </div>
+      <div id="groupNumbers"></div>
+      <p class="sp-muted" data-id="Durasi dihitung dari awal langkah pertama hingga langkah terakhir selesai, termasuk jeda.">Elapsed time runs from the first start to the last finish, including gaps.</p>
+      <p id="groupLimits"></p>
+      <div class="ev-head">
+        <h3 data-id="Operasi yang berubah">Changes by operation</h3>
+        <label><span data-id="Cari operasi">Find operation</span>
+          <input type="search" id="operationFilter" autocomplete="off" spellcheck="false" />
+        </label>
+      </div>
+      <p class="sp-muted" data-id="Pilih operasi untuk melihat setiap proses. Nama dan layanan yang sama dihitung bersama. Dalam satu proses, waktu yang beririsan dihitung sekali per operasi. Median hanya mencakup proses yang memuat operasi itu. Durasi antaroperasi bisa beririsan.">Select an operation to inspect its runs. Matching names and services are grouped. Overlap counts once per operation within a run. Medians use runs where the operation appears. Different operations can overlap.</p>
+      <div id="operationRows"></div>
+      <div class="sp-row ev-pages">
+        <small id="operationCount" role="status"></small>
+        <button id="operationPrev" data-id="Sebelumnya">Previous</button>
+        <button id="operationNext" data-id="Berikutnya">Next</button>
+      </div>
+      <section id="operationDetail" aria-labelledby="operationTitle" hidden>
+        <h3 id="operationTitle" aria-live="polite"></h3>
+        <p id="operationNote"></p>
+        <details id="operationSamples">
+          <summary data-id="Lihat setiap proses di linimasa">Inspect individual runs in the timeline</summary>
+          <div id="sampleLinks"></div>
+        </details>
+      </section>
+      <p id="groupRerun"></p>
+      <details id="groupShare">
+        <summary data-id="Bagikan bukti">Share evidence</summary>
+        <p data-id="Pratinjau hanya menyertakan angka dan label buatan SpanPic. ID operasi berlaku untuk pengelompokan ini. Biarkan perbandingan terbuka untuk mencocokkan ID. Durasi dan jumlah panggilan masih bisa mengungkap pola pribadi. Periksa teks ini sebelum membagikannya.">The preview uses measurements and generated labels. Operation IDs apply to this grouping. Keep it open to look up an ID. Timings and counts can still reveal private patterns. Read the text before sharing it.</p>
+        <div class="sp-row">
+          <label>Format <select id="evidenceFormat"><option>Markdown</option><option>JSON</option></select></label>
+          <label><span data-id="Batas">Limit</span>
+            <select id="evidenceLimit"><option value="2048">2 KiB</option><option selected value="8192">8 KiB</option><option value="32768">32 KiB</option></select>
+          </label>
+        </div>
+        <div class="sp-row ev-options">
+          <label><input type="checkbox" id="includeOperation" checked /> <span data-id="Operasi terpilih">Selected operation</span></label>
+          <label><input type="checkbox" id="includeSamples" /> <span data-id="Setiap proses">Individual runs</span></label>
+          <label><input type="checkbox" id="includeCost" /> <span data-id="Estimasi biaya">Estimated cost</span></label>
+          <label><input type="checkbox" id="includeRerun" checked /> <span data-id="Cara menguji ulang">Rerun steps</span></label>
+        </div>
+        <label for="evidencePreview" data-id="Pratinjau untuk dibagikan">Sharing preview</label>
+        <textarea id="evidencePreview" readonly spellcheck="false" rows="12"></textarea>
+        <div class="sp-row">
+          <button class="sp-primary" id="copyEvidence" data-id="Salin pratinjau">Copy preview</button>
+          <button id="saveEvidence" data-id="Unduh">Download</button>
+          <small id="evidenceSize"></small>
+        </div>
+        <p role="status" id="evidenceNotice"></p>
+      </details>
+    </div>
+  </details>
   <div class="sp-card" id="sp-drop">
+    <div id="timelineNote" class="sp-pad">
+      <h2 data-id="Linimasa tiap proses">Individual timeline</h2>
+      <p class="sp-muted" data-id="Pilih satu atau dua proses di bawah untuk memeriksa langkahnya. Pilihan ini dan filter linimasa tidak mengubah perbandingan grup.">Choose one or two runs below to inspect their steps. These choices and timeline filters leave the group comparison unchanged.</p>
+    </div>
     <div class="sp-bar sp-pad">
       <label class="sp-field">
         <span data-id="Proses aktif">Current run</span>
@@ -112,7 +201,8 @@
         /></label>
       </div>
       <div id="detail" aria-live="polite">
-        <h3 id="selected"></h3>
+        <button hidden id="backToGroups" data-id="Kembali ke grup">Back to groups</button>
+        <h3 id="selected" tabindex="-1"></h3>
         <p id="info"></p>
         <p id="usage"></p>
         <div class="sp-row" id="relatives"></div>

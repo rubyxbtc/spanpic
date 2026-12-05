@@ -22,6 +22,13 @@ window.SpanUsage = (() => {
     return n;
   }
   const num = (v) => amount(v, true);
+  function partialPrice(value) {
+    if (missing(value)) return false;
+    const flag = String(value).trim().toLowerCase();
+    if (flag === "true" || flag === "1") return true;
+    if (flag === "false" || flag === "0") return false;
+    throw Error("partial");
+  }
   function tokens(input, output, cached = 0, write = 0) {
     const row = {
       input: num(input),
@@ -179,7 +186,12 @@ window.SpanUsage = (() => {
       if (!Array.isArray(t.spans)) throw Error("trace");
       for (const r of t.spans) {
         if (!r?.usage) {
-          if (r?.model || r?.kind === "llm") issues.skipped++;
+          if (
+            r?.model != null ||
+            r?.ttft_ms != null ||
+            String(r?.kind).trim().toLowerCase() === "llm"
+          )
+            issues.skipped++;
           continue;
         }
         try {
@@ -316,7 +328,7 @@ window.SpanUsage = (() => {
                 x.write ?? x.cache_write_input_tokens,
               ),
               x.usd ?? x.cost_usd,
-              x.partial === true,
+              partialPrice(x.partial),
             );
             continue;
           }
@@ -710,7 +722,8 @@ window.Lab.register("usage", (root, api) => {
         })
         .join("");
     const alerts = [];
-    if (issues.skipped || issues.resets || issues.partial)
+    const incompleteImport = issues.skipped || issues.resets || issues.partial;
+    if (incompleteImport)
       alerts.push(
         t(
           "The import may be incomplete. Limits cover the rows shown here.",
@@ -741,10 +754,10 @@ window.Lab.register("usage", (root, api) => {
         all.knownUSD > budget + 1e-12
           ? t("Over budget by at least ", "Melebihi batas setidaknya ") +
               U.money(all.knownUSD - budget)
-          : all.incomplete
+          : all.incomplete || incompleteImport
             ? t(
-                "Cannot confirm the budget with missing prices.",
-                "Batas biaya belum bisa dipastikan karena ada harga yang kosong.",
+                "Cannot confirm the budget while prices or records are incomplete.",
+                "Sisa anggaran belum bisa dipastikan karena tarif atau catatan belum lengkap.",
               )
             : t("Remaining ", "Sisa ") +
               U.money(Math.max(0, budget - all.knownUSD)),

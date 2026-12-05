@@ -22,14 +22,23 @@
   if (data.textContent.trim().startsWith("__"))
     data.textContent = '{"demo":false,"traces":[]}';
   const isDemo = JSON.parse(data.textContent).demo;
-  $("landing").hidden = $("start").hidden = !isDemo;
+  for (const id of ["landing", "installLink", "resourcesForDemo"])
+    $(id).hidden = !isDemo;
+  $("reportHeading").hidden = isDemo;
+  $("report").tabIndex = -1;
+  const publicSite = "https://rubyxbtc.github.io/spanpic/";
+  // The bundled index has sibling tools. A single exported report is portable.
+  const bundled =
+    isDemo &&
+    (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
+  const base = bundled ? url : publicSite;
   const originals = new WeakMap();
   function translate() {
     document.documentElement.lang = window.lang;
     $("language").value = window.lang;
     document.title = tr(
-      "SpanPic · Review a code change",
-      "SpanPic · Periksa perubahan kode",
+      "SpanPic · Compare request traces locally",
+      "SpanPic · Bandingkan trace permintaan secara lokal",
     );
     for (const attr of ["", "title", "placeholder", "aria-label"]) {
       const key = attr ? "data-id-" + attr : "data-id";
@@ -49,18 +58,25 @@
         else node.textContent = value;
       });
     }
-    for (const link of document.querySelectorAll(".labLink")) {
-      const target = new URL(link.href);
+    for (const link of document.querySelectorAll(".labLink, .guide")) {
+      const target = new URL(
+        link.classList.contains("guide") ? "docs.html" : "lab.html",
+        base,
+      );
+      target.hash = link.hash;
       target.searchParams.set("lang", window.lang);
       link.href = target.href;
+      if (!bundled) {
+        let hint = link.querySelector(".onlineHint");
+        if (!hint) {
+          hint = document.createElement("span");
+          hint.className = "onlineHint";
+          link.append(hint);
+        }
+        hint.textContent = tr(" (online)", " (daring)");
+      }
     }
-    document
-      .querySelectorAll(".guide")
-      .forEach(
-        (a) =>
-          (a.href =
-            "https://rubyxbtc.github.io/spanpic/docs.html?lang=" + window.lang),
-      );
+    if (isDemo && window.SpanPicViewer?.regressionStats) drawSample();
     $("installNote").textContent = "";
     draw();
     themeLabel();
@@ -68,12 +84,11 @@
   $("language").onchange = (e) => {
     window.lang = e.target.value;
     set("language", window.lang);
-    if (url.searchParams.has("lang")) {
-      url.searchParams.set("lang", window.lang);
-      try {
-        history.replaceState(null, "", url);
-      } catch {}
-    }
+    const current = new URL(location.href);
+    current.searchParams.set("lang", window.lang);
+    try {
+      history.replaceState(null, "", current);
+    } catch {}
     translate();
     window.dispatchEvent(new Event("languagechange"));
   };
@@ -103,6 +118,21 @@
     $("when").textContent = start + " ms";
     $("elapsed").textContent = finish + 90 + " ms";
     $("saving").textContent = tr(saved + " ms saved", "Hemat " + saved + " ms");
+    $("delay").setAttribute(
+      "aria-valuetext",
+      tr(
+        "Start " +
+          start +
+          " ms. Response complete at " +
+          (finish + 90) +
+          " ms.",
+        "Mulai pada " +
+          start +
+          " ms. Respons selesai pada " +
+          (finish + 90) +
+          " ms.",
+      ),
+    );
     $("stockBar").style.left = (100 * start) / 1040 + "%";
     $("responseBar").style.left = (100 * finish) / 1040 + "%";
     $("reason").textContent =
@@ -117,9 +147,10 @@
           );
   }
   $("delay").oninput = draw;
+  const clone = "git clone --depth 1 https://github.com/rubyxbtc/spanpic.git\n";
   const commands = {
-    py: "python -m pip install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0-py3-none-any.whl\npython -m spanpic demo",
-    js: "npm install https://github.com/rubyxbtc/spanpic/releases/download/v0.4.0/spanpic-0.4.0.tgz\nnpx spanpic demo",
+    py: clone + "python -m pip install ./spanpic\npython -m spanpic demo",
+    js: clone + "node ./spanpic/sdk/js/cli.cjs demo",
   };
   function select(key) {
     for (const k in commands)
@@ -144,15 +175,69 @@
       );
     }
   };
-  function example(before, after) {
-    window.SpanPicViewer.compare(before, after);
+  function drawSample() {
+    const { before, after, beforeMedian, afterMedian } =
+      window.SpanPicViewer.regressionStats();
+    $("priorMedian").textContent = beforeMedian + " ms";
+    $("laterMedian").textContent = afterMedian + " ms";
+    const scale = Math.max(...before, ...after);
+    const plot = $("distribution");
+    plot.replaceChildren();
+    before.forEach((value, index) => {
+      const pair = document.createElement("dl");
+      pair.className = "trial";
+      const label = document.createElement("dt");
+      label.textContent = tr("Run ", "Uji ") + (index + 1);
+      pair.append(label);
+      for (const [group, caption, time] of [
+        ["prior", tr("Baseline", "Acuan"), value],
+        ["later", tr("Candidate", "Kandidat"), after[index]],
+      ]) {
+        const bar = document.createElement("dd");
+        bar.className = group;
+        bar.style.setProperty("--height", (time / scale) * 77 + "%");
+        const description = document.createElement("span");
+        description.className = "visuallyHidden";
+        description.textContent = caption + " ";
+        bar.append(description, String(time));
+        bar.title = caption + " · " + time + " ms";
+        pair.append(bar);
+      }
+      plot.append(pair);
+    });
+  }
+  function showReport() {
+    $("report").focus({ preventScroll: true });
     $("report").scrollIntoView();
+  }
+  function example(before, after) {
+    $("evidence").open = false;
+    window.SpanPicViewer.compare(before, after);
+    showReport();
   }
   $("searchDemo").onclick = () => example(0, 1);
   $("aiDemo").onclick = () => example(5, 6);
+  $("inspectOverlap").onclick = (event) => {
+    event.preventDefault();
+    example(0, 1);
+  };
   $("customDemo").onclick = () => window.SpanPicViewer.openBuilder();
+  $("openTraces").onclick = () => {
+    $("evidence").open = true;
+    $("openBaseline").focus({ preventScroll: true });
+    $("evidence").scrollIntoView();
+  };
+  $("regressionDemo").onclick = () => window.SpanPicViewer.openRegression();
   translate();
-  window.addEventListener("DOMContentLoaded", () => {
-    if (isDemo && url.searchParams.get("example") === "ai") example(5, 6);
-  });
+  window.addEventListener(
+    "spanpicready",
+    () => {
+      if (!isDemo) return;
+      drawSample();
+      const selected = url.searchParams.get("example");
+      if (selected === "ai") example(5, 6);
+      if (selected === "regression") window.SpanPicViewer.openRegression();
+    },
+    { once: true },
+  );
 })();

@@ -1,9 +1,9 @@
 """Render the app icon and a chart of the built-in example. Needs Inkscape, DejaVu Sans and Pillow."""
 
-from pathlib import Path
 import io
 import shutil
 import subprocess
+from pathlib import Path
 
 from PIL import Image
 

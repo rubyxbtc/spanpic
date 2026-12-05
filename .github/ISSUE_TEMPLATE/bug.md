@@ -1,11 +1,11 @@
 ---
 name: Bug report
-about: Show a recording or viewer problem
+about: Reproduce a wrong result or a broken workflow
 ---
-What happened, and what did you expect?
+Which version did you use? For a browser report, include the browser and how you opened it (Pages, file, or collector).
 
-How can I reproduce it with a small Python example or synthetic JSON?
+What did you expect, and what happened instead? For a comparison, include the units and the number of runs on each side.
 
-Which SpanPic version, Python version and browser did you use?
+What are the smallest steps that reproduce it? A made-up trace or command is usually enough.
 
-Please remove private labels and data before attaching files.
+Remove private labels, paths, headers and credentials. For a security problem use the private contact in SECURITY.md.

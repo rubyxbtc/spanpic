@@ -10,8 +10,10 @@ jobs:
       matrix:
         python: ['3.10', '3.11', '3.12', '3.13', '3.14']
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest
@@ -29,8 +31,10 @@ jobs:
       run:
         working-directory: sdk/js
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
@@ -52,36 +56,41 @@ jobs:
   packages:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           package-manager-cache: false
-      - run: python -m pip install build twine
-      - run: python -m build && twine check dist/*
-      - name: Verify the source distribution contains the viewer sources
-        run: |
-          tar -xzf dist/spanpic-*.tar.gz -C "$RUNNER_TEMP"
-          python "$RUNNER_TEMP"/spanpic-*/build_viewer.py --check
-      - name: Exercise VS Code commands with the installed wheel
-        run: |
-          python -m pip install dist/*.whl
-          SPANPIC_TEST_PYTHON="$(command -v python)" npm --prefix integrations/vscode test
+      - run: python -m pip install "setuptools>=77" wheel build twine
+      - run: npm ci --prefix tools --ignore-scripts --no-audit --no-fund
+      - name: Build all portable packages and test fresh installations
+        run: python tools/release.py "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        with:
+          name: spanpic-portable
+          path: ${{ runner.temp }}/release/*
+          if-no-files-found: error
 
   viewer:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - run: python build_viewer.py --check
       - run: python -m pip install ".[fastapi-example]" playwright pillow
       - run: python -m playwright install --with-deps chromium
       - run: python check_viewer.py
+      - run: python check_evidence.py
       - run: python check_exports.py
       - run: python check_lab.py
       - run: python check_inspect.py
@@ -92,8 +101,10 @@ jobs:
   action:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - name: Write two runs with fixed timings and token prices
